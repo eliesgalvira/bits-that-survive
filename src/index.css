@@ -1,0 +1,233 @@
+@import 'tailwindcss';
+
+/* Source Serif 4 and Source Code Pro, self-hosted (SIL OFL 1.1, public/fonts).
+   font-display: block plus the preloads in index.html keep the fallback face
+   from ever painting. */
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/fonts/source-serif-4-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/fonts/source-serif-4-latin-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/fonts/source-serif-4-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Source Code Pro';
+  src: url('/fonts/source-code-pro-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Source Code Pro';
+  src: url('/fonts/source-code-pro-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+
+/* One color, one role. DESIGN.md lists what each token means in a figure. */
+:root {
+  --paper: #f6f5ee;
+  --sheet: #fbfaf6;
+  --ink: #0b2d26;
+  --text: #1c2b27;
+  --mute: #4f625b;
+  --rule: #d9d6c8;
+  --rule-strong: #b9b6a6;
+  --gold: #d2ae5e;
+  --gold-ink: #7a5a10;
+  --gold-wash: #f1e4c2;
+  --plate: #0b2d26;
+  --plate-fg: #efe6d0;
+  --plate-mute: #a9b8ae;
+  --plate-rule: #1d4a40;
+  --known: #2e6b5c;
+  --known-wash: #d6e3dc;
+  --focus: #9e2a4f;
+  --wrong: #9b2c1f;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-text: var(--text);
+  --color-mute: var(--mute);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-gold-wash: var(--gold-wash);
+  --color-plate: var(--plate);
+  --color-plate-fg: var(--plate-fg);
+  --color-plate-mute: var(--plate-mute);
+  --color-plate-rule: var(--plate-rule);
+  --color-known: var(--known);
+  --color-known-wash: var(--known-wash);
+  --color-focus: var(--focus);
+  --color-wrong: var(--wrong);
+  --font-serif:
+    'Source Serif 4', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --font-mono:
+    'Source Code Pro', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono',
+    monospace;
+  --breakpoint-xl: 76rem;
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--text);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    margin: 0;
+    background: var(--paper);
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-synthesis: none;
+    font-variant-numeric: lining-nums proportional-nums;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    color: var(--ink);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  a {
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--gold-wash);
+  }
+}
+
+@layer components {
+  /* Body copy links: underlined ink, thicker on hover. */
+  .prose-link {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .prose-link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* SVG labels: sizes are CSS pixels because figures lay out in pixels. */
+  .fig-text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: var(--text);
+  }
+  .fig-text-sm {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--mute);
+  }
+  .fig-serif {
+    font-family: var(--font-serif);
+    font-size: 14px;
+    fill: var(--text);
+  }
+
+  /* Native range input, styled once. */
+  .range {
+    appearance: none;
+    width: 100%;
+    height: 28px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--rule-strong);
+  }
+  .range::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--rule-strong);
+  }
+  .range::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -7px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 3px solid var(--sheet);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+  .range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 3px solid var(--sheet);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+  .range-plate::-webkit-slider-runnable-track {
+    background: var(--plate-rule);
+  }
+  .range-plate::-moz-range-track {
+    background: var(--plate-rule);
+  }
+  .range-plate::-webkit-slider-thumb {
+    background: var(--gold);
+    border-color: var(--plate);
+    box-shadow: 0 0 0 1px var(--gold);
+  }
+  .range-plate::-moz-range-thumb {
+    background: var(--gold);
+    border-color: var(--plate);
+    box-shadow: 0 0 0 1px var(--gold);
+  }
+}
+
+/* KaTeX follows the surrounding ink and size. */
+.katex {
+  font-size: 1.06em;
+  color: inherit;
+}
+.katex-display {
+  margin: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
