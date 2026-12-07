@@ -996,8 +996,8 @@ export function JointWorkbench() {
               />
               <TexBlock>
                 {by === 'row'
-                  ? `H(${Y}\\mid ${X}) = H(${X},${Y}) - H(${X}) = ${texExact(a.hXY)} - ${texExact(a.hX)} = ${texExact(a.hYgX)}`
-                  : `H(${X}\\mid ${Y}) = H(${X},${Y}) - H(${Y}) = ${texExact(a.hXY)} - ${texExact(a.hY)} = ${texExact(a.hXgY)}`}
+                  ? `\\begin{aligned} H(${Y}\\mid ${X}) &= H(${X},${Y}) - H(${X}) \\\\ &= ${texExact(a.hXY, 3, 64, true)} - ${texExact(a.hX, 3, 64, true)} = ${texExact(a.hYgX, 3, 64, true)} \\end{aligned}`
+                  : `\\begin{aligned} H(${X}\\mid ${Y}) &= H(${X},${Y}) - H(${Y}) \\\\ &= ${texExact(a.hXY, 3, 64, true)} - ${texExact(a.hY, 3, 64, true)} = ${texExact(a.hXgY, 3, 64, true)} \\end{aligned}`}
               </TexBlock>
             </>
           )}

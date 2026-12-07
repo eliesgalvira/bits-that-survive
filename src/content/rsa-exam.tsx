@@ -39,7 +39,7 @@ export const rsaExam: ExamProblem = {
     },
     {
       title: 'Raise',
-      body: `On the right the exponent is ${lq.exponent}, so $M_q = ${lq.result}$. On the left, square ${lp.base} again and again modulo ${p} and keep the squares whose exponents add up to $${lp.exponent} = ${usedDesc.map((r) => r.power).join(' + ')}$. Then $${lp.base}^{${lp.exponent}} = ${usedDesc.map((r) => `${lp.base}^{${r.power}}`).join(' \\times ')} \\equiv ${usedDesc.map((r) => r.value).join(' \\times ')} \\equiv ${lp.result} \\pmod{${p}}$.`,
+      body: `Modulo ${q} the exponent is ${lq.exponent}, so $M_q = ${lq.result}$. Modulo ${p}, square ${lp.base} again and again modulo ${p} and keep the squares whose exponents add up to $${lp.exponent} = ${usedDesc.map((r) => r.power).join(' + ')}$. Then $${lp.base}^{${lp.exponent}} = ${usedDesc.map((r) => `${lp.base}^{${r.power}}`).join(' \\times ')} \\equiv ${usedDesc.map((r) => r.value).join(' \\times ')} \\equiv ${lp.result} \\pmod{${p}}$.`,
       result: `$M_p = ${lp.result}$ and $M_q = ${lq.result}$.`,
       visual: (
         <PowerLadder
