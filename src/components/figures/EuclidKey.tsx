@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Choice, Readouts } from '@/components/controls.tsx'
 import { MathText, Tex } from '@/components/math/Tex.tsx'
+import { Scrollable } from '@/components/Scrollable.tsx'
 import { Figure } from '@/components/Section.tsx'
 import { checkRsaKey } from '@/domain/rsa.ts'
 import { cn } from '@/lib/cn.ts'
@@ -115,12 +116,14 @@ export function EuclidKey() {
               { tex: '\\lambda(n)', value: String(check.lambda) },
             ]}
           />
-          <div className="mt-5 overflow-x-auto">
-            <table className="border-collapse font-mono text-[0.92rem] tabular-nums">
+          <Scrollable className="mt-5">
+            <table className="w-full border-collapse font-mono text-[0.82rem] tabular-nums sm:w-auto sm:text-[0.92rem]">
               <thead>
-                <tr className="text-left font-serif text-[0.95rem] text-mute">
-                  <th className="py-1.5 pr-6 font-normal">Division</th>
-                  <th className="py-1.5 font-normal">
+                <tr className="text-left font-serif text-[0.88rem] text-mute sm:text-[0.95rem]">
+                  <th scope="col" className="py-1.5 pr-4 font-normal sm:pr-6">
+                    Division
+                  </th>
+                  <th scope="col" className="py-1.5 font-normal">
                     <MathText
                       text={`Remainder as a multiple of $e$, mod ${check.phi}`}
                     />
@@ -138,10 +141,15 @@ export function EuclidKey() {
                         final && 'bg-gold-wash',
                       )}
                     >
-                      <td className="whitespace-nowrap py-1.5 pr-6">
+                      <td className="whitespace-nowrap py-1.5 pr-4 sm:pr-6">
                         {row.a} = {row.q} × {row.b} + {row.r}
                       </td>
-                      <td className="whitespace-nowrap py-1.5 pr-2">
+                      <td
+                        className={cn(
+                          'py-1.5 pr-2',
+                          row.r !== 0 && 'whitespace-nowrap',
+                        )}
+                      >
                         {row.r === 0 ? (
                           <span className="font-serif text-mute">
                             remainder 0, so the gcd is {row.b}
@@ -155,7 +163,7 @@ export function EuclidKey() {
                 })}
               </tbody>
             </table>
-          </div>
+          </Scrollable>
           <p className="mt-4 max-w-[42rem] text-[1.05rem] leading-relaxed">
             {check.kind === 'valid' ? (
               <MathText

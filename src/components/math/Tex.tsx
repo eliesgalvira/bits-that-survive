@@ -1,4 +1,5 @@
 import { displayTex, inlineTex, splitMath } from '@/components/math/katex.ts'
+import { Scrollable } from '@/components/Scrollable.tsx'
 import { cn } from '@/lib/cn.ts'
 
 /** One inline formula. */
@@ -26,10 +27,12 @@ export function TexBlock({
   readonly className?: string
 }) {
   return (
-    <div
-      className={className}
-      dangerouslySetInnerHTML={{ __html: displayTex(children) }}
-    />
+    <Scrollable className={className}>
+      <div
+        className="[&_.katex-display]:overflow-x-visible"
+        dangerouslySetInnerHTML={{ __html: displayTex(children) }}
+      />
+    </Scrollable>
   )
 }
 

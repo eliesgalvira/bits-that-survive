@@ -92,6 +92,22 @@ describe('square and multiply', () => {
     expect(ladder.map((r) => r.value)).toEqual([7, 49, 78, 24])
     expect(modPow(7, 11, 101)).toBe(51)
   })
+
+  it('keeps high bits intact for exponents above 2^31', () => {
+    const exp = 2 ** 32 + 2 ** 31 + 5
+    const modulus = 101
+    const ladder = powerLadder(7, exp, modulus)
+    expect(ladder.filter((r) => r.used).map((r) => r.power)).toEqual([
+      1,
+      4,
+      2 ** 31,
+      2 ** 32,
+    ])
+    const product = ladder
+      .filter((r) => r.used)
+      .reduce((acc, r) => (acc * r.value) % modulus, 1)
+    expect(product).toBe(modPow(7, exp, modulus))
+  })
 })
 
 describe('Chinese remainder theorem', () => {

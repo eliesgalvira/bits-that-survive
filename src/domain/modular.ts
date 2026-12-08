@@ -96,10 +96,19 @@ export function powerLadder(
   if (!Number.isInteger(exp) || exp < 1)
     throw new RangeError(`bad exponent ${exp}`)
   const rungs: LadderRung[] = []
-  let value = mod(base, m)
-  for (let power = 1; power <= exp; power *= 2) {
-    rungs.push({ power, value, used: (exp & power) !== 0 })
-    value = Number((BigInt(value) * BigInt(value)) % BigInt(m))
+  const bigM = BigInt(m)
+  let value = BigInt(mod(base, m))
+  let remaining = BigInt(exp)
+  let power = 1
+  while (remaining > 0n) {
+    rungs.push({
+      power,
+      value: Number(value),
+      used: (remaining & 1n) !== 0n,
+    })
+    value = (value * value) % bigM
+    remaining >>= 1n
+    power *= 2
   }
   return rungs
 }

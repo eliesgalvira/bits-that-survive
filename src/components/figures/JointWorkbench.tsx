@@ -2,6 +2,7 @@ import { type ReactNode, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Choice, Readouts } from '@/components/controls.tsx'
 import { MathText, Tex, TexBlock } from '@/components/math/Tex.tsx'
+import { Scrollable } from '@/components/Scrollable.tsx'
 import { Figure } from '@/components/Section.tsx'
 import { useStepParam } from '@/components/useStepParam.ts'
 import { useWidth } from '@/components/useWidth.ts'
@@ -85,7 +86,7 @@ function Square({
     <svg
       width={side + 8}
       height={side + top + 44}
-      role="img"
+      role="group"
       aria-label="The joint table drawn as a unit square"
     >
       <text x={x0} y={14} className="fig-text-sm">
@@ -99,7 +100,21 @@ function Square({
         const ys = starts(heights, top)
         const selected = i === row
         return (
-          <g key={i} onClick={() => onRow(i)} className="cursor-pointer">
+          <g
+            key={i}
+            role="button"
+            tabIndex={0}
+            aria-pressed={selected}
+            aria-label={`Select row ${rowName(table, i)}, probability ${formatExact(a.px[i] ?? 0)}`}
+            onClick={() => onRow(i)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                onRow(i)
+              }
+            }}
+            className="cursor-pointer"
+          >
             {cells.map((cell, j) => {
               const h = heights[j] ?? 0
               const cy = ys[j] ?? top
@@ -481,7 +496,7 @@ function Average({
   const span = Math.min(width - left - 8, 560)
   const maxBits = Math.max(2, Math.ceil(Math.max(...a.rowEntropies)))
   const unit = Math.min(60, 200 / maxBits)
-  const top = 40
+  const top = 54
   const base = top + maxBits * unit
   const avgY = base - a.hYgX * unit
   const xs = starts(
@@ -565,11 +580,11 @@ function Average({
         strokeDasharray="5 4"
         strokeWidth={1.5}
       />
-      <text x={left + span} y={top - 20} textAnchor="end" className="fig-text">
+      <text x={left + span} y={16} textAnchor="end" className="fig-text">
         mean height {formatExact(a.hYgX)} bits
       </text>
       <path
-        d={`M${left + span - 30} ${top - 14}L${left + span - 30} ${avgY - 4}`}
+        d={`M${left + span - 30} 22L${left + span - 30} ${avgY - 4}`}
         stroke="var(--ink)"
         strokeWidth={1}
       />
@@ -693,14 +708,15 @@ function PrintedTable({
   readonly table: CourseTable
   readonly a: JointAnalysis
   readonly row: number | null
-  readonly onRow: (i: number) => void
+  readonly onRow?: (i: number) => void
   readonly showZoom: boolean
 }) {
   const xv = table.rowVar.toLowerCase()
   const yv = table.colVar.toLowerCase()
+  const interactive = onRow !== undefined
   return (
-    <div className="overflow-x-auto">
-      <table className="border-collapse font-mono text-[0.9rem] tabular-nums">
+    <Scrollable>
+      <table className="border-collapse font-mono text-[0.8rem] tabular-nums sm:text-[0.9rem]">
         <caption className="mb-2 text-left font-serif text-[0.95rem] text-mute">
           <MathText
             text={
@@ -712,17 +728,24 @@ function PrintedTable({
         </caption>
         <thead>
           <tr className="text-mute">
-            <th className="px-2 py-1" />
+            <th scope="col" className="px-1.5 py-1 sm:px-2" />
             {table.colLabels.map((l) => (
-              <th key={l} className="px-3 py-1 font-normal">
+              <th
+                key={l}
+                scope="col"
+                className="px-1.5 py-1 font-normal sm:px-3"
+              >
                 <Tex>{namedTex(table.colVar, l)}</Tex>
               </th>
             ))}
-            <th className="border-l border-rule px-3 py-1 font-normal">
+            <th
+              scope="col"
+              className="border-l border-rule px-1.5 py-1 font-normal sm:px-3"
+            >
               <Tex>{`p(${xv})`}</Tex>
             </th>
             {showZoom && (
-              <th className="px-3 py-1 font-normal">
+              <th scope="col" className="px-1.5 py-1 font-normal sm:px-3">
                 <Tex>{`H(${table.colVar}\\mid ${xv})`}</Tex>
               </th>
             )}
@@ -732,25 +755,49 @@ function PrintedTable({
           {table.cells.map((cells, i) => (
             <tr
               key={i}
-              onClick={() => onRow(i)}
+              onClick={interactive ? () => onRow(i) : undefined}
               className={cn(
-                'cursor-pointer border-t border-rule',
+                'border-t border-rule',
+                interactive && 'cursor-pointer',
                 row === i && 'outline-3 -outline-offset-3 outline-focus',
               )}
             >
-              <th className="px-2 py-1.5 font-normal text-mute">
-                <Tex>{namedTex(table.rowVar, table.rowLabels[i] ?? '')}</Tex>
+              <th
+                scope="row"
+                className="px-1.5 py-1.5 font-normal text-mute sm:px-2"
+              >
+                {interactive ? (
+                  <button
+                    type="button"
+                    aria-pressed={row === i}
+                    aria-label={`Select row ${rowName(table, i)}`}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onRow(i)
+                    }}
+                    className="cursor-pointer rounded-sm px-0.5 text-inherit hover:text-ink"
+                  >
+                    <Tex>
+                      {namedTex(table.rowVar, table.rowLabels[i] ?? '')}
+                    </Tex>
+                  </button>
+                ) : (
+                  <Tex>{namedTex(table.rowVar, table.rowLabels[i] ?? '')}</Tex>
+                )}
               </th>
               {cells.map((c, j) => (
-                <td key={j} className="px-3 py-1.5 text-center">
+                <td
+                  key={j}
+                  className="whitespace-nowrap px-1.5 py-1.5 text-center sm:px-3"
+                >
                   {formatExact(c)}
                 </td>
               ))}
-              <td className="border-l border-rule px-3 py-1.5 text-center font-semibold text-ink">
+              <td className="whitespace-nowrap border-l border-rule px-1.5 py-1.5 text-center font-semibold text-ink sm:px-3">
                 {formatExact(a.px[i] ?? 0)}
               </td>
               {showZoom && (
-                <td className="px-3 py-1.5 text-center text-gold-ink">
+                <td className="whitespace-nowrap px-1.5 py-1.5 text-center text-gold-ink sm:px-3">
                   {formatExact(a.rowEntropies[i] ?? 0)}
                 </td>
               )}
@@ -758,25 +805,61 @@ function PrintedTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </Scrollable>
   )
 }
 
 /* ------------------------------------------------------------------ */
 
-function rowFormula(a: JointAnalysis, row: number, table: CourseTable): string {
+function formatSumFormula(
+  lhs: string,
+  terms: readonly string[],
+  result: string,
+  narrow: boolean,
+): string {
+  if (!narrow || terms.length <= 1) {
+    return `${lhs} = ${terms.join(' + ')} = ${result}`
+  }
+  const first = terms.slice(0, 2).join(' + ')
+  const rest = terms.slice(2)
+  if (rest.length === 0) {
+    return `\\begin{aligned} ${lhs} &= ${first} \\\\ &= ${result} \\end{aligned}`
+  }
+  return `\\begin{aligned} ${lhs} &= ${first} \\\\ &\\quad + ${rest.join(' + ')} = ${result} \\end{aligned}`
+}
+
+function rowFormula(
+  a: JointAnalysis,
+  row: number,
+  table: CourseTable,
+  narrow: boolean,
+): string {
   const zoomed = a.yGivenX[row] ?? []
   const d = (v: number) => texExact(v, 3, 64, true)
   const terms = zoomed
     .filter((p) => p > 0)
     .map((p) => `${d(p)}\\,(${d(surprisal(p))})`)
-  return `H(${table.colVar}\\mid ${table.rowVar}=${table.rowLabels[row] ?? ''}) = ${terms.join(' + ')} = ${d(a.rowEntropies[row] ?? 0)}`
+  return formatSumFormula(
+    `H(${table.colVar}\\mid ${table.rowVar}=${table.rowLabels[row] ?? ''})`,
+    terms,
+    d(a.rowEntropies[row] ?? 0),
+    narrow,
+  )
 }
 
-function averageFormula(a: JointAnalysis, table: CourseTable): string {
+function averageFormula(
+  a: JointAnalysis,
+  table: CourseTable,
+  narrow: boolean,
+): string {
   const d = (v: number) => texExact(v, 3, 64, true)
   const terms = a.px.map((p, i) => `${d(p)}\\,(${d(a.rowEntropies[i] ?? 0)})`)
-  return `H(${table.colVar}\\mid ${table.rowVar}) = ${terms.join(' + ')} = ${d(a.hYgX)}`
+  return formatSumFormula(
+    `H(${table.colVar}\\mid ${table.rowVar})`,
+    terms,
+    d(a.hYgX),
+    narrow,
+  )
 }
 
 export function JointWorkbench() {
@@ -990,20 +1073,16 @@ export function JointWorkbench() {
             />
           )}
           {step === 3 && (
-            <TexBlock className="text-left">
-              {rowFormula(a, row, table)}
+            <TexBlock className="text-left text-[0.92rem] sm:text-base">
+              {rowFormula(a, row, table, width < 520)}
             </TexBlock>
           )}
           {step === 4 && (
             <>
-              <TexBlock>{averageFormula(a, table)}</TexBlock>
-              <PrintedTable
-                table={table}
-                a={a}
-                row={null}
-                onRow={() => undefined}
-                showZoom
-              />
+              <TexBlock className="text-[0.92rem] sm:text-base">
+                {averageFormula(a, table, width < 520)}
+              </TexBlock>
+              <PrintedTable table={table} a={a} row={null} showZoom />
             </>
           )}
           {step === 5 && (

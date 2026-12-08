@@ -9,6 +9,7 @@ import {
   gcd,
   isPrime,
   lcm,
+  mod,
   modInverse,
   modPow,
   powerLadder,
@@ -44,7 +45,16 @@ export type RsaCrtSteps = {
 }
 
 function lane(prime: number, c: number, d: number): PrimeLane {
-  const base = c % prime
+  const base = mod(c, prime)
+  if (base === 0) {
+    return {
+      prime,
+      base: 0,
+      exponent: d,
+      ladder: [],
+      result: d > 0 ? 0 : 1,
+    }
+  }
   const exponent = d % (prime - 1)
   return {
     prime,

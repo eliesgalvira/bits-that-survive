@@ -23,6 +23,20 @@ describe('control 10-04-2026 P4: p = 101, q = 103, d = 511, C = 108', () => {
   })
 })
 
+describe('RSA CRT edge cases', () => {
+  it('returns 0 mod p when p divides c even if d is a multiple of p - 1', () => {
+    const s = rsaCrtDecrypt({ p: 7, q: 11, d: 6, c: 14 })
+    expect(s.lanes[0].base).toBe(0)
+    expect(s.lanes[0].result).toBe(0)
+    expect(s.message).toBe(s.direct)
+    expect(s.message).toBe(14)
+
+    const zeroExp = rsaCrtDecrypt({ p: 7, q: 11, d: 0, c: 14 })
+    expect(zeroExp.lanes[0].result).toBe(1)
+    expect(zeroExp.message).toBe(zeroExp.direct)
+  })
+})
+
 describe('checking RSA keys', () => {
   it('control 09-04-2025 P9: e = 11 cannot go with n = 89 · 97', () => {
     const k = checkRsaKey(89, 97, 11)
