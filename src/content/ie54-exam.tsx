@@ -24,27 +24,27 @@ export const ie54Exam: ExamProblem = {
   steps: [
     {
       title: 'Read what is asked',
-      body: '"Y condicionada al conocimiento de X" is $H(Y\\mid X)$, which the exam writes $H(Y/X)$. You know $X$, so $X$ goes behind the bar and you average over the rows of the table.',
+      body: '"Y condicionada al conocimiento de X" is $H(Y\\mid X)$, which the exam writes $H(Y/X)$. Because you know $X$, it sits behind the bar and you average over the rows of the table.',
       result: 'Asked for $H(Y\\mid X)$, an average over the rows.',
     },
     {
       title: 'Add up each row',
-      body: `The rows add up to ${a.px.map((p) => `$${t(p)}$`).join(', ')}. These are the weights $p(x_i)$ of the average.`,
+      body: `The four rows sum to ${a.px.map((p) => `$${t(p)}$`).join(', ')}, which are the marginal weights $p(x_i)$ for the average.`,
       result: `$p(x_i) = ${t(a.px[0] ?? 0)}$ for every row.`,
     },
     {
       title: 'Zoom into each row',
-      body: `Divide every cell by its row sum so each row adds up to 1. The four rows become $${zoomedRows.join(',\\ ')}$. The last row puts all its probability on $y_1$, so knowing $x_4$ leaves nothing to guess.`,
+      body: `Divide every cell by its row sum so each row adds up to 1, giving the conditional rows $${zoomedRows.join(',\\ ')}$. The last row puts all its probability on $y_1$, so knowing $x_4$ leaves no uncertainty about $Y$.`,
       result: `Rows of $p(y\\mid x)$: $${zoomedRows.join(',\\ ')}$.`,
     },
     {
       title: 'Entropy of each row',
-      body: `Each probability $p$ costs $\\log_2\\frac1p$ bits: $\\tfrac12$ costs 1, $\\tfrac14$ costs 2 and $\\tfrac18$ costs 3. So $H(Y\\mid x_1) = \\tfrac12(1)+\\tfrac14(2)+\\tfrac18(3)+\\tfrac18(3) = ${t(a.rowEntropies[0] ?? 0)}$, the second row is the same numbers in another order, the uniform third row gives $\\log_2 4 = 2$ and the certain fourth row gives 0.`,
+      body: `Each outcome of probability $p$ has surprisal $\\log_2\\frac1p$ bits, so $\\tfrac12$ gives 1 bit, $\\tfrac14$ gives 2 bits, and $\\tfrac18$ gives 3 bits. That makes $H(Y\\mid x_1) = \\tfrac12(1)+\\tfrac14(2)+\\tfrac18(3)+\\tfrac18(3) = ${t(a.rowEntropies[0] ?? 0)}$, and row $x_2$ has the same probabilities in another order. Row $x_3$ is uniform over four values, giving $\\log_2 4 = 2$, and row $x_4$ is certain, giving 0.`,
       result: `Row entropies ${a.rowEntropies.map((h) => `$${t(h)}$`).join(', ')}.`,
     },
     {
       title: 'Average them',
-      body: `$H(Y\\mid X) = \\tfrac14\\left(${a.rowEntropies.map((h) => t(h)).join(' + ')}\\right) = ${t(a.hYgX)}$ bits, option b). The chain rule checks it: $H(X,Y) - H(X) = ${t(a.hXY)} - ${t(a.hX)} = ${t(a.hYgX)}$. Subtracting $H(Y) = ${t(a.hY)}$ instead gives $${t(a.hXgY)}$, which is $H(X\\mid Y)$ and would send you to option d).`,
+      body: `Averaging the four row entropies with weight $\\tfrac14$ gives $H(Y\\mid X) = \\tfrac14\\left(${a.rowEntropies.map((h) => t(h)).join(' + ')}\\right) = ${t(a.hYgX)}$ bits, which is option b). The chain rule confirms the same value through $H(X,Y) - H(X) = ${t(a.hXY)} - ${t(a.hX)} = ${t(a.hYgX)}$. Subtracting $H(Y) = ${t(a.hY)}$ instead gives $H(X\\mid Y) = ${t(a.hXgY)}$, the trap behind option d).`,
       result: `$H(Y\\mid X) = ${t(a.hYgX)}$ bits.`,
     },
   ],

@@ -40,6 +40,7 @@ export function CrtGrid() {
   const last = sequence[sequence.length - 1] ?? 0
   const ordP = multiplicativeOrder(a % P, P) ?? 0
   const ordQ = multiplicativeOrder(a % Q, Q) ?? 0
+  const ordN = multiplicativeOrder(a, N) ?? 0
 
   return (
     <Figure label="Numbers modulo 15 placed by their remainders modulo 3 and modulo 5">
@@ -243,19 +244,25 @@ export function CrtGrid() {
                 {
                   tex: '\\operatorname{ord}_3(a)',
                   value: String(ordP),
-                  unit: 'steps to its row',
+                  unit: ordP === 1 ? 'step to its row' : 'steps to its row',
                 },
                 {
                   tex: '\\operatorname{ord}_5(a)',
                   value: String(ordQ),
-                  unit: 'steps to its column',
+                  unit:
+                    ordQ === 1 ? 'step to its column' : 'steps to its column',
                 },
                 {
                   tex: '\\operatorname{ord}_{15}(a)',
-                  value: String(multiplicativeOrder(a, N) ?? 0),
+                  value: String(ordN),
+                  unit: ordN === 1 ? 'step' : 'steps',
                   emphasis: true,
                 },
-                { tex: '\\lambda(15)', value: String(carmichael(N)) },
+                {
+                  tex: '\\lambda(15)',
+                  value: String(carmichael(N)),
+                  unit: 'steps max',
+                },
               ]}
             />
           </>

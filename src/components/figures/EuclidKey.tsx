@@ -159,11 +159,11 @@ export function EuclidKey() {
           <p className="mt-4 max-w-[42rem] text-[1.05rem] leading-relaxed">
             {check.kind === 'valid' ? (
               <MathText
-                text={`The remainder 1 is $${signed(check.euclid.rows.find((r) => r.r === 1)?.t ?? check.inverse)}\\,e$, so $d = ${signed(check.euclid.rows.find((r) => r.r === 1)?.t ?? check.inverse)} \\bmod ${check.phi} = ${check.inverse}$. Check: $${key.e} \\times ${check.inverse} = ${key.e * check.inverse} = ${(key.e * check.inverse - 1) / check.phi} \\times ${check.phi} + 1$.`}
+                text={`The highlighted row gives $1 \\equiv ${signed(check.euclid.rows.find((r) => r.r === 1)?.t ?? check.inverse)}\\,e \\pmod{${check.phi}}$, so $d = ${signed(check.euclid.rows.find((r) => r.r === 1)?.t ?? check.inverse)} \\bmod ${check.phi} = ${check.inverse}$, which checks out because $${key.e} \\times ${check.inverse} = ${key.e * check.inverse} = ${(key.e * check.inverse - 1) / check.phi} \\times ${check.phi} + 1$.`}
               />
             ) : (
               <MathText
-                text={`The remainders stop at $\\gcd(e, \\varphi(n)) = ${check.gcd}$ and never reach 1, so $e = ${key.e}$ has no inverse modulo $${check.phi}$ and is not a valid RSA exponent for these primes.`}
+                text={`The remainders stop at $\\gcd(e, \\varphi(n)) = ${check.gcd}$ without reaching 1, so $e = ${key.e}$ has no inverse modulo $${check.phi}$ and cannot be used as an RSA exponent here.`}
               />
             )}
           </p>

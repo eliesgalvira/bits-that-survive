@@ -15,11 +15,10 @@ export function HomePage() {
 
       <div className="mt-10 grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)]">
         <p className="text-[1.12rem] leading-[1.65]">
-          Interactive figures for a course in data transmission, built on
-          questions from past exams. Information theory asks how many bits a
-          message needs once everything predictable has been taken out of it.
-          Cryptography asks how to send those bits so that whoever intercepts
-          them learns nothing, and leans on modular arithmetic to do it.
+          These figures work through past exam problems in data transmission.
+          The entropy page asks how many bits a message still needs once you
+          account for what you already know, and the cryptography page shows the
+          modular arithmetic behind hiding those bits from an eavesdropper.
         </p>
         <nav aria-label="Pages">
           <ol className="border-t border-rule">

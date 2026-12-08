@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Choice, Readouts } from '@/components/controls.tsx'
 import { MathText, Tex, TexBlock } from '@/components/math/Tex.tsx'
@@ -20,7 +20,7 @@ const TABLES: readonly CourseTable[] = [IE54, IE78]
 const STEPS = [
   { title: 'The table as a square' },
   { title: 'Zoom into one row' },
-  { title: 'Height is surprisal' },
+  { title: 'One row in bits' },
   { title: 'Average the rows' },
   { title: 'The chain rule' },
 ] as const
@@ -791,6 +791,12 @@ export function JointWorkbench() {
   const X = table.rowVar
   const Y = table.colVar
   const x = X.toLowerCase()
+  const y = Y.toLowerCase()
+  const firstVar = by === 'row' ? X : Y
+  const secondVar = by === 'row' ? Y : X
+  const firstLower = firstVar.toLowerCase()
+  const secondLower = secondVar.toLowerCase()
+  const firstGroup = by === 'row' ? 'row' : 'column'
 
   const setTable = (id: string) => {
     setRow(0)
@@ -814,12 +820,73 @@ export function JointWorkbench() {
     />
   )
 
-  const captions: Record<number, string> = {
-    1: `The square has area 1. Each row of the table is a vertical strip as wide as its row sum $p(${x})$, and inside a strip the cells are stacked in the order of the table, so every cell's area is its entry $p(${x},${Y.toLowerCase()})$.`,
-    2: `Knowing $${X}$ puts you inside one strip. Stretch it until it is 1 wide and every cell grows by the same factor $1/p(${x})$, so each cell's area becomes $p(${Y.toLowerCase()}\\mid ${x}) = p(${x},${Y.toLowerCase()})/p(${x})$. Inside the strip these add up to 1, and they are the probabilities the entropy of the row needs.`,
-    3: `Redraw the stretched strip as columns. Each column is as wide as $p(${Y.toLowerCase()}\\mid ${x})$ and as tall as $\\log_2\\frac{1}{p(${Y.toLowerCase()}\\mid ${x})}$, the bits it takes to say which $${Y.toLowerCase()}$ happened once you know $${x}$. A likelier outcome gets a wider, shorter column. The area under the columns is the entropy of the row.`,
-    4: `Flatten each row's columns into one block with the same area, $p(${x})$ wide and $H(${Y}\\mid ${x})$ tall, and put the rows back side by side as in the square. The blocks cover a total width of 1, so their area is a weighted average of the row entropies, and that average is $H(${Y}\\mid ${X})$.`,
-    5: `Go back to single cells. Saying which cell happened costs $\\log_2\\frac{1}{p(${x},${Y.toLowerCase()})}$ bits. You can say it in two parts, first the row and then the cell inside the row, so each column splits into a green piece $\\log_2\\frac{1}{p(${x})}$ and a gold piece $\\log_2\\frac{1}{p(${Y.toLowerCase()}\\mid ${x})}$. The green pieces add up to $H(${X})$ and the gold ones to $H(${Y}\\mid ${X})$. The variable you say first is the one behind the bar, and its entropy is what you subtract from $H(${X},${Y})$.`,
+  const captions: Record<number, ReactNode> = {
+    1: (
+      <>
+        <MathText
+          text={`Every vertical strip in the unit square is one row of the table, with width equal to its row sum $p(${x})$. Inside each strip, the cells stack in table order so `}
+        />
+        <strong className="font-semibold text-ink">
+          <MathText
+            text={`each rectangle's area is its joint probability $p(${x},${y})$`}
+          />
+        </strong>
+        <MathText text=", and the whole square has area 1." />
+      </>
+    ),
+    2: (
+      <>
+        <MathText
+          text={`Once you know $${X}$, only the outlined strip is still possible. Stretching that strip to width 1 scales every cell by $1/p(${x})$, so `}
+        />
+        <strong className="font-semibold text-ink">
+          <MathText
+            text={`each cell becomes the conditional probability $p(${y}\\mid ${x}) = p(${x},${y})/p(${x})$`}
+          />
+        </strong>
+        <MathText text=" and the strip adds up to 1 again." />
+      </>
+    ),
+    3: (
+      <>
+        <MathText
+          text={`Lay the stretched strip flat as gold columns of width $p(${y}\\mid ${x})$ and height $\\log_2\\frac{1}{p(${y}\\mid ${x})}$, the surprisal in bits of seeing that $${y}$ once you know $${x}$. A likelier outcome draws a wider, shorter column, and `}
+        />
+        <strong className="font-semibold text-ink">
+          <MathText
+            text={`the total gold area is the row entropy $H(${Y}\\mid ${x})$`}
+          />
+        </strong>
+        .
+      </>
+    ),
+    4: (
+      <>
+        <MathText
+          text={`Replace each row's columns by one flat block of height $H(${Y}\\mid ${x})$ and shrink its width back to the row's share $p(${x})$ in the square. Placed side by side across width 1, `}
+        />
+        <strong className="font-semibold text-ink">
+          <MathText
+            text={`the dashed mean height is the conditional entropy $H(${Y}\\mid ${X})$`}
+          />
+        </strong>
+        <MathText
+          text={`, the average of the row entropies weighted by $p(${x})$.`}
+        />
+      </>
+    ),
+    5: (
+      <>
+        <MathText
+          text={`Each cell is drawn with width $p(${x},${y})$ and total height $\\log_2\\frac{1}{p(${x},${y})}$, so the combined area is the joint entropy $H(${X},${Y})$. Naming the ${firstGroup} first splits every stack into a green base $\\log_2\\frac{1}{p(${firstLower})}$ and a gold top $\\log_2\\frac{1}{p(${secondLower}\\mid ${firstLower})}$, whose areas are $H(${firstVar})$ and $H(${secondVar}\\mid ${firstVar})$. `}
+        />
+        <strong className="font-semibold text-ink">
+          <MathText
+            text={`The variable you name first sits behind the bar and is the green base you subtract from $H(${X},${Y})$.`}
+          />
+        </strong>
+      </>
+    ),
   }
 
   return (
@@ -871,7 +938,7 @@ export function JointWorkbench() {
       <Figure label={STEPS[step - 1]?.title ?? ''}>
         <h3 className="text-[1.15rem] sm:hidden">{STEPS[step - 1]?.title}</h3>
         <p className="max-w-[44rem] text-[1.05rem] leading-relaxed">
-          <MathText text={captions[step] ?? ''} />
+          {captions[step]}
         </p>
 
         <div ref={ref} className="mt-5 min-w-0">

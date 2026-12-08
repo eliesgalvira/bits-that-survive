@@ -18,7 +18,7 @@ export function EntropyPage() {
           Conditional entropy from a joint table
         </h1>
         <P className="mt-4 text-mute">
-          <MathText text="Many entropy questions in the exams give you a table of $p(x,y)$ and ask for $H(Y\mid X)$, $H(X,Y)$ or $I(X;Y)$. The figure builds all of them from one table in five steps, and the section after it works the exam question that table comes from." />
+          <MathText text="Given a joint table $p(x,y)$, how many bits are still left in $Y$ once you know $X$? The five steps below turn the table into an area picture for $H(Y\mid X)$ and the chain rule, followed by the full solution to the exam question it comes from." />
         </P>
       </header>
 

@@ -10,12 +10,12 @@ export const lessonRoutes: readonly SiteRoute[] = [
     path: '/entropy',
     label: 'Entropy',
     summary:
-      'Conditional entropy built from a joint table in five steps, then an exam question worked with it.',
+      'Build conditional entropy and the chain rule from a joint table, then work through a past exam question.',
   },
   {
     path: '/cryptography',
     label: 'Cryptography',
     summary:
-      'Orders modulo 17, the Chinese remainder grid, extended Euclid on RSA keys, and an RSA decryption from a control.',
+      'Powers around a clock modulo 17, the Chinese remainder grid, extended Euclid for RSA keys, and a worked decryption.',
   },
 ]

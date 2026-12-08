@@ -179,7 +179,7 @@ export function EqualRows() {
     {
       rows: '$p(y\\mid x)$, two sources',
       equal: '$X$ and $Y$ are independent',
-      weight: 'the same $p(x)$',
+      weight: 'the source, $p(x)$',
       tex: 'I(X;Y)',
       value: model.info,
     },
@@ -205,7 +205,11 @@ export function EqualRows() {
         Vernam's cipher over three symbols
       </h2>
       <p className="mt-3 max-w-[46rem] text-[1.05rem] leading-relaxed text-plate-fg/90">
-        <MathText text="A message $m$ from $\{0,1,2\}$ goes out as the cryptogram $c = (m+k) \bmod 3$, where $k$ is a random key. The messages are on the left, as tall as their probabilities, and the cryptograms on the right. Each band is as thick as the probability of that pair, so every bar on the right is filled with the colors of the messages that reach it. That mix is what an eavesdropper who reads $c$ knows about $m$. If every bar had the same mix as the left column, reading $c$ would tell them nothing, and that happens when the key is uniform." />
+        <MathText text="The three colored bars on the left are the messages $m \in \{0,1,2\}$, and the bars on the right are the cryptograms $c = (m+k) \bmod 3$ after adding a random key $k$. Each band is as thick as that pair's probability, so each bar on the right collects the colors of the messages that reach it. " />
+        <strong className="font-semibold text-plate-fg">
+          <MathText text="That color mix is what an eavesdropper who reads $c$ learns about $m$." />
+        </strong>
+        <MathText text=" Slide the key toward uniform and every bar on the right takes the exact same mix as the left column, leaving $c$ with nothing to reveal." />
       </p>
 
       <div ref={ref} className="mt-6 min-w-0">
@@ -243,14 +247,14 @@ export function EqualRows() {
       </div>
 
       <h3 className="mt-10 text-[1.2rem] text-plate-fg">
-        The same rows in other chapters
+        The same rows in four chapters
       </h3>
       <p className="mt-2 max-w-[46rem] text-[1.02rem] leading-relaxed text-plate-fg/90">
-        <MathText
-          text={
-            'The rows of $p(c\\mid m)$ are three probability distributions. Give the same three rows another name and the condition "every row is the same" still means the second symbol tells you nothing about the first. Each number below is computed from these rows, averaged with the weights that chapter uses.'
-          }
-        />
+        <MathText text="Each row of $p(c\mid m)$ is the output distribution for one message. Relabel those rows and the condition that " />
+        <strong className="font-semibold text-plate-fg">
+          every row is identical
+        </strong>
+        <MathText text=" returns in four chapters, with each chapter averaging the rows using its own weights." />
       </p>
       <div className="mt-4 text-[0.98rem]">
         <div className="hidden grid-cols-[1.4fr_1fr_1fr_9rem] gap-4 py-2 text-plate-mute md:grid">

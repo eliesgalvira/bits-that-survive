@@ -24,7 +24,7 @@ export const rsaExam: ExamProblem = {
   steps: [
     {
       title: 'Split the modulus',
-      body: `Decrypting means computing $M = C^d \\bmod n$ with $n = ${p} \\times ${q} = ${s.n}$. The Chinese remainder theorem lets you do it modulo each prime separately and glue the two results at the end. The question asks for the two separate results, $M_p = M \\bmod ${p}$ and $M_q = M \\bmod ${q}$.`,
+      body: `Decrypting computes $M = C^d \\bmod n$ with $n = ${p} \\times ${q} = ${s.n}$. The Chinese remainder theorem splits that calculation across the two primes, and this question stops right before the final recombination by asking for $M_p = M \\bmod ${p}$ and $M_q = M \\bmod ${q}$.`,
       result: `Work modulo $${p}$ and modulo $${q}$ separately.`,
     },
     {
@@ -34,12 +34,12 @@ export const rsaExam: ExamProblem = {
     },
     {
       title: 'Reduce the exponent',
-      body: `Fermat's theorem says $a^{p-1} \\equiv 1 \\pmod p$ for any $a$ that is not a multiple of the prime $p$, so modulo $p$ an exponent only matters modulo $p - 1$. That gives $${d} \\bmod ${p - 1} = ${lp.exponent}$ and $${d} \\bmod ${q - 1} = ${lq.exponent}$. Reducing $${d}$ modulo $n$ or modulo $\\varphi(n) = ${s.phi}$ would change nothing, since it is smaller than both.`,
+      body: `Fermat's little theorem gives $a^{p-1} \\equiv 1 \\pmod p$ whenever $p$ does not divide $a$, so an exponent modulo $p$ reduces modulo $p - 1$. Here $${d} \\bmod ${p - 1} = ${lp.exponent}$ and $${d} \\bmod ${q - 1} = ${lq.exponent}$, whereas reducing $${d}$ modulo $n$ or $\\varphi(n) = ${s.phi}$ would leave $${d}$ unchanged.`,
       result: `$M_p = ${lp.base}^{${lp.exponent}} \\bmod ${p}$ and $M_q = ${lq.base}^{${lq.exponent}} \\bmod ${q}$.`,
     },
     {
       title: 'Raise',
-      body: `Modulo ${q} the exponent is ${lq.exponent}, so $M_q = ${lq.result}$. Modulo ${p}, square ${lp.base} again and again modulo ${p} and keep the squares whose exponents add up to $${lp.exponent} = ${usedDesc.map((r) => r.power).join(' + ')}$. Then $${lp.base}^{${lp.exponent}} = ${usedDesc.map((r) => `${lp.base}^{${r.power}}`).join(' \\times ')} \\equiv ${usedDesc.map((r) => r.value).join(' \\times ')} \\equiv ${lp.result} \\pmod{${p}}$.`,
+      body: `Modulo ${q} the exponent is ${lq.exponent}, so $M_q = ${lq.result}$. Modulo ${p}, repeatedly square ${lp.base} in the table below and multiply the highlighted squares whose powers sum to $${lp.exponent} = ${usedDesc.map((r) => r.power).join(' + ')}$, giving $${lp.base}^{${lp.exponent}} = ${usedDesc.map((r) => `${lp.base}^{${r.power}}`).join(' \\times ')} \\equiv ${usedDesc.map((r) => r.value).join(' \\times ')} \\equiv ${lp.result} \\pmod{${p}}$.`,
       result: `$M_p = ${lp.result}$ and $M_q = ${lq.result}$.`,
       visual: (
         <PowerLadder
@@ -52,7 +52,7 @@ export const rsaExam: ExamProblem = {
     },
     {
       title: 'Read the answer',
-      body: `$M_p = ${lp.result}$ and $M_q = ${lq.result}$ is option a). The question stops there. Gluing the two with the Chinese remainder theorem gives $M = ${s.message}$, and computing $${c}^{${d}} \\bmod ${s.n}$ directly gives ${s.direct === s.message ? 'the same number' : `$${s.direct}$`}.`,
+      body: `$M_p = ${lp.result}$ and $M_q = ${lq.result}$ is option a), which answers the question. Combining those two remainders with the Chinese remainder theorem recovers $M = ${s.message}$, matching $${c}^{${d}} \\bmod ${s.n}$ computed directly${s.direct === s.message ? '' : ` ($${s.direct}$)`}.`,
       result: `Option a), $M = ${s.message}$.`,
     },
   ],
