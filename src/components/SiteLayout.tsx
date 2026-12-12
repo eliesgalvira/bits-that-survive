@@ -1,3 +1,4 @@
+import { ArrowUp } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { Wordmark } from '@/components/Wordmark.tsx'
 import { lessonRoutes } from '@/lib/routes.ts'
@@ -5,27 +6,41 @@ import { cn } from '@/lib/cn.ts'
 
 function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-rule bg-paper/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-[76rem] items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-ink/15 bg-paper/95 backdrop-blur-sm">
+      <div className="page-width flex h-14 items-center justify-between gap-3 sm:h-[4.5rem]">
         <NavLink
           to="/"
           aria-label="Bits That Survive, home"
-          className="shrink-0"
+          className="min-w-0"
         >
-          <Wordmark compact className="w-[150px] sm:w-[190px]" />
+          <Wordmark
+            compact
+            className="w-full max-w-[9.5rem] sm:max-w-[14.5rem]"
+          />
         </NavLink>
-        <nav aria-label="Pages" className="flex items-center gap-1 sm:gap-2">
-          {lessonRoutes.map((r) => (
+        <nav
+          aria-label="Pages"
+          className="flex h-full items-stretch gap-4 sm:gap-10"
+        >
+          {lessonRoutes.map((r, i) => (
             <NavLink
               key={r.path}
               to={r.path}
               className={({ isActive }) =>
                 cn(
-                  'rounded-md px-2.5 py-1.5 text-[0.95rem] text-mute transition-colors hover:text-ink sm:px-3',
-                  isActive && 'bg-sheet text-ink ring-1 ring-rule',
+                  'flex items-baseline gap-2 self-stretch border-b-2 pt-4 text-[0.91rem] transition-colors hover:border-gold sm:pt-5.5 sm:text-lg',
+                  isActive
+                    ? 'border-ink text-ink'
+                    : 'border-transparent text-text',
                 )
               }
             >
+              <span
+                aria-hidden
+                className="hidden font-mono text-xs text-gold-ink sm:inline"
+              >
+                0{i + 1}
+              </span>
               {r.label}
             </NavLink>
           ))}
@@ -37,15 +52,16 @@ function SiteHeader() {
 
 function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-rule">
-      <div className="mx-auto max-w-[76rem] px-4 py-8 text-[0.9rem] text-mute sm:px-6">
-        <span>
-          Made by{' '}
-          <a className="prose-link" href="https://elies.site">
-            Elies
-          </a>
-        </span>
-      </div>
+    <footer className="page-width mt-16 flex items-center justify-between border-t border-rule py-7 text-[0.95rem] text-mute sm:mt-24">
+      <span>
+        Made by{' '}
+        <a className="prose-link" href="https://elies.site">
+          Elies
+        </a>
+      </span>
+      <a href="#main" className="inline-flex items-center gap-2 hover:text-ink">
+        Back to top <ArrowUp className="size-4" aria-hidden />
+      </a>
     </footer>
   )
 }

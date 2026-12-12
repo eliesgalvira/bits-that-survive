@@ -25,10 +25,13 @@ const PAGES = [
   '/',
   '/entropy',
   '/cryptography',
-  ...[2, 3, 4, 5].map((s) => `/entropy?step=${s}`),
-  '/entropy?step=4&table=ie78',
-  '/entropy?ie54=5',
-  '/cryptography?rsa=5',
+  '/entropy?table=ie78',
+  ...[2, 3, 4, 5].flatMap((step) => [
+    `/entropy?step=${step}`,
+    `/entropy?table=ie78&step=${step}`,
+    `/entropy?ie54=${step}`,
+    `/cryptography?rsa=${step}`,
+  ]),
 ]
 
 describe.each(PAGES)('%s', (url) => {

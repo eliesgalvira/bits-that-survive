@@ -45,34 +45,24 @@ function useActiveSection(entries: readonly TocEntry[]): string {
 /** Sticky contents list on wide screens, a collapsed list above the page on narrow ones. */
 export function Toc({ entries }: { readonly entries: readonly TocEntry[] }) {
   const active = useActiveSection(entries)
-  const index = Math.max(
-    0,
-    entries.findIndex((e) => e.id === active),
-  )
   return (
     <>
       <nav
         aria-label="On this page"
-        className="sticky top-24 hidden self-start xl:block"
+        className="sticky top-28 hidden self-start xl:block"
       >
-        <p className="mb-3 text-[0.9rem] text-mute">On this page</p>
-        <ol className="relative border-l border-rule">
-          <span
-            aria-hidden
-            className="absolute -left-px w-0.5 bg-ink transition-transform duration-300 ease-out"
-            style={{
-              height: '2.25rem',
-              transform: `translateY(${index * 2.25}rem)`,
-            }}
-          />
+        <p className="folio mb-4 text-mute">On this page</p>
+        <ol className="border-t border-rule-strong">
           {entries.map((e) => (
-            <li key={e.id} className="flex h-9 items-center">
+            <li key={e.id} className="border-b border-rule">
               <a
                 href={`#${e.id}`}
                 aria-current={e.id === active ? 'location' : undefined}
                 className={cn(
-                  'truncate pl-4 text-[0.95rem] transition-colors hover:text-ink',
-                  e.id === active ? 'text-ink' : 'text-mute',
+                  'block py-3 text-base leading-snug transition-colors hover:text-ink hover:underline',
+                  e.id === active
+                    ? 'font-semibold text-ink before:mr-2 before:text-gold-ink before:content-["→"]'
+                    : 'text-mute',
                 )}
               >
                 {e.title}
@@ -81,8 +71,8 @@ export function Toc({ entries }: { readonly entries: readonly TocEntry[] }) {
           ))}
         </ol>
       </nav>
-      <details className="mb-10 rounded-md border border-rule bg-sheet xl:hidden">
-        <summary className="cursor-pointer px-4 py-2.5 text-[0.95rem] text-mute">
+      <details className="mb-6 border-y border-rule xl:hidden">
+        <summary className="cursor-pointer py-2.5 text-[0.95rem] text-mute">
           On this page
         </summary>
         <ol className="border-t border-rule px-4 py-2">
@@ -111,7 +101,7 @@ export function LessonLayout({
   readonly children: React.ReactNode
 }) {
   return (
-    <div className="mx-auto grid max-w-[76rem] gap-x-12 px-4 pt-10 sm:px-6 sm:pt-14 xl:grid-cols-[minmax(0,1fr)_13rem]">
+    <div className="page-width grid max-w-[54rem] gap-x-16 pt-6 sm:pt-12 xl:max-w-none xl:grid-cols-[minmax(0,1fr)_15rem]">
       <article className="min-w-0 max-w-[54rem]">{children}</article>
       <div className="order-first xl:order-none">
         <Toc entries={entries} />

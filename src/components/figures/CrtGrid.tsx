@@ -22,10 +22,10 @@ type Mode = 'count' | 'powers'
 
 export function CrtGrid() {
   const [mode, setMode] = useState<Mode>('count')
-  const [t, setT] = useState(7)
+  const [t, setT] = useState(8)
   const [a, setA] = useState(2)
   const [ref, width] = useWidth<HTMLDivElement>(720)
-  const cell = Math.min(72, Math.floor((width - 60) / Q))
+  const cell = Math.min(65, Math.floor((width - 60) / Q))
   const left = 48
   const top = 34
   const w = left + cell * Q + 8
@@ -33,165 +33,242 @@ export function CrtGrid() {
 
   const sequence =
     mode === 'count'
-      ? Array.from({ length: t + 1 }, (_, i) => i)
+      ? Array.from({ length: Math.min(t + 1, N) }, (_, i) => i)
       : powerWalk(a, N)
   const pos = (v: number) =>
     [left + (v % Q) * cell + cell / 2, top + (v % P) * cell + cell / 2] as const
-  const last = sequence[sequence.length - 1] ?? 0
+  const last = mode === 'count' ? t % N : 1
   const ordP = multiplicativeOrder(a % P, P) ?? 0
   const ordQ = multiplicativeOrder(a % Q, Q) ?? 0
   const ordN = multiplicativeOrder(a, N) ?? 0
 
   return (
     <Figure label="Numbers modulo 15 placed by their remainders modulo 3 and modulo 5">
-      <div ref={ref} className="flex justify-center">
-        <svg
-          width={w}
-          height={h}
-          role="img"
-          aria-label="A 3 by 5 grid, row is the remainder mod 3 and column the remainder mod 5"
-        >
-          <defs>
-            <pattern
-              id="no-inverse"
-              width="7"
-              height="7"
-              patternUnits="userSpaceOnUse"
-              patternTransform="rotate(45)"
-            >
-              <line
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="7"
-                stroke="var(--rule-strong)"
-                strokeWidth="2.5"
-              />
-            </pattern>
-            <marker
-              id="arrow-ink"
-              viewBox="0 0 10 10"
-              refX="9"
-              refY="5"
-              markerWidth="6"
-              markerHeight="6"
-              orient="auto"
-            >
-              <path d="M0 0L10 5L0 10z" fill="var(--ink)" />
-            </marker>
-          </defs>
-          <text
-            x={left + (cell * Q) / 2}
-            y={12}
-            textAnchor="middle"
-            className="fig-text-sm"
+      <div className="grid items-center gap-6 md:grid-cols-[1.15fr_1fr]">
+        <div ref={ref} className="flex min-w-0 justify-center">
+          <svg
+            width={w}
+            height={h}
+            role="img"
+            aria-label={`Residues modulo 15. ${mode === 'count' ? `${t} lands in row ${t % P}, column ${t % Q}.` : `Powers of ${a} visit ${sequence.join(', ')} then return to 1.`}`}
           >
-            column = t mod 5
-          </text>
-          <text
-            x={14}
-            y={top + (cell * P) / 2}
-            textAnchor="middle"
-            className="fig-text-sm"
-            transform={`rotate(-90 14 ${top + (cell * P) / 2})`}
-          >
-            row = t mod 3
-          </text>
-          {Array.from({ length: Q }, (_, c) => (
+            <defs>
+              <pattern
+                id="no-inverse"
+                width="7"
+                height="7"
+                patternUnits="userSpaceOnUse"
+                patternTransform="rotate(45)"
+              >
+                <line
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="7"
+                  stroke="var(--rule-strong)"
+                  strokeWidth="1.25"
+                />
+              </pattern>
+              <marker
+                id="arrow-ink"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto"
+              >
+                <path d="M0 0L10 5L0 10z" fill="var(--ink)" />
+              </marker>
+            </defs>
             <text
-              key={`c${c}`}
-              x={left + c * cell + cell / 2}
-              y={top - 6}
+              x={left + (cell * Q) / 2}
+              y={12}
               textAnchor="middle"
               className="fig-text-sm"
             >
-              {c}
+              column = t mod 5
             </text>
-          ))}
-          {Array.from({ length: P }, (_, r) => (
             <text
-              key={`r${r}`}
-              x={left - 10}
-              y={top + r * cell + cell / 2 + 4}
-              textAnchor="end"
+              x={14}
+              y={top + (cell * P) / 2}
+              textAnchor="middle"
               className="fig-text-sm"
+              transform={`rotate(-90 14 ${top + (cell * P) / 2})`}
             >
-              {r}
+              row = t mod 3
             </text>
-          ))}
-          {Array.from({ length: N }, (_, v) => {
-            const r = v % P
-            const c = v % Q
-            const unit = r !== 0 && c !== 0
-            return (
-              <rect
-                key={v}
-                x={left + c * cell}
-                y={top + r * cell}
-                width={cell}
-                height={cell}
-                fill={unit ? 'var(--sheet)' : 'url(#no-inverse)'}
-                stroke="var(--rule-strong)"
-              />
-            )
-          })}
-          {sequence.slice(1).map((v, i) => {
-            const prev = sequence[i] ?? 0
-            const [x0, y0] = pos(prev)
-            const [x1, y1] = pos(v)
-            const wraps =
-              Math.abs((v % Q) - (prev % Q)) > 1 ||
-              Math.abs((v % P) - (prev % P)) > 1
-            if (mode === 'count' && wraps) return null
-            const dx = x1 - x0
-            const dy = y1 - y0
-            const len = Math.hypot(dx, dy) || 1
-            const s = 15 / len
-            return (
-              <line
-                key={`${prev}-${v}`}
-                x1={x0 + dx * s}
-                y1={y0 + dy * s}
-                x2={x1 - dx * s}
-                y2={y1 - dy * s}
-                stroke="var(--ink)"
-                strokeWidth={1.4}
-                strokeDasharray={mode === 'powers' ? '4 3' : undefined}
-                markerEnd="url(#arrow-ink)"
-              />
-            )
-          })}
-          {sequence.map((v) => {
-            const [x, y] = pos(v)
-            return (
+            {Array.from({ length: Q }, (_, c) => (
               <text
-                key={`v${v}`}
-                x={x}
-                y={y + 5}
+                key={`c${c}`}
+                x={left + c * cell + cell / 2}
+                y={top - 6}
                 textAnchor="middle"
-                className="fig-text"
-                fontSize={15}
-                fontWeight={600}
+                className="fig-text-sm"
               >
-                {v}
+                {c}
               </text>
-            )
-          })}
-          {(() => {
-            const [x, y] = pos(last)
-            return (
-              <rect
-                x={x - cell / 2 + 2}
-                y={y - cell / 2 + 2}
-                width={cell - 4}
-                height={cell - 4}
-                fill="none"
-                stroke="var(--focus)"
-                strokeWidth={2.5}
-              />
-            )
-          })()}
-        </svg>
+            ))}
+            {Array.from({ length: P }, (_, r) => (
+              <text
+                key={`r${r}`}
+                x={left - 10}
+                y={top + r * cell + cell / 2 + 4}
+                textAnchor="end"
+                className="fig-text-sm"
+              >
+                {r}
+              </text>
+            ))}
+            {Array.from({ length: N }, (_, v) => {
+              const r = v % P
+              const c = v % Q
+              const unit = r !== 0 && c !== 0
+              return (
+                <rect
+                  key={v}
+                  x={left + c * cell}
+                  y={top + r * cell}
+                  width={cell}
+                  height={cell}
+                  fill={
+                    unit
+                      ? sequence.includes(v)
+                        ? 'var(--known-wash)'
+                        : 'var(--sheet)'
+                      : 'url(#no-inverse)'
+                  }
+                  stroke="var(--rule-strong)"
+                />
+              )
+            })}
+            {(mode === 'powers' && ordN > 2
+              ? [...sequence.slice(1), 1]
+              : sequence.slice(1)
+            ).map((v, i) => {
+              const prev = sequence[i] ?? 0
+              const [x0, y0] = pos(prev)
+              const [x1, y1] = pos(v)
+              const wraps =
+                Math.abs((v % Q) - (prev % Q)) > 1 ||
+                Math.abs((v % P) - (prev % P)) > 1
+              if (mode === 'count' && wraps) return null
+              const dx = x1 - x0
+              const dy = y1 - y0
+              const len = Math.hypot(dx, dy) || 1
+              const s = 15 / len
+              return (
+                <line
+                  key={`${prev}-${v}`}
+                  x1={x0 + dx * s}
+                  y1={y0 + dy * s}
+                  x2={x1 - dx * s}
+                  y2={y1 - dy * s}
+                  stroke="var(--ink)"
+                  strokeWidth={1.4}
+                  strokeDasharray={mode === 'powers' ? '4 3' : undefined}
+                  markerEnd="url(#arrow-ink)"
+                />
+              )
+            })}
+            {sequence.map((v) => {
+              const [x, y] = pos(v)
+              return (
+                <text
+                  key={`v${v}`}
+                  x={x}
+                  y={y + 5}
+                  textAnchor="middle"
+                  className="font-mono"
+                  fill="var(--ink)"
+                  stroke="var(--sheet)"
+                  strokeWidth="3"
+                  paintOrder="stroke"
+                  fontSize={15}
+                  fontWeight={600}
+                >
+                  {v}
+                </text>
+              )
+            })}
+            {(() => {
+              const [x, y] = pos(last)
+              return (
+                <rect
+                  x={x - cell / 2 + 2}
+                  y={y - cell / 2 + 2}
+                  width={cell - 4}
+                  height={cell - 4}
+                  fill="none"
+                  stroke="var(--focus)"
+                  strokeWidth={2.5}
+                />
+              )
+            })()}
+          </svg>
+        </div>
+        <div aria-live="polite">
+          {mode === 'count' ? (
+            <>
+              <div className="folio text-focus">
+                Row {t % P}, column {t % Q}
+              </div>
+              <p className="mt-2 leading-snug">
+                {t === N
+                  ? '15 lands on 0. Both remainders return to zero together for the first time.'
+                  : `After ${P} steps the row repeats. After ${Q} the column repeats. Try one more step past ${N - 1}.`}
+              </p>
+              <p className="mt-4 leading-snug">
+                Hatched cells share a factor with 15. Only the {phi(N)}{' '}
+                unhatched cells have inverses. Can the powers of one base reach
+                them all?
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="folio text-known">
+                Powers of {a} modulo {N}
+              </div>
+              <table className="mt-2 w-full table-fixed text-center font-mono text-sm">
+                <tbody>
+                  {[N, P, Q].map((modulus) => (
+                    <tr key={modulus} className="border-b border-rule">
+                      <th
+                        scope="row"
+                        className="w-16 py-2 text-left font-normal text-mute"
+                      >
+                        mod {modulus}
+                      </th>
+                      {[...sequence, 1].map((v, i) => (
+                        <td
+                          key={i}
+                          className={
+                            v % modulus === 1
+                              ? 'bg-gold-wash font-semibold'
+                              : ''
+                          }
+                        >
+                          {v % modulus}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="mt-4 leading-snug">
+                Both remainders must return to 1 together. The first overlap
+                takes{' '}
+                <MathText
+                  text={`$\\operatorname{lcm}(${ordP},${ordQ})=${ordN}$`}
+                />{' '}
+                {ordN === 1 ? 'step' : 'steps'}.
+              </p>
+              <p className="mt-3 leading-snug">
+                <MathText text="The two periods divide 2 and 4, so every invertible base returns within $\lambda(15)=\operatorname{lcm}(2,4)=4$ steps." />
+              </p>
+            </>
+          )}
+        </div>
       </div>
       <div className="mt-5 space-y-4 border-t border-rule pt-4">
         <Choice
@@ -210,14 +287,17 @@ export function CrtGrid() {
               label="$t$"
               value={t}
               min={0}
-              max={N - 1}
+              max={N}
               step={1}
               onChange={setT}
-              display={`${t} → row ${t % P}, column ${t % Q}`}
+              display={t}
             />
             <Readouts
               items={[
-                { tex: '\\text{cells filled}', value: `${t + 1} of ${N}` },
+                {
+                  tex: '\\text{cells filled}',
+                  value: `${sequence.length} of ${N}`,
+                },
                 {
                   tex: '\\varphi(15) = 2\\times 4',
                   value: String(phi(N)),
@@ -234,6 +314,7 @@ export function CrtGrid() {
               </span>
               <Choice
                 label="Base a"
+                className="grid w-full grid-cols-8 gap-1 sm:w-auto [&>button]:px-0 sm:[&>button]:px-3"
                 value={a}
                 onChange={setA}
                 options={UNITS.map((u) => ({ value: u, label: String(u) }))}

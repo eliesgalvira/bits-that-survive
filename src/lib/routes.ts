@@ -9,13 +9,11 @@ export const lessonRoutes: readonly SiteRoute[] = [
   {
     path: '/entropy',
     label: 'Entropy',
-    summary:
-      'Build conditional entropy and the chain rule from a joint table, then work through a past exam question.',
+    summary: 'How many bits do you still need once you know the row?',
   },
   {
     path: '/cryptography',
     label: 'Cryptography',
-    summary:
-      'Powers around a clock modulo 17, the Chinese remainder grid, extended Euclid for RSA keys, and a worked decryption.',
+    summary: 'How can a short cycle undo a huge power in RSA?',
   },
 ]

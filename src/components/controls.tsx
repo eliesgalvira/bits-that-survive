@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { MathText } from '@/components/math/Tex.tsx'
 import { cn } from '@/lib/cn.ts'
 
@@ -29,7 +29,7 @@ export function Choice<T extends string | number>({
       aria-label={label}
       className={cn('flex flex-wrap gap-1.5', className)}
     >
-      {options.map((o) => {
+      {options.map((o, i) => {
         const on = o.value === value
         return (
           <button
@@ -37,13 +37,35 @@ export function Choice<T extends string | number>({
             type="button"
             role="radio"
             aria-checked={on}
+            tabIndex={
+              on ||
+              (i === 0 && !options.some((option) => option.value === value))
+                ? 0
+                : -1
+            }
+            onKeyDown={(e) => {
+              const delta =
+                e.key === 'ArrowRight' || e.key === 'ArrowDown'
+                  ? 1
+                  : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+                    ? -1
+                    : 0
+              if (delta === 0) return
+              e.preventDefault()
+              const next = (i + delta + options.length) % options.length
+              const control = e.currentTarget.parentElement?.children[next]
+              if (control instanceof HTMLButtonElement) {
+                control.focus()
+                control.click()
+              }
+            }}
             onClick={() => onChange(o.value)}
             className={cn(
-              'min-h-9 rounded-md border px-3 py-1 text-[0.95rem] transition-colors',
+              'min-h-10 cursor-pointer rounded-sm border px-3 py-1 text-[0.95rem] transition-colors',
               tone === 'paper'
                 ? on
                   ? 'border-ink bg-ink text-paper'
-                  : 'border-rule-strong bg-sheet text-text hover:border-ink'
+                  : 'border-rule-strong bg-sheet text-text hover:border-ink hover:bg-paper'
                 : on
                   ? 'border-gold bg-gold text-plate'
                   : 'border-plate-rule bg-transparent text-plate-fg hover:border-plate-mute',
@@ -71,7 +93,7 @@ export function Slider({
 }: {
   readonly label: string
   readonly value: number
-  readonly display: ReactNode
+  readonly display: string | number
   readonly min: number
   readonly max: number
   readonly step: number
@@ -79,6 +101,9 @@ export function Slider({
   readonly tone?: 'paper' | 'plate'
   readonly id: string
 }) {
+  const progress: CSSProperties & { '--progress': string } = {
+    '--progress': `${((value - min) / (max - min)) * 100}%`,
+  }
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
@@ -101,6 +126,8 @@ export function Slider({
         id={id}
         type="range"
         className={cn('range', tone === 'plate' && 'range-plate')}
+        style={progress}
+        aria-valuetext={String(display)}
         min={min}
         max={max}
         step={step}
@@ -143,10 +170,10 @@ export function Readouts({
           </dt>
           <dd
             className={cn(
-              'font-mono text-[1.15rem] leading-tight',
+              'font-mono text-[1.25rem] leading-tight',
               tone === 'plate' ? 'text-plate-fg' : 'text-ink',
               it.emphasis === true &&
-                (tone === 'plate' ? 'text-gold' : 'font-semibold'),
+                (tone === 'plate' ? 'text-gold' : 'font-semibold text-known'),
             )}
           >
             {it.value}

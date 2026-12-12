@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { MathText } from '@/components/math/Tex.tsx'
 import { useStepParam } from '@/components/useStepParam.ts'
@@ -22,17 +22,19 @@ export type ExamProblem = {
   readonly statementVisual?: ReactNode
   readonly options: readonly string[]
   readonly answer: number
+  readonly hint: string
   readonly steps: readonly ExamStep[]
 }
 
 export function ExamStepper({ problem }: { readonly problem: ExamProblem }) {
+  const [guess, setGuess] = useState<number>()
   const total = problem.steps.length
   const [step, setStep] = useStepParam(problem.id, total)
   const current = problem.steps[step - 1]
   const done = step === total
   return (
     <div
-      className="rounded-lg border border-rule bg-sheet"
+      className="rounded-sm border border-rule bg-sheet shadow-[0_2px_0_var(--rule)]"
       aria-label={problem.source}
       role="group"
     >
@@ -50,36 +52,60 @@ export function ExamStepper({ problem }: { readonly problem: ExamProblem }) {
           aria-label="Options"
         >
           {problem.options.map((o, i) => {
-            const right = done && i === problem.answer
+            const selected = guess === i
+            const right = (done || selected) && i === problem.answer
             return (
-              <li
-                key={o}
-                className={cn(
-                  'flex items-baseline gap-2 rounded-md border px-3 py-1.5 text-[0.98rem]',
-                  right
-                    ? 'border-ink bg-ink text-paper'
-                    : 'border-rule bg-paper',
-                )}
-              >
-                <span
+              <li key={o}>
+                <button
+                  type="button"
+                  onClick={() => setGuess(i)}
+                  aria-pressed={selected}
+                  disabled={done}
                   className={cn(
-                    'font-mono text-[0.85rem]',
-                    right ? 'text-paper' : 'text-mute',
+                    'flex h-full w-full items-baseline gap-2 rounded-sm border px-3 py-2 text-left text-[0.98rem] enabled:cursor-pointer enabled:hover:border-ink',
+                    right
+                      ? 'border-ink bg-ink text-paper'
+                      : selected
+                        ? 'border-wrong text-wrong'
+                        : 'border-rule bg-paper',
                   )}
                 >
-                  {String.fromCharCode(97 + i)})
-                </span>
-                <MathText text={o} />
-                {right && (
-                  <Check
-                    aria-label="correct"
-                    className="ml-auto size-4 shrink-0 self-center"
-                  />
-                )}
+                  <span
+                    className={cn(
+                      'font-mono text-[0.85rem]',
+                      right ? 'text-paper' : 'text-mute',
+                    )}
+                  >
+                    {String.fromCharCode(97 + i)})
+                  </span>
+                  <MathText text={o} />
+                  {right && (
+                    <Check
+                      aria-label="Correcta"
+                      className="ml-auto size-4 shrink-0 self-center"
+                    />
+                  )}
+                </button>
               </li>
             )
           })}
         </ol>
+        <div aria-live="polite">
+          {guess !== undefined && !done && (
+            <p
+              className={cn(
+                'mt-3 text-base',
+                guess === problem.answer ? 'text-known' : 'text-wrong',
+              )}
+            >
+              {guess === problem.answer ? (
+                'Correct. The steps below show why.'
+              ) : (
+                <MathText text={problem.hint} />
+              )}
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="p-4 sm:p-6">
@@ -111,12 +137,12 @@ export function ExamStepper({ problem }: { readonly problem: ExamProblem }) {
             )}
           </div>
         )}
-        <div className="mt-6 flex items-center gap-2 sm:pl-8">
+        <div className="mt-6 flex flex-wrap items-center gap-2 sm:pl-8">
           <button
             type="button"
             onClick={() => setStep(step - 1)}
             disabled={step === 1}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-rule-strong bg-paper px-3.5 text-[0.98rem] text-text enabled:hover:border-ink disabled:opacity-40"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-sm border border-rule-strong bg-paper px-3.5 text-[0.98rem] text-text enabled:hover:border-ink disabled:opacity-40"
           >
             <ArrowLeft className="size-4" aria-hidden />
             Back
@@ -125,13 +151,13 @@ export function ExamStepper({ problem }: { readonly problem: ExamProblem }) {
             type="button"
             onClick={() => setStep(step + 1)}
             disabled={done}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-ink bg-ink px-3.5 text-[0.98rem] text-paper disabled:opacity-40"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-sm border border-ink bg-ink px-3.5 text-[0.98rem] text-paper disabled:opacity-40"
           >
             Next step
             <ArrowRight className="size-4" aria-hidden />
           </button>
-          <span className="ml-2 font-mono text-[0.85rem] text-mute">
-            {step} of {total}
+          <span className="font-mono text-[0.8rem] text-mute sm:ml-2">
+            Step {step} of {total}
           </span>
         </div>
       </div>

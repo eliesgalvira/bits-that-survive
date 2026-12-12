@@ -21,10 +21,11 @@ export const rsaExam: ExamProblem = {
     '$M_p = 31$; $M_q = 23$',
   ],
   answer: lp.result === 51 && lq.result === 5 ? 0 : 1,
+  hint: 'Check the exponent modulo 102. How many steps remain after five full turns?',
   steps: [
     {
       title: 'Split the modulus',
-      body: `Decrypting computes $M = C^d \\bmod n$ with $n = ${p} \\times ${q} = ${s.n}$. The Chinese remainder theorem splits that calculation across the two primes, and this question stops right before the final recombination by asking for $M_p = M \\bmod ${p}$ and $M_q = M \\bmod ${q}$.`,
+      body: `Picture the grid with ${p} rows and ${q} columns. The message $M=C^d \\bmod ${s.n}$ occupies one cell. The question asks only for its coordinates $M_p$ and $M_q$, so we can work on each prime separately.`,
       result: `Work modulo $${p}$ and modulo $${q}$ separately.`,
     },
     {
@@ -34,12 +35,12 @@ export const rsaExam: ExamProblem = {
     },
     {
       title: 'Reduce the exponent',
-      body: `Fermat's little theorem gives $a^{p-1} \\equiv 1 \\pmod p$ whenever $p$ does not divide $a$, so an exponent modulo $p$ reduces modulo $p - 1$. Here $${d} \\bmod ${p - 1} = ${lp.exponent}$ and $${d} \\bmod ${q - 1} = ${lq.exponent}$, whereas reducing $${d}$ modulo $n$ or $\\varphi(n) = ${s.phi}$ would leave $${d}$ unchanged.`,
+      body: `Fermat's little theorem gives $a^{p-1} \\equiv 1 \\pmod p$ for a nonzero residue. Both bases qualify. Modulo ${p}, we can discard groups of ${p - 1} jumps. Modulo ${q}, discard groups of ${q - 1}. This leaves $${d} \\bmod ${p - 1}=${lp.exponent}$ and $${d} \\bmod ${q - 1}=${lq.exponent}$.`,
       result: `$M_p = ${lp.base}^{${lp.exponent}} \\bmod ${p}$ and $M_q = ${lq.base}^{${lq.exponent}} \\bmod ${q}$.`,
     },
     {
-      title: 'Raise',
-      body: `Modulo ${q} the exponent is ${lq.exponent}, so $M_q = ${lq.result}$. Modulo ${p}, repeatedly square ${lp.base} in the table below and multiply the highlighted squares whose powers sum to $${lp.exponent} = ${usedDesc.map((r) => r.power).join(' + ')}$, giving $${lp.base}^{${lp.exponent}} = ${usedDesc.map((r) => `${lp.base}^{${r.power}}`).join(' \\times ')} \\equiv ${usedDesc.map((r) => r.value).join(' \\times ')} \\equiv ${lp.result} \\pmod{${p}}$.`,
+      title: 'Build the power by squaring',
+      body: `Modulo ${q} the exponent is ${lq.exponent}, so $M_q = ${lq.result}$. Each square doubles the exponent. To reach ${lp.exponent} modulo ${p}, pick $${lp.exponent} = ${usedDesc.map((r) => r.power).join(' + ')}$. Multiply the highlighted entries to get $${lp.base}^{${lp.exponent}} = ${usedDesc.map((r) => `${lp.base}^{${r.power}}`).join(' \\times ')} \\equiv ${usedDesc.map((r) => r.value).join(' \\times ')} \\equiv ${lp.result} \\pmod{${p}}$.`,
       result: `$M_p = ${lp.result}$ and $M_q = ${lq.result}$.`,
       visual: (
         <PowerLadder
@@ -52,7 +53,7 @@ export const rsaExam: ExamProblem = {
     },
     {
       title: 'Read the answer',
-      body: `$M_p = ${lp.result}$ and $M_q = ${lq.result}$ is option a), which answers the question. Combining those two remainders with the Chinese remainder theorem recovers $M = ${s.message}$, matching $${c}^{${d}} \\bmod ${s.n}$ computed directly${s.direct === s.message ? '' : ` ($${s.direct}$)`}.`,
+      body: `$M_p = ${lp.result}$ and $M_q = ${lq.result}$ is option a). The unique cell at those coordinates gives $M=${s.message}$. Dividing it by ${p} and ${q} gives the same two remainders.`,
       result: `Option a), $M = ${s.message}$.`,
     },
   ],

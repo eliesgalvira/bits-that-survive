@@ -1,26 +1,31 @@
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
-/**
- * A step number kept in the URL query (`?key=3`), so a shared link opens on
- * the same step. Updates replace the history entry instead of adding one.
- */
+/** Change the shared figure state without losing the current section anchor. */
+export function useLessonParam(
+  key: string,
+  initial: string,
+): [string, (value: string) => void] {
+  const { search, hash } = useLocation()
+  const navigate = useNavigate()
+  const value = new URLSearchParams(search).get(key) ?? initial
+  const update = (next: string) => {
+    const params = new URLSearchParams(search)
+    if (next === initial) params.delete(key)
+    else params.set(key, next)
+    void navigate(
+      { search: params.toString(), hash },
+      { replace: true, preventScrollReset: true },
+    )
+  }
+  return [value, update]
+}
+
 export function useStepParam(
   key: string,
   count: number,
 ): [number, (n: number) => void] {
-  const [params, setParams] = useSearchParams()
-  const raw = Number(params.get(key) ?? '1')
+  const [value, update] = useLessonParam(key, '1')
+  const raw = Number(value)
   const step = Number.isInteger(raw) ? Math.min(Math.max(raw, 1), count) : 1
-  const setStep = (n: number) => {
-    setParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        if (n <= 1) next.delete(key)
-        else next.set(key, String(n))
-        return next
-      },
-      { replace: true, preventScrollReset: true },
-    )
-  }
-  return [step, setStep]
+  return [step, (n) => update(String(n))]
 }

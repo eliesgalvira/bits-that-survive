@@ -3,81 +3,57 @@ import { CrtGrid } from '@/components/figures/CrtGrid.tsx'
 import { EuclidKey } from '@/components/figures/EuclidKey.tsx'
 import { OrderClock } from '@/components/figures/OrderClock.tsx'
 import { MathText } from '@/components/math/Tex.tsx'
-import { P, Section } from '@/components/Section.tsx'
+import { LessonHeader, P, Section } from '@/components/Section.tsx'
 import { LessonLayout, type TocEntry } from '@/components/Toc.tsx'
 import { rsaExam } from '@/content/rsa-exam.tsx'
 
 const toc: readonly TocEntry[] = [
-  { id: 'order', title: 'Powers of 3 modulo 17' },
-  { id: 'crt', title: 'Two remainders at once' },
-  { id: 'euclid', title: 'Extended Euclid on a key' },
+  { id: 'order', title: 'The power clock' },
+  { id: 'crt', title: 'Two remainders' },
+  { id: 'euclid', title: 'An inverse for RSA' },
   { id: 'exam', title: 'Control 10-04-2026, Q4' },
 ]
 
 export function CryptoPage() {
   return (
     <LessonLayout entries={toc}>
-      <header className="mb-12">
-        <h1 className="text-[2.1rem] leading-[1.15] sm:text-[2.6rem]">
-          Modular arithmetic for RSA and Diffie-Hellman
-        </h1>
-        <P className="mt-4 text-mute">
-          Public-key exam problems rely on reducing exponents modulo a cycle
-          length, splitting a composite modulus into prime remainders, and
-          finding modular inverses with extended Euclid. Each figure below
-          isolates one of those steps before the worked RSA decryption combines
-          them.
-        </P>
-      </header>
+      <LessonHeader title="Modular arithmetic for RSA">
+        <MathText text="To decrypt 108, you need the remainder of $108^{511}$ after division by 10,403. How much of that exponent can you throw away? Start with a clock small enough to draw." />
+      </LessonHeader>
 
-      <Section id="order" title="Powers of 3 modulo 17">
+      <Section id="order" title="The power clock">
         <P>
-          <MathText text="The 16 nonzero remainders modulo 17 sit around the clock in the order that powers of 3 visit them, starting at $3^0 = 1$ (ringed at the top) and stepping clockwise through $3$, $9$, $10$, $13$. Because multiplying by 3 advances one tick, " />
-          <strong className="font-semibold text-ink">
-            <MathText text="multiplying by any base $a = 3^k$ jumps $k$ ticks around the circle" />
-          </strong>
-          .
-        </P>
-        <P>
-          <MathText text="Pick a base $a$ below the clock to trace its powers $1, a, a^2, \dots$ until the polygon closes back at $1$. The number of steps it takes is the multiplicative order $\operatorname{ord}(a) = 16/\gcd(k,16)$, which always divides 16, and " />
-          <strong className="font-semibold text-ink">
-            the 8 bases whose polygon visits all 16 ticks are the primitive
-            roots of 17
-          </strong>
-          <MathText text=" that Diffie-Hellman uses as generators." />
+          Start at 1. Each tick clockwise multiplies by 3 and keeps the
+          remainder modulo 17. Try multiplying by 5, then by 4. Which jump
+          brings you back to 1 sooner?
         </P>
         <OrderClock />
+        <P>
+          <MathText text="A base that visits all 16 nonzero remainders is a primitive root. Its jump is coprime to 16. There are $\varphi(16)=8$ such jumps. In Diffie-Hellman, a generator lets the powers reach every element of the chosen group." />
+        </P>
       </Section>
 
       <Section id="crt" title="Two remainders at once">
         <P>
-          <MathText text="Each number $t$ from $0$ to $14$ lands in the grid at row $t \bmod 3$ and column $t \bmod 5$. Adding $1$ steps diagonally down and right, wrapping around the edges, so " />
-          <strong className="font-semibold text-ink">
-            the 15 numbers fill all 15 cells with no collisions
-          </strong>
-          <MathText text=", which is the Chinese remainder theorem for $15 = 3 \times 5$." />
-        </P>
-        <P>
-          <MathText text="A number has a modular inverse modulo 15 only when neither remainder is $0$, leaving the $\varphi(15) = 2 \times 4 = 8$ unhatched cells. Switch to powers below the grid to watch $a^k$ repeat its row every $\operatorname{ord}_3(a)$ steps and its column every $\operatorname{ord}_5(a)$ steps, so " />
-          <strong className="font-semibold text-ink">
-            <MathText text="every base returns to $1$ in at most $\lambda(15) = \operatorname{lcm}(2,4) = 4$ steps" />
-          </strong>
-          <MathText text=" and none can visit all 8 unhatched cells." />
+          The RSA modulus has two prime factors. Try a smaller pair, 3 and 5.
+          Count up to 14. Each step moves down one row and right one column,
+          wrapping at the edges. Can two numbers land in the same cell?
         </P>
         <CrtGrid />
+        <P>
+          <MathText text="Two numbers in the same cell differ by a multiple of both 3 and 5. The smallest positive difference is 15. So each pair of remainders identifies exactly one number from 0 to 14. This is the Chinese remainder theorem for $15 = 3 \times 5$." />
+        </P>
       </Section>
 
-      <Section id="euclid" title="Extended Euclid on a key">
+      <Section id="euclid" title="An inverse for RSA">
         <P>
-          <MathText text="An RSA key pairs a public exponent $e$ with a private exponent $d$ satisfying $e\,d \equiv 1 \pmod{\varphi(n)}$. Each row of the table below divides the previous divisor by its remainder while writing that remainder as a multiple of $e$ modulo $\varphi(n)$, so " />
-          <strong className="font-semibold text-ink">
-            <MathText text="the highlighted row with remainder $1$ reads off $d$ directly" />
-          </strong>
-          <MathText text=". If the divisions stop at a greatest common divisor above $1$, as in the 09-04-2025 preset where $e = 11$ divides $p - 1 = 88$, then $e$ has no inverse and the key is invalid." />
+          <MathText text="Encryption raises a message to the power $e$. Decryption raises the result to $d$, so the exponents multiply. To get back to the message, we want one step plus whole cycles. For primes $p$ and $q$, the periods divide $p-1$ and $q-1$. Their product $\varphi(n)=(p-1)(q-1)$ covers whole cycles on both clocks. Can you make $ed$ leave remainder 1 modulo that product?" />
+        </P>
+        <P>
+          <MathText text="Try $e=11$ with the first key. Each division in Euclid's algorithm subtracts a multiple of the divisor. Repeat that subtraction on the coefficients of $e$ in the right column. If you reach remainder 1, its coefficient gives the inverse $d$." />
         </P>
         <EuclidKey />
       </Section>
-
       <Section id="exam" title="Control 10-04-2026, question 4">
         <ExamStepper problem={rsaExam} />
       </Section>

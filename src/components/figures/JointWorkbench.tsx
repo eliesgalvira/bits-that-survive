@@ -1,10 +1,10 @@
-import { type ReactNode, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { ArrowRight } from 'lucide-react'
 import { Choice, Readouts } from '@/components/controls.tsx'
 import { MathText, Tex, TexBlock } from '@/components/math/Tex.tsx'
 import { Scrollable } from '@/components/Scrollable.tsx'
 import { Figure } from '@/components/Section.tsx'
-import { useStepParam } from '@/components/useStepParam.ts'
+import { useLessonParam, useStepParam } from '@/components/useStepParam.ts'
 import { useWidth } from '@/components/useWidth.ts'
 import { IE54, IE78, type CourseTable } from '@/content/tables.ts'
 import {
@@ -18,13 +18,7 @@ import { cn } from '@/lib/cn.ts'
 
 const TABLES: readonly CourseTable[] = [IE54, IE78]
 
-const STEPS = [
-  { title: 'The table as a square' },
-  { title: 'Zoom into one row' },
-  { title: 'One row in bits' },
-  { title: 'Average the rows' },
-  { title: 'The chain rule' },
-] as const
+const STEPS = ['Square', 'Zoom', 'Surprisal', 'Average', 'Chain rule']
 
 /** Neutral tints that tell the columns y apart without claiming a role. */
 const Y_TINTS = ['#ece8da', '#ddd8c6', '#cec7b1', '#beb69d']
@@ -75,8 +69,8 @@ function Square({
   readonly row: number
   readonly onRow: (i: number) => void
 } & Geometry) {
-  const side = Math.min(width - 8, 380)
-  const top = 30
+  const side = Math.min(width - 8, 336)
+  const top = 6
   const x0 = 4
   const xs = starts(
     a.px.map((p) => p * side),
@@ -89,10 +83,6 @@ function Square({
       role="group"
       aria-label="The joint table drawn as a unit square"
     >
-      <text x={x0} y={14} className="fig-text-sm">
-        each strip is one row, as wide as p(
-        {table.rowVar.toLowerCase().replace('_', '')})
-      </text>
       {table.cells.map((cells, i) => {
         const w = (a.px[i] ?? 0) * side
         const sx = xs[i] ?? x0
@@ -126,7 +116,7 @@ function Square({
                     y={cy}
                     width={w}
                     height={h}
-                    fill={Y_TINTS[j] ?? '#ddd'}
+                    fill={Y_TINTS[j]}
                     stroke="var(--sheet)"
                     strokeWidth={1.5}
                   />
@@ -148,15 +138,16 @@ function Square({
               y={top}
               width={w}
               height={side}
-              fill="none"
-              stroke={selected ? 'var(--focus)' : 'var(--ink)'}
-              strokeWidth={selected ? 3 : 1}
+              fill={selected ? 'var(--focus)' : 'none'}
+              fillOpacity={0.075}
+              stroke="var(--rule-strong)"
             />
             <text
               x={sx + w / 2}
               y={top + side + 18}
               textAnchor="middle"
               className="fig-text"
+              style={{ fill: selected ? 'var(--focus)' : 'var(--text)' }}
               fontWeight={selected ? 600 : 400}
             >
               {rowName(table, i)}
@@ -172,6 +163,16 @@ function Square({
           </g>
         )
       })}
+      <rect
+        x={xs[row]}
+        y={top}
+        width={(a.px[row] ?? 0) * side}
+        height={side}
+        fill="none"
+        stroke="var(--focus)"
+        strokeWidth={3}
+        pointerEvents="none"
+      />
     </svg>
   )
 }
@@ -190,15 +191,12 @@ function Zoom({
   readonly a: JointAnalysis
   readonly row: number
 } & Geometry) {
-  const side = Math.min(width - 8, 380)
-  const narrow = width < 520
-  const thin = Math.max(24, (a.px[row] ?? 0) * side * (narrow ? 0.5 : 1))
-  const gap = narrow ? 44 : 64
-  const big = Math.min(
-    width - thin - gap - 8,
-    narrow ? width - thin - gap - 8 : 360,
-  )
-  const top = 30
+  const share = a.px[row] ?? 0
+  const gap = width < 500 ? 34 : 80
+  const big = Math.min(410, (width - gap - 8) / (1 + share))
+  const thin = big * share
+  const side = Math.min(big, 320)
+  const top = 34
   const cells = table.cells[row] ?? []
   const zoomed = a.yGivenX[row] ?? []
   const label = rowName(table, row)
@@ -213,20 +211,26 @@ function Zoom({
   const bx = thin + gap + 4
   return (
     <svg
-      width={width}
+      width={bx + big + 4}
       height={side + top + 44}
+      className="mx-auto"
       role="img"
       aria-label={`Row ${label} stretched to width 1`}
     >
       <text x={4} y={14} className="fig-text-sm">
-        strip {label}
+        {label}
       </text>
       <text x={bx} y={14} className="fig-text-sm">
-        the same strip, 1 wide
+        Width 1
       </text>
       {stack.map(({ j, h, y: cy }) =>
         h > 0 ? (
           <g key={j}>
+            <path
+              d={`M${4 + thin} ${cy}H${bx}`}
+              stroke="var(--rule-strong)"
+              strokeDasharray="3 3"
+            />
             <rect
               x={4}
               y={cy}
@@ -251,7 +255,7 @@ function Zoom({
                   {colName(table, j)}
                 </text>
                 <text
-                  x={bx + big / 2}
+                  x={bx + big / 2 + 14}
                   y={cy + h / 2 + 4}
                   textAnchor="middle"
                   className="fig-text"
@@ -405,7 +409,8 @@ function Surprisal({
   )
   return (
     <svg
-      width={width}
+      className="mx-auto"
+      width={span + left + 8}
       height={base + 48}
       role="img"
       aria-label={`Row ${rowName(table, row)} as columns: width p, height log2 of 1 over p`}
@@ -491,7 +496,12 @@ function Average({
   table,
   a,
   width,
-}: { readonly table: CourseTable; readonly a: JointAnalysis } & Geometry) {
+  level,
+}: {
+  readonly table: CourseTable
+  readonly a: JointAnalysis
+  readonly level: boolean
+} & Geometry) {
   const left = 34
   const span = Math.min(width - left - 8, 560)
   const maxBits = Math.max(2, Math.ceil(Math.max(...a.rowEntropies)))
@@ -505,13 +515,19 @@ function Average({
   )
   return (
     <svg
-      width={width}
+      className="mx-auto"
+      width={span + left + 8}
       height={base + 48}
       role="img"
-      aria-label="Each row as a block of width p(x) and height H(Y given x)"
+      aria-label={
+        level
+          ? `Blocks leveled at ${formatExact(a.hYgX)} bits, preserving the total area`
+          : 'Each row as a block of width p(x) and height H(Y given x)'
+      }
     >
       <BitsAxis x={left} base={base} unit={unit} max={maxBits} />
-      {a.rowEntropies.map((h, i) => {
+      {a.rowEntropies.map((rowHeight, i) => {
+        const h = level ? a.hYgX : rowHeight
         const w = (a.px[i] ?? 0) * span
         const cx = xs[i] ?? left
         const bh = h * unit
@@ -522,6 +538,7 @@ function Average({
               y={base - bh}
               width={w}
               height={bh}
+              className="transition-[y,height] duration-500"
               fill="var(--gold)"
               fillOpacity={0.55}
               stroke="var(--gold-ink)"
@@ -541,7 +558,7 @@ function Average({
               x={cx + w / 2}
               y={base - bh - 6}
               textAnchor="middle"
-              className="fig-text"
+              className="fig-text transition-[y] duration-500"
             >
               {formatExact(h)}
             </text>
@@ -584,7 +601,7 @@ function Average({
         mean height {formatExact(a.hYgX)} bits
       </text>
       <path
-        d={`M${left + span - 30} 22L${left + span - 30} ${avgY - 4}`}
+        d={`M${left + span} 22 V${avgY - 4}`}
         stroke="var(--ink)"
         strokeWidth={1}
       />
@@ -610,11 +627,12 @@ function Chain({
   const span = Math.min(width - left - 8, 600)
   const maxBits = Math.ceil(Math.max(...ordered.map((c) => c.bottom + c.top)))
   const unit = Math.min(44, 230 / maxBits)
-  const top = 20
+  const top = 32
   const base = top + maxBits * unit
   const groupGap = 6
-  const groups = by === 'row' ? table.rowLabels.length : table.colLabels.length
-  const usable = span - groupGap * (groups - 1)
+  const usable =
+    span -
+    groupGap * (Math.max(table.rowLabels.length, table.colLabels.length) - 1)
   const placed: { c: (typeof ordered)[number]; x: number; w: number }[] = []
   const groupSpans: { g: number; x0: number; x1: number }[] = []
   {
@@ -636,7 +654,8 @@ function Chain({
   }
   return (
     <svg
-      width={width}
+      className="mx-auto"
+      width={span + left + 8}
       height={base + 40}
       role="img"
       aria-label="Every cell as a column of height log2 of 1 over p(x, y), split in two"
@@ -716,15 +735,14 @@ function PrintedTable({
   const interactive = onRow !== undefined
   return (
     <Scrollable>
-      <table className="border-collapse font-mono text-[0.8rem] tabular-nums sm:text-[0.9rem]">
-        <caption className="mb-2 text-left font-serif text-[0.95rem] text-mute">
-          <MathText
-            text={
-              showZoom
-                ? `The same table with each row's entropy`
-                : `The table as printed in the exam, $p(${xv},${yv})$, with its row sums`
-            }
-          />
+      <table className="w-full border-collapse font-mono text-[0.8rem] tabular-nums sm:text-[0.9rem] max-[370px]:[&_th]:px-0.5 max-[370px]:[&_td]:px-0.5">
+        <caption className="mb-2 text-left text-mute">
+          <span className="folio">
+            {showZoom ? 'Row entropies' : 'Joint probabilities'}
+          </span>
+          {!showZoom && (
+            <Tex className="ml-3 text-base">{`p(${xv},${yv})`}</Tex>
+          )}
         </caption>
         <thead>
           <tr className="text-mute">
@@ -758,8 +776,9 @@ function PrintedTable({
               onClick={interactive ? () => onRow(i) : undefined}
               className={cn(
                 'border-t border-rule',
-                interactive && 'cursor-pointer',
-                row === i && 'outline-3 -outline-offset-3 outline-focus',
+                interactive && 'cursor-pointer hover:bg-paper',
+                row === i &&
+                  'bg-focus/5 text-focus outline-2 -outline-offset-2 outline-focus',
               )}
             >
               <th
@@ -863,8 +882,8 @@ function averageFormula(
 }
 
 export function JointWorkbench() {
-  const [params, setParams] = useSearchParams()
-  const table = TABLES.find((t) => t.id === params.get('table')) ?? IE54
+  const [tableId, selectTable] = useLessonParam('table', IE54.id)
+  const table = TABLES.find((t) => t.id === tableId) ?? IE54
   const a = useMemo(() => analyzeJoint(table.cells), [table])
   const [step, setStep] = useStepParam('step', STEPS.length)
   const [rowState, setRow] = useState(0)
@@ -877,21 +896,14 @@ export function JointWorkbench() {
   const y = Y.toLowerCase()
   const firstVar = by === 'row' ? X : Y
   const secondVar = by === 'row' ? Y : X
-  const firstLower = firstVar.toLowerCase()
-  const secondLower = secondVar.toLowerCase()
-  const firstGroup = by === 'row' ? 'row' : 'column'
+  const [level, setLevel] = useState(false)
+  const firstCell = table.cells[row]?.[0] ?? 0
+  const conditional = a.yGivenX[row]?.[0] ?? 0
+  const group = by === 'row' ? 'row' : 'column'
 
   const setTable = (id: string) => {
     setRow(0)
-    setParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        if (id === IE54.id) next.delete('table')
-        else next.set('table', id)
-        return next
-      },
-      { replace: true, preventScrollReset: true },
-    )
+    selectTable(id)
   }
 
   const rowChoice = (
@@ -903,79 +915,22 @@ export function JointWorkbench() {
     />
   )
 
-  const captions: Record<number, ReactNode> = {
-    1: (
-      <>
-        <MathText
-          text={`Every vertical strip in the unit square is one row of the table, with width equal to its row sum $p(${x})$. Inside each strip, the cells stack in table order so `}
-        />
-        <strong className="font-semibold text-ink">
-          <MathText
-            text={`each rectangle's area is its joint probability $p(${x},${y})$`}
-          />
-        </strong>
-        <MathText text=", and the whole square has area 1." />
-      </>
-    ),
-    2: (
-      <>
-        <MathText
-          text={`Once you know $${X}$, only the outlined strip is still possible. Stretching that strip to width 1 scales every cell by $1/p(${x})$, so `}
-        />
-        <strong className="font-semibold text-ink">
-          <MathText
-            text={`each cell becomes the conditional probability $p(${y}\\mid ${x}) = p(${x},${y})/p(${x})$`}
-          />
-        </strong>
-        <MathText text=" and the strip adds up to 1 again." />
-      </>
-    ),
-    3: (
-      <>
-        <MathText
-          text={`Lay the stretched strip flat as gold columns of width $p(${y}\\mid ${x})$ and height $\\log_2\\frac{1}{p(${y}\\mid ${x})}$, the surprisal in bits of seeing that $${y}$ once you know $${x}$. A likelier outcome draws a wider, shorter column, and `}
-        />
-        <strong className="font-semibold text-ink">
-          <MathText
-            text={`the total gold area is the row entropy $H(${Y}\\mid ${x})$`}
-          />
-        </strong>
-        .
-      </>
-    ),
-    4: (
-      <>
-        <MathText
-          text={`Replace each row's columns by one flat block of height $H(${Y}\\mid ${x})$ and shrink its width back to the row's share $p(${x})$ in the square. Placed side by side across width 1, `}
-        />
-        <strong className="font-semibold text-ink">
-          <MathText
-            text={`the dashed mean height is the conditional entropy $H(${Y}\\mid ${X})$`}
-          />
-        </strong>
-        <MathText
-          text={`, the average of the row entropies weighted by $p(${x})$.`}
-        />
-      </>
-    ),
-    5: (
-      <>
-        <MathText
-          text={`Each cell is drawn with width $p(${x},${y})$ and total height $\\log_2\\frac{1}{p(${x},${y})}$, so the combined area is the joint entropy $H(${X},${Y})$. Naming the ${firstGroup} first splits every stack into a green base $\\log_2\\frac{1}{p(${firstLower})}$ and a gold top $\\log_2\\frac{1}{p(${secondLower}\\mid ${firstLower})}$, whose areas are $H(${firstVar})$ and $H(${secondVar}\\mid ${firstVar})$. `}
-        />
-        <strong className="font-semibold text-ink">
-          <MathText
-            text={`The variable you name first sits behind the bar and is the green base you subtract from $H(${X},${Y})$.`}
-          />
-        </strong>
-      </>
-    ),
-  }
+  const captions = [
+    table === IE54
+      ? 'Each strip represents a row. Its width is the row probability. Each piece has area equal to its table entry. Pick $x_3$, then $x_4$. Which row tells you the column for certain?'
+      : 'Each strip is a message. Add a uniform key from 1, 2 and 3, then take the remainder modulo 3. Switch rows and see if the chance of receiving 0 changes.',
+    `Only the selected strip remains possible. Stretch its width from $${texExact(a.px[row] ?? 0)}$ to 1. Each piece grows by the same factor. Its new area is its share of the row, $p(${y}\\mid ${x}) = p(${x},${y})/p(${x})$.`,
+    conditional === 1
+      ? `The row has only one possible outcome. It fills the entire width, but its height is $\\log_2(1/1)=0$. No gold area remains. Switch rows to see what uncertainty adds.`
+      : `Each halving of a probability adds one bit of surprise. A column of width $p=p(${y}\\mid ${x})$ rises $\\log_2(1/p)$ bits. Width counts how often you pay that cost. Multiply width by height and add the gold areas to get the row entropy $H(${Y}\\mid ${x})$.`,
+    `Each block has its row's entropy as its height. Its width $p(${x})$ counts how often that row occurs. ${table === IE54 ? 'Level the blocks without changing the gold area. ' : 'The blocks are already level. '}Across a total width of 1, the mean height is the conditional entropy $H(${Y}\\mid ${X})$.`,
+    `Identify the ${group} first. Each cell's probability is a product, so its log cost splits into a sum. Green pays for $${firstVar}$ and gold pays for $${secondVar}$ given $${firstVar}$. Switch the order. The total area $H(${X},${Y})$ stays fixed. Subtract the green area $H(${firstVar})$ to recover the gold.`,
+  ]
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="text-[0.95rem] text-mute">Table</span>
+        <span className="folio text-mute">Table</span>
         <Choice
           label="Table"
           value={table.id}
@@ -984,75 +939,103 @@ export function JointWorkbench() {
         />
       </div>
 
-      <ol className="grid grid-cols-5 gap-1.5" aria-label="Steps">
-        {STEPS.map((s, i) => {
-          const n = i + 1
-          const on = n === step
-          return (
-            <li key={s.title}>
-              <button
-                type="button"
-                aria-current={on ? 'step' : undefined}
-                onClick={() => setStep(n)}
-                className={cn(
-                  'flex h-full w-full flex-col items-start rounded-md border px-2.5 py-1.5 text-left transition-colors sm:px-3',
-                  on
-                    ? 'border-ink bg-ink text-paper'
-                    : 'border-rule-strong bg-sheet text-text hover:border-ink',
-                )}
-              >
-                <span
+      <Figure label={STEPS[step - 1] ?? ''}>
+        <ol
+          className="-mx-4 -mt-4 mb-5 grid grid-cols-5 border-b border-rule sm:-mx-7 sm:-mt-7 sm:mb-6"
+          aria-label="Steps"
+        >
+          {STEPS.map((title, i) => {
+            const n = i + 1
+            const on = n === step
+            return (
+              <li key={title}>
+                <button
+                  type="button"
+                  aria-label={`Step ${n}, ${title}`}
+                  aria-current={on ? 'step' : undefined}
+                  onClick={() => setStep(n)}
                   className={cn(
-                    'font-mono text-[0.8rem]',
-                    on ? 'text-gold' : 'text-mute',
+                    'flex h-full w-full cursor-pointer items-center justify-center gap-2 py-3 transition-colors',
+                    on ? 'bg-ink text-paper' : 'hover:bg-gold-wash',
                   )}
                 >
-                  {n}
-                </span>
-                <span className="hidden text-[0.95rem] leading-snug sm:block">
-                  {s.title}
-                </span>
-              </button>
-            </li>
-          )
-        })}
-      </ol>
-
-      <Figure label={STEPS[step - 1]?.title ?? ''}>
-        <h3 className="text-[1.15rem] sm:hidden">{STEPS[step - 1]?.title}</h3>
-        <p className="max-w-[44rem] text-[1.05rem] leading-relaxed">
-          {captions[step]}
+                  <span
+                    className={cn(
+                      'font-mono text-sm',
+                      on ? 'text-gold' : 'text-gold-ink',
+                    )}
+                  >
+                    0{n}
+                  </span>
+                  <span className="hidden text-base sm:block">{title}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+        <h3 className="mb-2 text-xl sm:hidden">{STEPS[step - 1]}</h3>
+        <p className="max-w-[46rem] text-[1.1rem] leading-relaxed">
+          <MathText text={captions[step - 1] ?? ''} />
         </p>
 
         <div ref={ref} className="mt-5 min-w-0">
           {step === 1 && (
-            <div className="flex flex-wrap items-start gap-x-10 gap-y-6">
+            <div className="grid items-center justify-items-center gap-5 min-[850px]:grid-cols-[auto_1fr] min-[850px]:gap-9">
               <Square
                 table={table}
                 a={a}
                 row={row}
-                width={Math.min(width, 400)}
+                width={width}
                 onRow={setRow}
               />
-              <PrintedTable
-                table={table}
-                a={a}
-                row={row}
-                onRow={setRow}
-                showZoom={false}
-              />
+              <div className="w-full min-w-0">
+                <PrintedTable
+                  table={table}
+                  a={a}
+                  row={row}
+                  onRow={setRow}
+                  showZoom={false}
+                />
+                <div
+                  className="mt-6 border-t border-rule pt-4"
+                  aria-live="polite"
+                >
+                  <div className="text-[1.05rem]">
+                    <MathText
+                      text={`Chance of $${namedTex(Y, table.colLabels[0] ?? '')}$ within $${namedTex(X, table.rowLabels[row] ?? '')}$`}
+                    />
+                  </div>
+                  <div className="mt-2 flex items-center gap-3 font-mono text-lg text-ink">
+                    <span>
+                      {formatExact(firstCell)} ÷ {formatExact(a.px[row] ?? 0)}
+                    </span>
+                    <ArrowRight className="size-4 text-mute" aria-hidden />
+                    <strong className="font-semibold text-focus">
+                      {formatExact(conditional)}
+                    </strong>
+                  </div>
+                  <div className="mt-2 h-2.5 bg-rule">
+                    <div
+                      className="h-full bg-focus transition-[width]"
+                      style={{ width: `${conditional * 100}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           )}
           {step === 2 && <Zoom table={table} a={a} row={row} width={width} />}
           {step === 3 && (
             <Surprisal table={table} a={a} row={row} width={width} />
           )}
-          {step === 4 && <Average table={table} a={a} width={width} />}
+          {step === 4 && (
+            <Average table={table} a={a} width={width} level={level} />
+          )}
           {step === 5 && <Chain table={table} by={by} width={width} />}
         </div>
 
         <div className="mt-5 space-y-4 border-t border-rule pt-4">
-          {step <= 3 && (
+          {step > 1 && step <= 3 && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <span className="text-[0.95rem] text-mute">Row</span>
               {rowChoice}
@@ -1073,13 +1056,24 @@ export function JointWorkbench() {
             />
           )}
           {step === 3 && (
-            <TexBlock className="text-left text-[0.92rem] sm:text-base">
+            <TexBlock className="text-left text-[0.92rem] max-[370px]:text-[0.84rem] sm:text-base">
               {rowFormula(a, row, table, width < 520)}
             </TexBlock>
           )}
           {step === 4 && (
             <>
-              <TexBlock className="text-[0.92rem] sm:text-base">
+              {table === IE54 && (
+                <Choice
+                  label="Block heights"
+                  value={level ? 'level' : 'rows'}
+                  options={[
+                    { value: 'rows', label: 'Row heights' },
+                    { value: 'level', label: 'Level the blocks' },
+                  ]}
+                  onChange={(v) => setLevel(v === 'level')}
+                />
+              )}
+              <TexBlock className="text-[0.92rem] max-[370px]:text-[0.84rem] sm:text-base">
                 {averageFormula(a, table, width < 520)}
               </TexBlock>
               <PrintedTable table={table} a={a} row={null} showZoom />
@@ -1099,6 +1093,9 @@ export function JointWorkbench() {
                   ]}
                 />
               </div>
+              <TexBlock className="text-[0.94rem] max-[370px]:text-[0.83rem]">
+                {`\\log_2\\frac1{p(${x},${y})}=\\color{#2e6b5c}{\\log_2\\frac1{p(${firstVar.toLowerCase()})}}+\\color{#7a5a10}{\\log_2\\frac1{p(${secondVar.toLowerCase()}\\mid ${firstVar.toLowerCase()})}}`}
+              </TexBlock>
               <Readouts
                 items={
                   by === 'row'
@@ -1146,6 +1143,21 @@ export function JointWorkbench() {
                   : `\\begin{aligned} H(${X}\\mid ${Y}) &= H(${X},${Y}) - H(${Y}) \\\\ &= ${texExact(a.hXY, 3, 64, true)} - ${texExact(a.hY, 3, 64, true)} = ${texExact(a.hXgY, 3, 64, true)} \\end{aligned}`}
               </TexBlock>
             </>
+          )}
+          {step < STEPS.length && (
+            <button
+              type="button"
+              className="flex w-full cursor-pointer items-center justify-between text-ink hover:underline"
+              onClick={(event) => {
+                const figure = event.currentTarget.closest('figure')
+                if (figure && figure.getBoundingClientRect().top < 0)
+                  figure.scrollIntoView()
+                setStep(step + 1)
+              }}
+            >
+              {step === 1 ? `Zoom into ${rowName(table, row)}` : STEPS[step]}
+              <ArrowRight className="size-5" aria-hidden />
+            </button>
           )}
         </div>
       </Figure>

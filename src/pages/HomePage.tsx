@@ -1,55 +1,39 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { EqualRows } from '@/components/figures/EqualRows.tsx'
-import { Wordmark } from '@/components/Wordmark.tsx'
 import { lessonRoutes } from '@/lib/routes.ts'
 
 export function HomePage() {
   return (
-    <div className="mx-auto max-w-[76rem] px-4 pt-10 sm:px-6 sm:pt-16">
-      <h1 className="sr-only">Bits That Survive</h1>
-      <Wordmark className="w-full max-w-[880px]" />
-      <p className="mt-5 text-[1.35rem] italic text-ink sm:text-[1.6rem]">
-        Keep what surprises. Hide what speaks.
-      </p>
-
-      <div className="mt-10 grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)]">
-        <p className="text-[1.12rem] leading-[1.65]">
-          These figures work through past exam problems in data transmission.
-          The entropy page asks how many bits a message still needs once you
-          account for what you already know, and the cryptography page shows the
-          modular arithmetic behind hiding those bits from an eavesdropper.
-        </p>
-        <nav aria-label="Pages">
-          <ol className="border-t border-rule">
-            {lessonRoutes.map((r) => (
-              <li key={r.path} className="border-b border-rule">
-                <Link
-                  to={r.path}
-                  className="group flex items-baseline gap-4 py-4"
-                >
-                  <span className="min-w-0">
-                    <span className="block text-[1.2rem] font-semibold text-ink group-hover:underline">
-                      {r.label}
-                    </span>
-                    <span className="mt-1 block text-[0.98rem] leading-snug text-mute">
-                      {r.summary}
-                    </span>
-                  </span>
-                  <ArrowRight
-                    aria-hidden
-                    className="ml-auto size-4 shrink-0 self-center text-mute group-hover:text-ink"
-                  />
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      </div>
-
-      <section className="mt-16" aria-label="Vernam's cipher and equal rows">
-        <EqualRows />
-      </section>
-    </div>
+    <EqualRows>
+      <nav className="page-width py-8 sm:pb-14" aria-label="Lessons">
+        <h2 className="folio mb-3 text-mute">Interactive lessons</h2>
+        <ol className="border-t border-rule-strong">
+          {lessonRoutes.map((r, i) => (
+            <li key={r.path} className="border-b border-rule-strong">
+              <Link
+                to={r.path}
+                className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-1 py-5 text-ink sm:gap-x-8 sm:py-4 md:grid-cols-[auto_14rem_1fr_auto] lg:grid-cols-[auto_19rem_1fr_auto]"
+              >
+                <span className="font-mono text-sm text-gold-ink">
+                  0{i + 1}
+                </span>
+                <span className="text-[1.65rem] leading-tight tracking-tight group-hover:underline decoration-1 underline-offset-4 sm:text-[2rem] lg:text-[2.4rem]">
+                  {r.label}
+                </span>
+                <span className="col-start-2 text-base leading-snug text-mute sm:text-lg md:col-auto">
+                  {r.summary}
+                </span>
+                <ArrowRight
+                  aria-hidden
+                  strokeWidth={1.5}
+                  className="col-start-3 row-start-1 size-6 transition-transform group-hover:translate-x-1 sm:size-7 md:col-auto md:row-auto"
+                />
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </EqualRows>
   )
 }
