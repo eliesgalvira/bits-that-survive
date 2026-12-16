@@ -4,7 +4,25 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f6f5ee" />
+    <meta name="theme-color" content="#111315" />
+    <script>
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('theme')
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark'
+          document.documentElement.dataset.theme = theme
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) {
+            meta.setAttribute(
+              'content',
+              theme === 'dark' ? '#111315' : '#f6f5ee',
+            )
+          }
+        } catch {
+          document.documentElement.dataset.theme = 'dark'
+        }
+      })()
+    </script>
     <meta
       name="description"
       content="Interactive figures for data transmission: entropy from a joint table, Vernam's perfect secrecy, modular arithmetic and RSA, worked on past exam questions."

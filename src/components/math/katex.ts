@@ -1,18 +1,23 @@
 import katex from 'katex'
 
+const OPTIONS = {
+  throwOnError: false,
+  strict: 'ignore',
+  trust: (context: { readonly command: string }) =>
+    context.command === '\\htmlClass',
+} as const
+
 export function inlineTex(latex: string): string {
   return katex.renderToString(latex, {
+    ...OPTIONS,
     displayMode: false,
-    throwOnError: false,
-    strict: 'ignore',
   })
 }
 
 export function displayTex(latex: string): string {
   return katex.renderToString(latex, {
+    ...OPTIONS,
     displayMode: true,
-    throwOnError: false,
-    strict: 'ignore',
   })
 }
 

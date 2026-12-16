@@ -4,7 +4,7 @@ import { useWidth } from '@/components/useWidth.ts'
 import type { JointAnalysis, JointTable } from '@/domain/entropy.ts'
 import { formatExact } from '@/domain/fraction.ts'
 
-const COLORS = ['#efc36a', 'var(--plate-fg)', '#81d5bd']
+const COLORS = ['var(--plate-flow-0)', 'var(--plate-fg)', 'var(--plate-flow-2)']
 
 /** Pack the nine joint probabilities against the two marginal distributions. */
 function bands(joint: JointTable, analysis: JointAnalysis, height: number) {

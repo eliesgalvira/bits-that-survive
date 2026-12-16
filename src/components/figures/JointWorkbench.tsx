@@ -21,7 +21,12 @@ const TABLES: readonly CourseTable[] = [IE54, IE78]
 const STEPS = ['Square', 'Zoom', 'Surprisal', 'Average', 'Chain rule']
 
 /** Neutral tints that tell the columns y apart without claiming a role. */
-const Y_TINTS = ['#ece8da', '#ddd8c6', '#cec7b1', '#beb69d']
+const Y_TINTS = [
+  'var(--tint-1)',
+  'var(--tint-2)',
+  'var(--tint-3)',
+  'var(--tint-4)',
+]
 
 const sub = (label: string) =>
   label
@@ -962,7 +967,7 @@ export function JointWorkbench() {
                   <span
                     className={cn(
                       'font-mono text-sm',
-                      on ? 'text-gold' : 'text-gold-ink',
+                      on ? 'text-gold-on-ink' : 'text-gold-ink',
                     )}
                   >
                     0{n}
@@ -1094,19 +1099,19 @@ export function JointWorkbench() {
                 />
               </div>
               <TexBlock className="text-[0.94rem] max-[370px]:text-[0.83rem]">
-                {`\\log_2\\frac1{p(${x},${y})}=\\color{#2e6b5c}{\\log_2\\frac1{p(${firstVar.toLowerCase()})}}+\\color{#7a5a10}{\\log_2\\frac1{p(${secondVar.toLowerCase()}\\mid ${firstVar.toLowerCase()})}}`}
+                {`\\log_2\\frac1{p(${x},${y})}=\\htmlClass{text-known}{\\log_2\\frac1{p(${firstVar.toLowerCase()})}}+\\htmlClass{text-gold-ink}{\\log_2\\frac1{p(${secondVar.toLowerCase()}\\mid ${firstVar.toLowerCase()})}}`}
               </TexBlock>
               <Readouts
                 items={
                   by === 'row'
                     ? [
                         {
-                          tex: `\\color{#2e6b5c}H(${X})`,
+                          tex: `\\htmlClass{text-known}{H(${X})}`,
                           value: formatExact(a.hX),
                           unit: 'bits',
                         },
                         {
-                          tex: `\\color{#7a5a10}H(${Y}\\mid ${X})`,
+                          tex: `\\htmlClass{text-gold-ink}{H(${Y}\\mid ${X})}`,
                           value: formatExact(a.hYgX),
                           unit: 'bits',
                         },
@@ -1119,12 +1124,12 @@ export function JointWorkbench() {
                       ]
                     : [
                         {
-                          tex: `\\color{#2e6b5c}H(${Y})`,
+                          tex: `\\htmlClass{text-known}{H(${Y})}`,
                           value: formatExact(a.hY),
                           unit: 'bits',
                         },
                         {
-                          tex: `\\color{#7a5a10}H(${X}\\mid ${Y})`,
+                          tex: `\\htmlClass{text-gold-ink}{H(${X}\\mid ${Y})}`,
                           value: formatExact(a.hXgY),
                           unit: 'bits',
                         },

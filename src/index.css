@@ -41,6 +41,7 @@
 
 /* One color, one role. DESIGN.md lists what each token means in a figure. */
 :root {
+  color-scheme: light;
   --paper: #f6f5ee;
   --sheet: #fbfaf6;
   --ink: #0b2d26;
@@ -51,13 +52,55 @@
   --gold: #d2ae5e;
   --gold-ink: #7a5a10;
   --gold-wash: #f1e4c2;
+  --gold-on-ink: #d2ae5e;
+  --gold-bar: rgb(210 174 94 / 0.6);
   --plate: #0b2d26;
+  --plate-glow: #16483b;
   --plate-fg: #efe6d0;
   --plate-mute: #a9b8ae;
   --plate-rule: #1d4a40;
+  --plate-track: #61887c;
+  --plate-flow-0: #efc36a;
+  --plate-flow-2: #81d5bd;
   --known: #2e6b5c;
   --focus: #9e2a4f;
   --wrong: #9b2c1f;
+  --tint-1: #ece8da;
+  --tint-2: #ddd8c6;
+  --tint-3: #cec7b1;
+  --tint-4: #beb69d;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #111315;
+  --sheet: #181b1f;
+  --ink: #f2f0eb;
+  --text: #e8e6e1;
+  --mute: #9ca3af;
+  --rule: #2a2f36;
+  --rule-strong: #434b56;
+  --gold: #ddb968;
+  --gold-ink: #e6c474;
+  --gold-wash: #2b2416;
+  --gold-on-ink: #7a5a10;
+  --gold-bar: rgb(221 185 104 / 0.34);
+  --plate: #0d241f;
+  --plate-glow: #164237;
+  --plate-fg: #efe6d0;
+  --plate-mute: #a9b8ae;
+  --plate-rule: #244d43;
+  --plate-track: #567c71;
+  --plate-flow-0: #efc36a;
+  --plate-flow-2: #81d5bd;
+  --known: #5ec2a6;
+  --known-wash: #1c332d;
+  --focus: #f07198;
+  --wrong: #f07567;
+  --tint-1: #1e2329;
+  --tint-2: #242a32;
+  --tint-3: #2a313b;
+  --tint-4: #313944;
 }
 
 @theme inline {
@@ -71,6 +114,8 @@
   --color-gold: var(--gold);
   --color-gold-ink: var(--gold-ink);
   --color-gold-wash: var(--gold-wash);
+  --color-gold-on-ink: var(--gold-on-ink);
+  --color-gold-bar: var(--gold-bar);
   --color-plate: var(--plate);
   --color-plate-fg: var(--plate-fg);
   --color-plate-mute: var(--plate-mute);
@@ -249,9 +294,12 @@
     background-color: var(--plate);
     background-image: radial-gradient(
       ellipse at 68% 46%,
-      #16483b 0%,
+      var(--plate-glow) 0%,
       transparent 62%
     );
+  }
+  [data-theme='dark'] .plate {
+    border-bottom: 1px solid var(--plate-rule);
   }
   .plate :focus-visible {
     outline-color: var(--gold);
@@ -276,14 +324,14 @@
     background: linear-gradient(
       to right,
       var(--gold) var(--progress),
-      #61887c var(--progress)
+      var(--plate-track) var(--progress)
     );
   }
   .range-plate::-moz-range-track {
     background: linear-gradient(
       to right,
       var(--gold) var(--progress),
-      #61887c var(--progress)
+      var(--plate-track) var(--progress)
     );
   }
 }

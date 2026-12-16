@@ -159,7 +159,7 @@ export function EqualRows({ children }: { readonly children: ReactNode }) {
                       <td key={c} className="w-1/4 p-1">
                         <div className="relative bg-ink/5 py-1">
                           <span
-                            className="absolute inset-y-0 left-0 bg-gold/60"
+                            className="absolute inset-y-0 left-0 bg-gold-bar"
                             style={{ width: `${p * 100}%` }}
                           />
                           <span className="relative">
