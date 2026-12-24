@@ -27,7 +27,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@fontsource/source-code-pro": "^5.2.7",
     "@fontsource/source-serif-4": "^5.2.9",
     "@tailwindcss/vite": "4.3.0",
     "@types/node": "^24.12.3",

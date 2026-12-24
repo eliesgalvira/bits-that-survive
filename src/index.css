@@ -56,7 +56,6 @@
   --plate-mute: #a9b8ae;
   --plate-rule: #1d4a40;
   --known: #2e6b5c;
-  --known-wash: #d6e3dc;
   --focus: #9e2a4f;
   --wrong: #9b2c1f;
 }
@@ -77,7 +76,6 @@
   --color-plate-mute: var(--plate-mute);
   --color-plate-rule: var(--plate-rule);
   --color-known: var(--known);
-  --color-known-wash: var(--known-wash);
   --color-focus: var(--focus);
   --color-wrong: var(--wrong);
   --font-serif:
@@ -150,11 +148,6 @@
     font-family: var(--font-mono);
     font-size: 11px;
     fill: var(--mute);
-  }
-  .fig-serif {
-    font-family: var(--font-serif);
-    font-size: 14px;
-    fill: var(--text);
   }
 
   /* Native range input, styled once. */
