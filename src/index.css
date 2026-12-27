@@ -63,6 +63,7 @@
   --plate-flow-0: #efc36a;
   --plate-flow-2: #81d5bd;
   --known: #2e6b5c;
+  --known-wash: #d6e3dc;
   --focus: #9e2a4f;
   --wrong: #9b2c1f;
   --tint-1: #ece8da;
@@ -121,6 +122,7 @@
   --color-plate-mute: var(--plate-mute);
   --color-plate-rule: var(--plate-rule);
   --color-known: var(--known);
+  --color-known-wash: var(--known-wash);
   --color-focus: var(--focus);
   --color-wrong: var(--wrong);
   --font-serif:
