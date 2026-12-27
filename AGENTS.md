@@ -4,18 +4,19 @@ Bits That Survive: interactive figures for a data transmission course (Vite, Rea
 
 ## Layout
 
-- `src/domain/` pure math with tests: `entropy.ts` (joint tables, zoom, chain-rule split), `channel.ts` (Blahut-Arimoto), `markov.ts`, `vernam.ts`, `modular.ts` (Euclid, powers, phi, lambda, order, CRT), `rsa.ts`, `fraction.ts` (exact display such as `27/8`, `log₂3`).
+- `src/domain/` pure math with tests: `entropy.ts` (joint tables, zoom, chain-rule split), `channel.ts` (Blahut-Arimoto), `markov.ts`, `vernam.ts`, `modular.ts` (Euclid, powers, phi, lambda, order, CRT), `rsa.ts`, `fraction.ts` (exact display such as `27/8`, `log₂3`). For coding: `prefix.ts` (Kraft, unique decodability), `huffman.ts`, `arithmetic.ts`, `lempel-ziv.ts`, `gf2.ts` (bits and matrices), `block-code.ts`, `poly2.ts` (polynomials over GF(2) as bigints, bit i is the power D^i), `convolutional.ts` (states read newest bit first), `long-blocks.ts` and `random.ts` (seeded).
 - `src/content/` exam tables and worked problems. Steps are built from the domain functions, so a wrong number fails the tests instead of shipping.
+- `src/content/practice/` question templates for `/practice`. A template builds a question from a seeded generator and computes its answer; `paper.test.ts` tries 200 seeds of each.
 - `src/components/figures/` one file per figure; `controls.tsx`, `ExamStepper.tsx`, `Toc.tsx`, `Section.tsx` are the shared pieces.
 - `src/pages/render-smoke.test.tsx` renders every page on the server and fails on leftover `$`, `NaN`, KaTeX errors, em dashes, `·` and curly quotes.
 
-Course sources (not in the repo): `~/Documents/UNI/TD/materiales/2026-tardor/` for statements, `~/Documents/UNI/TD/estudio/` for the solved inventories. Quote statements as printed.
+Course sources are private and never enter this public repository: no PDFs, slides, scans, grades, names or local paths. Quote statements of past controls as printed; label original ones as exam-style.
 
 ## Commands
 
 - `pnpm check` runs typecheck, lint, prettier and tests.
 - `pnpm build` for a production build.
-- `pnpm dev --port 5199` only in the background; then `node scripts/screenshots.ts http://localhost:5199 /entropy` writes full-page PNGs to `shots/` at 1440, 1100 and 390 px (`WIDTHS=…`, `SELECTOR=figure` for one element). Stop the server when done.
+- `pnpm dev --port 5199` only in the background; then `node scripts/screenshots.ts http://localhost:5199 /entropy` writes full-page PNGs to `shots/` in both themes at 1440, 1100 and 390 px (`THEMES=light`, `WIDTHS=…`, `SELECTOR=figure` for one element, `CHROMIUM=/path/to/chromium` for an installed browser). Stop the server when done.
 - `pnpm wordmark` regenerates `src/components/wordmark-paths.ts`.
 
 ## Code rules

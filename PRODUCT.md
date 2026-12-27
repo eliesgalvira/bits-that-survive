@@ -17,13 +17,15 @@ The site's owner and students like them. They can do the algebra and have a mult
 1. Starts from a concrete object the reader can look at, usually a table or a number from a past exam.
 2. Builds the idea on that object one step at a time, with the text right above the figure saying what the figure now shows.
 3. Names the technical term once the idea is on screen.
-4. Ends on a past control question, quoted in Spanish as printed, solved step by step with the statement in view.
+4. Ends on an exam question in Spanish, solved step by step with the statement in view. Entropy and cryptography quote a past control. The coding lessons use original questions in the same style.
 
 ## Rules
 
 - Every number on screen is computed from the model in `src/domain/`, which has tests against course values. No placeholder meters.
 - Copy follows `unslop` and `clean-copy`: plain sentences that start from what is visible, no suspense, no "X, not Y" contrasts, no em dashes, no `·` near math.
-- Exam statements are transcribed from the course PDFs, never paraphrased inside quotation.
+- A question that names a past control is transcribed as printed. Original questions are labelled "Exam-style question" and never credited to a paper.
+- Where the course's answer keys use an approximation (counting every three-error pattern as undetected, for example), show it next to the exact value and say which one the exam expects.
+- No course PDFs, slides or scans in the repository. Explanations and figures are original.
 - No personal records from the course (grades, the owner's own exam papers, classmates).
 
 ## Pages
@@ -32,4 +34,11 @@ The site's owner and students like them. They can do the algebra and have a mult
 - `/entropy` a joint table in five steps (square, zoom, surprisal, average, chain rule) and control 11-05-2022 Q11.
 - `/cryptography` the order clock of $\mathbb{Z}_{17}^*$, the CRT grid for 15, extended Euclid on RSA keys and control 10-04-2026 Q4.
 
-Still to come: source coding (Kraft, Huffman, arithmetic coding, Lempel-Ziv), channel coding (Hamming distance, perfect codes, syndromes) and channel capacity as its own page.
+- `/source-coding` a code tree with Kraft's sum, average length against entropy, Huffman (binary and ternary), blocks, arithmetic coding and Lempel-Ziv.
+- `/channels` capacity of simple channels, matrices that give it at sight, noise in long blocks and the coding theorem.
+- `/block-codes` distance on a cube, a workbench for G, H, syndromes and erasures, perfect codes and failure probabilities.
+- `/cyclic-codes` encoding by polynomial division, which errors leave no remainder, and shift register cycles.
+- `/convolutional-codes` encoder and state diagram, Viterbi on a trellis with editable errors, and free distance.
+- `/practice` numbered papers of 24 questions with the exam's points and penalties, for the whole course or for coding alone.
+
+Left out because the current syllabus does not examine them: LZW, LZSS, the Burrows-Wheeler transform and a worked soft-decision decoder.

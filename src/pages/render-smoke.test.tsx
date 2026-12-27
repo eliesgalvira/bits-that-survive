@@ -2,6 +2,7 @@ import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { AppRoutes } from '@/App.tsx'
+import { lessonRoutes } from '@/lib/routes.ts'
 
 function render(url: string): string {
   return renderToString(
@@ -31,6 +32,24 @@ const PAGES = [
     `/entropy?table=ie78&step=${step}`,
     `/entropy?ie54=${step}`,
     `/cryptography?rsa=${step}`,
+    `/source-coding?huffman=${step}&merge=${step}&token=${step}`,
+    `/source-coding?source=six&base=3&lz=78&merge=${step}&token=${step}`,
+    `/channels?regime=${step}`,
+    `/block-codes?syndrome=${step}&step=${step}`,
+    `/cyclic-codes?register=${step}&div=${step}`,
+    `/cyclic-codes?gen=11-7&div=${step + 3}`,
+    `/convolutional-codes?viterbi=${step}&stage=${step}&tick=${step}`,
+    `/convolutional-codes?cells=one&stage=${step + 4}&tick=${step}`,
+  ]),
+  '/source-coding',
+  '/channels',
+  '/block-codes',
+  '/cyclic-codes',
+  '/convolutional-codes',
+  '/practice',
+  ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((n) => [
+    `/practice?paper=${n}&answers=0101010101010101-1230123&done=1`,
+    `/practice?paper=${n}&scope=coding&done=1`,
   ]),
 ]
 
@@ -61,6 +80,29 @@ describe('the pages show what they compute', () => {
     const text = visibleText(render('/cryptography?rsa=5'))
     expect(text).toContain('51')
     expect(text).toContain('is option a)')
+  })
+
+  it.each([
+    ['/source-coding?huffman=5', /Option [a-d]\)/],
+    ['/channels?regime=3', /option c\)/],
+    ['/block-codes?syndrome=4', /column 2 of/],
+    ['/cyclic-codes?register=4', /nothing cancels/],
+    ['/convolutional-codes?viterbi=4', /110100/],
+  ])('works the question on %s', (url, answer) => {
+    expect(visibleText(render(url))).toMatch(answer)
+  })
+
+  it('has a page behind every lesson in the menu', () => {
+    for (const r of lessonRoutes) {
+      const html = render(r.path)
+      expect(html).toContain('<h1')
+      expect(html).not.toContain('No page here')
+    }
+  })
+
+  it('marks a paper', () => {
+    const text = visibleText(render('/practice?paper=1&answers=0&done=1'))
+    expect(text).toMatch(/scored [−-]?0\.25 out of 10/)
   })
 
   it('renders a 404 page for unknown paths', () => {

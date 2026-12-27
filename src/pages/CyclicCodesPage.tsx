@@ -27,7 +27,7 @@ export function CyclicCodesPage() {
         </P>
         <PolyDivision />
         <P>
-          <MathText text="In one line, $Y(D)=D^rX(D)+\big(D^rX(D)\bmod g(D)\big)$. The receiver divides what arrives, $Z(D)=Y(D)+e(D)$. Because $g(D)$ divides $Y(D)$, the remainder is $e(D)\bmod g(D)$, a syndrome that depends only on the error. This is also how a CRC works." />
+          <MathText text="The word is $Y(D)=D^rX(D)+R(D)$, where $R(D)$ is the remainder of $D^rX(D)$. The receiver divides what arrives, $Z(D)=Y(D)+e(D)$. Because $g(D)$ divides $Y(D)$, the remainder is $e(D)\bmod g(D)$, a syndrome that depends only on the error. This is also how a CRC works." />
         </P>
         <P>
           <MathText text="When $g(D)$ divides $D^n+1$, rotating a word of length $n$ gives another word, and the code is cyclic. With $D^3+D+1$ that happens at $n=7$, and the code is the Hamming (7,4). In general, a primitive polynomial of degree $r$ generates the Hamming code of length $2^r-1$." />

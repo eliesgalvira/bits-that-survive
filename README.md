@@ -1,6 +1,6 @@
 # Bits That Survive
 
-Interactive figures for a course in data transmission: conditional entropy built from a joint table, Vernam's cipher and perfect secrecy, modular arithmetic for RSA and Diffie-Hellman, each worked on a past exam question.
+Interactive figures for a course in data transmission: entropy, perfect secrecy and RSA, source coding, channel capacity, block, cyclic and convolutional codes. Each lesson ends on a worked exam question, and `/practice` generates numbered papers with the exam's scoring.
 
 ```sh
 pnpm install

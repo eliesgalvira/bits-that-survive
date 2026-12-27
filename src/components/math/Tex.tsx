@@ -50,7 +50,7 @@ export function MathText({
         s.kind === 'math' ? (
           <span
             key={i}
-            className={s.content.length <= 40 ? 'whitespace-nowrap' : undefined}
+            className={s.content.length <= 32 ? 'whitespace-nowrap' : undefined}
             dangerouslySetInnerHTML={{ __html: inlineTex(s.content) }}
           />
         ) : (

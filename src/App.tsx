@@ -9,6 +9,7 @@ import { CyclicCodesPage } from '@/pages/CyclicCodesPage.tsx'
 import { EntropyPage } from '@/pages/EntropyPage.tsx'
 import { HomePage } from '@/pages/HomePage.tsx'
 import { NotFoundPage } from '@/pages/NotFoundPage.tsx'
+import { PracticePage } from '@/pages/PracticePage.tsx'
 import { SourceCodingPage } from '@/pages/SourceCodingPage.tsx'
 
 function ScrollOnNavigate() {
@@ -38,6 +39,7 @@ export function AppRoutes() {
           path="/convolutional-codes"
           element={<ConvolutionalCodesPage />}
         />
+        <Route path="/practice" element={<PracticePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

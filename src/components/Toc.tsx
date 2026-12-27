@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
 import { cn } from '@/lib/cn.ts'
+import { lessonRoutes } from '@/lib/routes.ts'
 
 export type TocEntry = { readonly id: string; readonly title: string }
 
@@ -92,6 +95,36 @@ export function Toc({ entries }: { readonly entries: readonly TocEntry[] }) {
   )
 }
 
+/** The lessons before and after this one. */
+function Neighbours() {
+  const { pathname } = useLocation()
+  const at = lessonRoutes.findIndex((r) => r.path === pathname)
+  if (at === -1) return null
+  const before = lessonRoutes[at - 1]
+  const after = lessonRoutes[at + 1]
+  const look =
+    'inline-flex items-center gap-2 text-[1.15rem] text-ink decoration-1 underline-offset-4 hover:underline'
+  return (
+    <nav
+      aria-label="Previous and next lesson"
+      className="mt-14 flex flex-wrap justify-between gap-x-8 gap-y-3 border-t border-rule-strong pt-5 sm:mt-20"
+    >
+      {before !== undefined && (
+        <Link to={before.path} className={look}>
+          <ArrowLeft className="size-4" aria-hidden />
+          {before.label}
+        </Link>
+      )}
+      {after !== undefined && (
+        <Link to={after.path} className={cn(look, 'ml-auto')}>
+          {after.label}
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      )}
+    </nav>
+  )
+}
+
 /** Article column plus the sticky contents list. */
 export function LessonLayout({
   entries,
@@ -102,7 +135,10 @@ export function LessonLayout({
 }) {
   return (
     <div className="page-width grid max-w-[54rem] gap-x-16 pt-6 sm:pt-12 xl:max-w-none xl:grid-cols-[minmax(0,1fr)_15rem]">
-      <article className="min-w-0 max-w-[54rem]">{children}</article>
+      <article className="min-w-0 max-w-[54rem]">
+        {children}
+        <Neighbours />
+      </article>
       <div className="order-first xl:order-none">
         <Toc entries={entries} />
       </div>

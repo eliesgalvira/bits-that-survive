@@ -162,11 +162,14 @@ export function PolyDivision() {
           </p>
           {finished && (
             <div className="mt-3">
-              <BitRow
-                bits={toBits(word, n)}
-                label="Code word"
-                tone={(i) => (i < k ? 'message' : 'parity')}
-              />
+              <Scrollable>
+                {' '}
+                <BitRow
+                  bits={toBits(word, n)}
+                  label="Code word"
+                  tone={(i) => (i < k ? 'message' : 'parity')}
+                />
+              </Scrollable>
               <p className="mt-3">
                 <MathText text={`$Y(D)=${polyTex(word)}$`} />
               </p>

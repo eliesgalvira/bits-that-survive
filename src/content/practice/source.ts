@@ -1,0 +1,390 @@
+/** Prefix codes, Huffman, arithmetic coding and Lempel-Ziv. */
+import {
+  arithmeticEncode,
+  toNumber,
+  type Interval,
+} from '@/domain/arithmetic.ts'
+import { entropy, sum } from '@/domain/entropy.ts'
+import {
+  averageLength,
+  extension,
+  huffman,
+  shannonLengths,
+} from '@/domain/huffman.ts'
+import {
+  formatLz77,
+  formatLz78,
+  lz77Decode,
+  lz77Encode,
+  lz78Decode,
+  lz78Encode,
+} from '@/domain/lempel-ziv.ts'
+import { classify, kraft } from '@/domain/prefix.ts'
+import type { Rng } from '@/domain/random.ts'
+import {
+  choose,
+  comma,
+  fact,
+  judge,
+  m,
+  short,
+  type Template,
+} from '@/content/practice/kit.ts'
+
+const list = (items: readonly (string | number)[]) => items.join(', ')
+
+const SOURCES = [
+  [0.4, 0.3, 0.15, 0.1, 0.05],
+  [0.5, 0.2, 0.15, 0.1, 0.05],
+  [0.35, 0.25, 0.2, 0.15, 0.05],
+  [0.3, 0.25, 0.2, 0.15, 0.1],
+  [0.45, 0.2, 0.15, 0.1, 0.05, 0.05],
+  [0.3, 0.2, 0.2, 0.15, 0.1, 0.05],
+] satisfies [number[], ...number[][]]
+
+const setOf = (p: readonly number[]) => `\\{${p.map(short).join(';\\ ')}\\}`
+const joins = (p: readonly number[], arity = 2) =>
+  huffman(p, arity).merges.map((round) =>
+    Number(round.made.p.toFixed(4)).toString(),
+  )
+
+function word(rng: Rng, length: number): string {
+  let out = ''
+  for (let i = 0; i < length; i++) {
+    // Repeating an earlier pair now and then gives the pointers work to do.
+    out +=
+      i > 3 && rng.chance(0.45)
+        ? out.slice(rng.int(0, i - 2)).slice(0, 2)
+        : rng.pick(['A', 'B', 'C'])
+  }
+  return out.slice(0, length)
+}
+
+/** The text with two different neighbours swapped, and with one letter changed. */
+function misreadings(rng: Rng, text: string): string[] {
+  const out: string[] = []
+  const places = rng.shuffle(
+    [...text].flatMap((c, i) =>
+      i > 1 && i < text.length - 1 && c !== text[i + 1] ? [i] : [],
+    ),
+  )
+  for (const i of places) {
+    out.push(
+      text.slice(0, i) +
+        (text[i + 1] ?? '') +
+        (text[i] ?? '') +
+        text.slice(i + 2),
+    )
+  }
+  const at = rng.int(2, text.length - 2)
+  for (const c of 'ABC') out.push(text.slice(0, at) + c + text.slice(at + 1))
+  return out
+}
+
+export const source: readonly Template[] = [
+  {
+    id: 'kraft',
+    topic: 'source',
+    kind: 'truth',
+    make: (rng) => {
+      const base = rng.pick([2, 3])
+      const lengths = rng.pick(
+        base === 2
+          ? [
+              [1, 2, 3, 3],
+              [2, 2, 2, 3, 3],
+              [1, 3, 3, 3, 3],
+              [2, 2, 3, 3, 3, 3],
+              [1, 2, 3, 4, 4, 4],
+              [2, 2, 2, 3, 4, 4, 4],
+              [1, 3, 3, 3, 4, 4, 4],
+            ]
+          : [
+              [1, 1, 2, 2, 2],
+              [1, 1, 2, 2, 2, 2],
+              [1, 2, 2, 2, 2, 2, 2],
+              [1, 1, 2, 2, 3, 3, 3],
+              [1, 1, 2, 2, 3, 3, 3, 3],
+            ],
+      )
+      const total = kraft(lengths, base).value
+      return judge(
+        `Existe un código instantáneo ${base === 2 ? 'binario' : 'ternario'} cuyas palabras tienen longitudes ${list(lengths)}.`,
+        total <= 1 + 1e-9,
+        `Kraft's sum is $\\sum ${base}^{-l_i}=${total.toFixed(4)}$. ${total <= 1 + 1e-9 ? 'It does not exceed 1, so the words can be placed on a tree.' : 'It exceeds 1, so there is not enough room on the tree.'}`,
+      )
+    },
+  },
+  {
+    id: 'classify',
+    topic: 'source',
+    kind: 'truth',
+    make: (rng) => {
+      const words = rng.pick([
+        ['0', '01', '011', '0111'],
+        ['0', '10', '110', '111'],
+        ['1', '10', '100', '000'],
+        ['0', '01', '10', '11'],
+        ['00', '01', '10', '110', '111'],
+        ['0', '11', '010', '101'],
+        ['01', '10', '001', '111'],
+      ])
+      const kind = classify(words)
+      const instant = rng.chance(0.5)
+      const answers = {
+        instantaneous: 'No word begins another one, so it is instantaneous.',
+        unique:
+          'Some word begins another one, so it is not instantaneous. Even so, no string of digits can be split into words in two ways.',
+        ambiguous:
+          'Some string of digits can be split into words in two different ways.',
+      }
+      return judge(
+        `El código $\\{${list(words)}\\}$ es ${instant ? 'instantáneo' : 'de decodificación única'}.`,
+        instant ? kind === 'instantaneous' : kind !== 'ambiguous',
+        answers[kind],
+      )
+    },
+  },
+  {
+    id: 'uniform-huffman',
+    topic: 'source',
+    kind: 'truth',
+    make: (rng) => {
+      const n = rng.pick([4, 5, 6, 8, 12, 16])
+      const p = Array.from({ length: n }, () => 1 / n)
+      const mean = averageLength(p, huffman(p).lengths)
+      return judge(
+        `Un código de Huffman binario para ${n} símbolos equiprobables tiene eficiencia 1.`,
+        Math.abs(mean - Math.log2(n)) < 1e-9,
+        `$H=\\log_2 ${n}=${Math.log2(n).toFixed(3)}$ and $\\bar l=${mean.toFixed(3)}$. They agree only when every probability is a power of $\\tfrac12$.`,
+      )
+    },
+  },
+  {
+    id: 'below-entropy',
+    topic: 'source',
+    kind: 'truth',
+    make: (rng) => {
+      const H = rng.pick([1.8, 2.1, 2.4, 2.7])
+      const base = rng.pick([2, 3])
+      const bound = H / Math.log2(base)
+      const mean = Math.floor((bound - 0.05) * 10) / 10
+      return judge(
+        `Para una fuente sin memoria de entropía $${short(H)}$ bits puede existir un código ${base === 2 ? 'binario' : 'ternario'} de decodificación única con longitud media $${short(mean)}$ dígitos por símbolo.`,
+        false,
+        `The average length is at least $H/\\log_2 ${base}=${bound.toFixed(3)}$ digits, and ${mean} is less.`,
+      )
+    },
+  },
+  fact(
+    'mcmillan',
+    'source',
+    'Si existe un código de decodificación única con ciertas longitudes, también existe uno instantáneo con las mismas longitudes.',
+    true,
+    "McMillan showed that every uniquely decodable code satisfies Kraft's inequality, and the inequality is enough to build an instantaneous code.",
+  ),
+  fact(
+    'kraft-backwards',
+    'source',
+    'Todo código que cumple la desigualdad de Kraft es instantáneo.',
+    false,
+    'The inequality only looks at lengths. The code $\\{0,01\\}$ satisfies it, and 0 begins 01. What it guarantees is that another code with those lengths is instantaneous.',
+  ),
+  fact(
+    'likely-symbol',
+    'source',
+    'Si un símbolo tiene probabilidad mayor que $0{,}5$, un código de Huffman binario le asigna una palabra de un solo dígito.',
+    true,
+    'All the other symbols together weigh less than this one, so it waits for the last join and ends up one branch from the root.',
+  ),
+  fact(
+    'arithmetic-order',
+    'source',
+    'En codificación aritmética, el tamaño del intervalo final depende del orden de los símbolos del mensaje.',
+    false,
+    'The width is the product of the probabilities, and a product does not depend on the order. The position of the interval does.',
+  ),
+  fact(
+    'lz-model',
+    'source',
+    'Para comprimir con LZ78, emisor y receptor deben conocer de antemano las probabilidades de los símbolos.',
+    false,
+    'Both build the same dictionary from the text itself as it goes by.',
+  ),
+  fact(
+    'lz-overlap',
+    'source',
+    'En LZ77, la longitud de una copia puede ser mayor que la distancia que se retrocede.',
+    true,
+    'The receiver copies one symbol at a time, so the copy can run into symbols it has just written. A long run of equal letters works this way.',
+  ),
+  fact(
+    'blocks',
+    'source',
+    'Al codificar con Huffman bloques cada vez más largos de una fuente sin memoria, la longitud media por símbolo se acerca a la entropía tanto como se quiera.',
+    true,
+    'With blocks of $n$ symbols, $H\\le \\bar l_n/n<H+1/n$ for binary digits.',
+  ),
+
+  {
+    id: 'huffman-length',
+    topic: 'source',
+    kind: 'choice',
+    make: (rng) => {
+      const p = rng.pick(SOURCES)
+      const right = averageLength(p, huffman(p).lengths)
+      const H = entropy(p)
+      return choose(rng, {
+        statement: `Una fuente sin memoria emite símbolos con probabilidades $${setOf(p)}$. ¿Cuál es la longitud media de un código de Huffman binario, en dígitos por símbolo?`,
+        right: m(comma(right, 2)),
+        wrong: [
+          H,
+          averageLength(p, shannonLengths(p)),
+          Math.ceil(Math.log2(p.length)),
+          right + 0.1,
+        ].map((v) => m(comma(v, 2))),
+        why: `Join the two smallest probabilities again and again. The sums are ${list(joins(p))}, and they add up to $\\bar l=${right.toFixed(2)}$. The entropy is ${H.toFixed(2)}.`,
+      })
+    },
+  },
+  {
+    id: 'huffman-ternary',
+    topic: 'source',
+    kind: 'choice',
+    make: (rng) => {
+      const p = rng.pick([
+        [0.3, 0.25, 0.2, 0.15, 0.06, 0.04],
+        [0.4, 0.2, 0.15, 0.15, 0.06, 0.04],
+        [0.35, 0.25, 0.15, 0.1, 0.09, 0.06],
+        [0.5, 0.2, 0.12, 0.1, 0.05, 0.03],
+      ])
+      const right = averageLength(p, huffman(p, 3).lengths)
+      const binary = averageLength(p, huffman(p).lengths)
+      // Joining three from the start leaves the root with two branches.
+      const careless = 1 + sum(joinWithoutFiller(p))
+      return choose(rng, {
+        statement: `Una fuente sin memoria emite seis símbolos con probabilidades $${setOf(p)}$. ¿Cuál es la longitud media mínima de un código instantáneo ternario, en dígitos por símbolo?`,
+        right: m(comma(right, 2)),
+        wrong: [
+          careless,
+          entropy(p) / Math.log2(3),
+          binary,
+          binary / Math.log2(3),
+        ].map((v) => m(comma(v, 2))),
+        why: `Joins of three reduce the count by two, so six symbols need one empty symbol of probability 0. The sums are ${list(joins(p, 3))}, which add up to ${right.toFixed(2)}. Without the empty symbol the root is left with a free branch and the average is ${careless.toFixed(2)}.`,
+      })
+    },
+  },
+  {
+    id: 'extension',
+    topic: 'source',
+    kind: 'choice',
+    make: (rng) => {
+      const p = rng.pick([0.1, 0.2, 0.25, 0.3])
+      const pairs = extension([1 - p, p], 2)
+      const mean = averageLength(pairs, huffman(pairs).lengths)
+      const H = entropy([1 - p, p])
+      return choose(rng, {
+        statement: `Una fuente binaria sin memoria emite unos con probabilidad $${short(p)}$. Se codifica con Huffman por parejas de símbolos (extensión de orden 2). ¿Cuántos dígitos binarios se usan de media por cada símbolo de la fuente?`,
+        right: m(comma(mean / 2, 3)),
+        wrong: [mean, H, 1, mean / 2 + 0.05].map((v) => m(comma(v, 3))),
+        why: `The pairs have probabilities ${list(pairs.map((v) => Number(v.toFixed(4))))}. Huffman gives ${mean.toFixed(3)} digits per pair, so ${(mean / 2).toFixed(3)} per symbol. The entropy is ${H.toFixed(3)}.`,
+      })
+    },
+  },
+  {
+    id: 'arithmetic-interval',
+    topic: 'source',
+    kind: 'choice',
+    make: (rng) => {
+      const model = rng.pick([
+        [5, 3, 2],
+        [6, 3, 1],
+        [4, 4, 2],
+        [7, 2, 1],
+      ])
+      const message = rng.shuffle([0, 1, 2]).slice(0, 2)
+      message.push(rng.int(0, 1))
+      const text = message.map((s) => 'ABC'[s]).join('')
+      const show = (i: Interval | undefined) =>
+        i === undefined
+          ? ''
+          : `$[${comma(toNumber(i.low, i.den), 3)};\\ ${comma(toNumber(i.high, i.den), 3)})$`
+      const code = (w: readonly number[], msg: readonly number[]) =>
+        arithmeticEncode(w, msg).at(-1)
+      const mirrored = code(
+        [...model].reverse(),
+        message.map((s) => 2 - s),
+      )
+      return choose(rng, {
+        statement: `Los símbolos A, B y C tienen probabilidades $${model.map((w) => short(w / 10)).join(';\\ ')}$ y ocupan el intervalo $[0,1)$ en ese orden. ¿Qué intervalo corresponde a la secuencia ${text} en codificación aritmética?`,
+        right: show(code(model, message)),
+        wrong: [
+          show(code(model, [...message].reverse())),
+          show(mirrored),
+          show(
+            code(model, [message[0] ?? 0, message[2] ?? 0, message[1] ?? 0]),
+          ),
+          show(
+            code(model, [message[1] ?? 0, message[0] ?? 0, message[2] ?? 0]),
+          ),
+        ],
+        why: `Each symbol keeps its share of the current interval: ${arithmeticEncode(
+          model,
+          message,
+        )
+          .slice(1)
+          .map(
+            (i, n) =>
+              `${text[n] ?? ''} gives $[${Number(toNumber(i.low, i.den).toFixed(3))},\\ ${Number(toNumber(i.high, i.den).toFixed(3))})$`,
+          )
+          .join(', ')}.`,
+      })
+    },
+  },
+  {
+    id: 'lz77',
+    topic: 'source',
+    kind: 'choice',
+    make: (rng) => {
+      const text = word(rng, 9)
+      const tokens = lz77Encode(text)
+      return choose(rng, {
+        statement: `En LZ77, el par $(d,l)$ seguido de un símbolo indica cuánto se retrocede, cuántos símbolos se copian y qué símbolo se añade. ¿Qué texto produce ${formatLz77(tokens)}?`,
+        right: lz77Decode(tokens),
+        wrong: misreadings(rng, text),
+        why: `Token by token the text grows as ${tokens
+          .map((t) => text.slice(t.at, t.at + t.length + 1))
+          .join(' | ')}.`,
+      })
+    },
+  },
+  {
+    id: 'lz78',
+    topic: 'source',
+    kind: 'choice',
+    make: (rng) => {
+      const text = word(rng, 10)
+      const tokens = lz78Encode(text)
+      return choose(rng, {
+        statement: `Una secuencia comprimida con LZ78 es ${formatLz78(tokens)}. El primer número de cada par es una entrada del diccionario, que empieza vacío, y 0 indica ninguna. ¿Cuál es el texto original?`,
+        right: lz78Decode(tokens),
+        wrong: misreadings(rng, text),
+        why: `The entries of the dictionary are, in order, ${list(tokens.map((t) => t.phrase))}. Written one after another they give the text.`,
+      })
+    },
+  },
+]
+
+/** Sums of ternary joins made without the empty symbol, root excluded. */
+function joinWithoutFiller(p: readonly number[]): number[] {
+  let nodes = [...p]
+  const sums: number[] = []
+  while (nodes.length > 3) {
+    nodes.sort((a, b) => a - b)
+    const made = sum(nodes.slice(0, 3))
+    sums.push(made)
+    nodes = [made, ...nodes.slice(3)]
+  }
+  return sums
+}

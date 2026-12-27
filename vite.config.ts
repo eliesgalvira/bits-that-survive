@@ -9,8 +9,19 @@ export default defineConfig({
       '@': new URL('./src', import.meta.url).pathname,
     },
   },
-  // KaTeX and its renderer are most of the single bundle (about 190 kB gzipped).
-  build: { chunkSizeWarningLimit: 700 },
+  // Libraries change less often than lessons, so browsers can keep them.
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'katex', test: /node_modules[\\/]katex/, priority: 2 },
+            { name: 'vendor', test: /node_modules/, priority: 1 },
+          ],
+        },
+      },
+    },
+  },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
     environment: 'node',
