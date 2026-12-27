@@ -13,7 +13,7 @@ export function HomePage() {
             <li key={r.path} className="border-b border-rule-strong">
               <Link
                 to={r.path}
-                className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-1 py-5 text-ink sm:gap-x-8 sm:py-4 md:grid-cols-[auto_14rem_1fr_auto] lg:grid-cols-[auto_19rem_1fr_auto]"
+                className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-1 py-5 text-ink sm:gap-x-8 sm:py-4 md:grid-cols-[auto_14rem_1fr_auto] lg:grid-cols-[auto_22.5rem_1fr_auto]"
               >
                 <span className="font-mono text-sm text-gold-ink">
                   0{i + 1}
