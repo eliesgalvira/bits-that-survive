@@ -55,6 +55,15 @@ export function hammingWeights(n: number): number[] {
   return a
 }
 
+/** Exact probability that noise turns a Hamming code word into another one. */
+export function hammingUndetected(r: number, p: number): number {
+  const n = 2 ** r - 1
+  return hammingWeights(n).reduce(
+    (s, count, w) => (w === 0 ? s : s + count * p ** w * (1 - p) ** (n - w)),
+    0,
+  )
+}
+
 /**
  * Exact bit error rate of a Hamming code used as a corrector. A pattern
  * decodes to the code word w at distance 0 or 1, and leaves its |w| errors.

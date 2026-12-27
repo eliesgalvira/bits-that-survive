@@ -3,7 +3,7 @@ import { Slider } from '@/components/controls.tsx'
 import { MathText } from '@/components/math/Tex.tsx'
 import { Figure } from '@/components/Section.tsx'
 import { binomial, blockErrorProbability } from '@/domain/block-code.ts'
-import { hammingBitError } from '@/domain/long-blocks.ts'
+import { hammingBitError, hammingUndetected } from '@/domain/long-blocks.ts'
 import { sci } from '@/lib/format.ts'
 
 export function ErrorRates() {
@@ -30,24 +30,31 @@ export function ErrorRates() {
       exact: hammingBitError(r, p),
     },
     {
-      use: 'Detector: error not noticed, as the exam counts it',
-      why: 'Three errors or more, taken as if any three could pass.',
+      use: 'Detector: beyond the guarantee',
+      why: 'Three errors or more, noticed or not.',
       tex: `\\binom{${n}}{3}p^3=${triples}\\,p^3`,
       value: triples * p ** 3,
-      exact: null,
+      exact: blockErrorProbability(n, 2, p),
     },
     {
       use: 'Detector: error not noticed',
       why: `Only ${light} patterns of three errors are code words.`,
       tex: `A_3\\,p^3=${light}\\,p^3`,
       value: light * p ** 3,
-      exact: null,
+      exact: hammingUndetected(r, p),
     },
     {
       use: 'Erasures: beyond the guarantee',
       why: 'Three erasures or more, with p as the chance of losing a bit.',
       tex: `\\binom{${n}}{3}p^3=${triples}\\,p^3`,
       value: triples * p ** 3,
+      exact: blockErrorProbability(n, 2, p),
+    },
+    {
+      use: 'Erasures: word not recovered',
+      why: `The same ${light} patterns, when all three bits are erased.`,
+      tex: `A_3\\,p^3=${light}\\,p^3`,
+      value: light * p ** 3,
       exact: null,
     },
   ]
@@ -87,7 +94,7 @@ export function ErrorRates() {
             </div>
             <MathText text={`$${row.tex}$`} />
             <p className="font-mono text-[1.05rem] text-ink sm:text-right">
-              {sci(row.value)}
+              <span className="text-mute">≈</span> {sci(row.value)}
               {row.exact !== null && (
                 <span className="block text-[0.8rem] text-mute">
                   exact {sci(row.exact)}

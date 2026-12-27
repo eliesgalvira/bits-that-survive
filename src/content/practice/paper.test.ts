@@ -20,7 +20,7 @@ describe.each(TEMPLATES.map((t) => [t.id, t] as const))('%s', (_, template) => {
       expect(q.options).toHaveLength(q.kind === 'truth' ? 2 : 4)
       expect(new Set(q.options).size).toBe(q.options.length)
       expect(q.options[q.answer]).toBeDefined()
-      if (q.kind === 'choice') expect(q.options.at(-1)).toBe(NONE)
+      if (q.kind === 'choice') expect(q.options).toContain(NONE)
     }
   })
 
@@ -63,7 +63,14 @@ describe.each<Scope>(['all', 'coding'])('a %s paper', (scope) => {
     expect(share).toBeLessThan(0.62)
     for (const i of [0, 1, 2, 3]) {
       expect(all.some((q) => q.kind === 'choice' && q.answer === i)).toBe(true)
+      expect(all.some((q) => q.options[i] === NONE)).toBe(true)
     }
+  })
+
+  it('mixes the two kinds of question', () => {
+    const early = papers.flatMap((p) => p.slice(0, 8))
+    expect(early.some((q) => q.kind === 'choice')).toBe(true)
+    expect(early.some((q) => q.kind === 'truth')).toBe(true)
   })
 })
 

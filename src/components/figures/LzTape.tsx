@@ -127,13 +127,19 @@ export function LzTape() {
               <p className="mt-1 max-w-[26rem] leading-snug">
                 {lz77
                   ? copied === 0
-                    ? `${text[at] ?? ''} has not appeared before. Send it as it is.`
+                    ? text.slice(0, at).includes(text[at] ?? '')
+                      ? `${text[at] ?? ''} is the last symbol, and a token has to end with one. Send it as it is.`
+                      : `${text[at] ?? ''} has not appeared before. Send it as it is.`
                     : `Go back ${t77?.offset ?? 0}, copy ${copied}, then write ${t77?.next ?? ''}.${source + copied > at ? ' The copy runs past its own start and repeats symbols it has just written.' : ''}`
                   : `${
                       copied === 0
                         ? 'No stored phrase starts here, so point at the empty entry 0'
-                        : `The longest stored phrase is ${t78?.phrase.slice(0, -1) ?? ''}, entry ${t78?.index ?? 0}`
-                    }. Add ${t78?.next ?? ''} and store ${t78?.phrase ?? ''} as entry ${t78?.entry ?? 0}.`}
+                        : `The longest stored phrase that leaves a symbol to add is ${t78?.phrase.slice(0, -1) ?? ''}, entry ${t78?.index ?? 0}`
+                    }. Add ${t78?.next ?? ''}${
+                      t78?.fresh === false
+                        ? `. The text ends here. ${t78.phrase} was already entry ${t78.entry}, so nothing new is stored.`
+                        : ` and store ${t78?.phrase ?? ''} as entry ${t78?.entry ?? 0}.`
+                    }`}
               </p>
               <StepButtons
                 className="mt-4"
@@ -172,7 +178,7 @@ export function LzTape() {
                         i === step - 1 && 'font-semibold text-focus',
                       )}
                     >
-                      <td className="py-1">{t.entry}</td>
+                      <td className="py-1">{t.fresh ? t.entry : 'none'}</td>
                       <td className="py-1">{t.phrase}</td>
                       <td className="py-1 text-right">
                         ({t.index},{t.next})

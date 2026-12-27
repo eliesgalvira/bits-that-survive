@@ -24,12 +24,13 @@ const decimal = (num: bigint, den: bigint) =>
 export function ArithmeticZoom() {
   const [mode, setMode] = useState<'encode' | 'decode'>('encode')
   const [typed, setTyped] = useState<readonly number[]>([1, 0, 2])
-  const [point, setPoint] = useState(618)
+  const [point, setPoint] = useState({ num: 618n, den: 1000n })
+  const [count, setCount] = useState(3)
   const [ref, width] = useWidth<HTMLDivElement>(700)
   const message =
     mode === 'encode'
       ? typed
-      : arithmeticDecode(MODEL, BigInt(point), 1000n, LIMIT - 1)
+      : arithmeticDecode(MODEL, point.num, point.den, count)
   const steps = arithmeticEncode(MODEL, message)
   const last = steps.at(-1) ?? UNIT
   const size = toNumber(last.high - last.low, last.den)
@@ -44,13 +45,24 @@ export function ArithmeticZoom() {
   const ys = starts(heights, top)
   const x = (c: number) => 2 + c * (w + gap)
 
+  /** The other end of the channel starts from what this one holds. */
+  const turn = (next: 'encode' | 'decode') => {
+    if (next === 'decode') {
+      setPoint({ num: BigInt(`0b0${bits}`), den: 1n << BigInt(bits.length) })
+      setCount(Math.max(1, typed.length))
+    } else {
+      setTyped(message)
+    }
+    setMode(next)
+  }
+
   return (
     <Figure label="Nested intervals of an arithmetic code">
       <div className="space-y-3">
         <Choice
           label="Direction"
           value={mode}
-          onChange={setMode}
+          onChange={turn}
           options={[
             { value: 'encode', label: 'Message to interval' },
             { value: 'decode', label: 'Number to message' },
@@ -82,16 +94,29 @@ export function ArithmeticZoom() {
             </span>
           </ControlRow>
         ) : (
-          <Slider
-            id="arithmetic-point"
-            label="Number received"
-            min={0}
-            max={999}
-            step={1}
-            value={point}
-            onChange={setPoint}
-            display={(point / 1000).toFixed(3)}
-          />
+          <>
+            <Slider
+              id="arithmetic-point"
+              label="Number received"
+              min={0}
+              max={999}
+              step={1}
+              value={Math.round(toNumber(point.num, point.den) * 1000)}
+              onChange={(v) => setPoint({ num: BigInt(v), den: 1000n })}
+              display={decimal(point.num, point.den)}
+            />
+            <ControlRow label="Symbols to read">
+              <Choice
+                label="Symbols to read"
+                value={count}
+                onChange={setCount}
+                options={[1, 2, 3, 4, 5].map((v) => ({
+                  value: v,
+                  label: String(v),
+                }))}
+              />
+            </ControlRow>
+          </>
         )}
       </div>
       <div ref={ref} className="mt-5 min-w-0">
@@ -106,7 +131,7 @@ export function ArithmeticZoom() {
             const y0 = chosen === undefined ? 0 : (ys[chosen] ?? 0)
             const h0 = chosen === undefined ? 0 : (heights[chosen] ?? 0)
             const share =
-              (toNumber(BigInt(point), 1000n) - toNumber(at.low, at.den)) /
+              (toNumber(point.num, point.den) - toNumber(at.low, at.den)) /
               toNumber(at.high - at.low, at.den)
             return (
               <g key={c}>

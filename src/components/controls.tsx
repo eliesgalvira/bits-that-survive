@@ -60,7 +60,9 @@ export function Choice<T extends string | number>({
                 control.click()
               }
             }}
-            onClick={() => onChange(o.value)}
+            onClick={() => {
+              if (!on) onChange(o.value)
+            }}
             className={cn(
               'min-h-10 cursor-pointer rounded-sm border px-3 py-1 text-[0.95rem] transition-colors',
               tone === 'paper'

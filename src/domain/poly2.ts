@@ -110,6 +110,29 @@ export function stateCycle(start: Poly, c: Poly): Poly[] {
   return out
 }
 
+/** The state after n ticks, for any c and any whole n >= 0. */
+export const stateAfter = (n: number, start: Poly, c: Poly): Poly =>
+  mod(multiply(start, powerOfD(n, c)), c)
+
+/** The bits that leave the top cell on ticks 0..n-1. */
+export function registerOutput(start: Poly, c: Poly, n: number): Bit[] {
+  const out: Bit[] = []
+  let s = mod(start, c)
+  for (let i = 0; i < n; i++) {
+    out.push(coefficient(s, degree(c) - 1))
+    s = mod(s << 1n, c)
+  }
+  return out
+}
+
+/**
+ * The state that produced these output bits, read from the first r of them.
+ * The output is the series S(D) / c(D), so S is the part of c(D) times the
+ * first r bits that lies at D^r and above.
+ */
+export const stateFromOutput = (bits: Bits, c: Poly): Poly =>
+  multiply(c, fromBits(bits.slice(0, degree(c)))) >> BigInt(degree(c))
+
 /** All state cycles of a register whose polynomial ends in 1. */
 export function allCycles(c: Poly): Poly[][] {
   const seen = new Set<Poly>()

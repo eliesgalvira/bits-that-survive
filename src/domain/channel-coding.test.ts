@@ -39,6 +39,7 @@ import {
 } from '@/domain/gf2.ts'
 import {
   allCycles,
+  degree,
   divide,
   encodeCyclic,
   generatesCyclic,
@@ -48,6 +49,9 @@ import {
   multiply,
   orderOfD,
   polyTex,
+  registerOutput,
+  stateAfter,
+  stateFromOutput,
   powerOfD,
   toBits,
 } from '@/domain/poly2.ts'
@@ -159,6 +163,28 @@ describe('cyclic codes', () => {
     expect(powerOfD(10245, (1n << 11n) | 0b101n)).toBe(
       powerOfD(10245 % 2047, (1n << 11n) | 0b101n),
     )
+  })
+
+  it('reads the state back from the output', () => {
+    for (const c of [0b1011n, 0b1101n, 0b10011n, 0b10101n, 0b100101n]) {
+      for (let s = 1n; s < 1n << BigInt(degree(c)); s++) {
+        expect(stateFromOutput(registerOutput(s, c, 12), c)).toBe(s)
+      }
+    }
+    // A past control: 20 output bits, then the state 15 ticks later.
+    const c = 0b1101n
+    const bits = parseBits('11101001110100111010')
+    const start = stateFromOutput(bits, c)
+    expect(registerOutput(start, c, 20)).toEqual(bits)
+    expect(stateAfter(35, start, c)).toBe(0b100n)
+  })
+
+  it('never returns to 1 when D divides the polynomial', () => {
+    const c = 0b10110n
+    const states = Array.from({ length: 40 }, (_, n) => stateAfter(n, 1n, c))
+    expect(states.lastIndexOf(1n)).toBe(0)
+    expect(states[8]).toBe(states[1])
+    expect(new Set(states.slice(1, 8)).size).toBe(7)
   })
 
   it('checks when a generator is cyclic', () => {

@@ -49,7 +49,7 @@ export function ConvolutionalCodesPage() {
         <P>
           <MathText text="Counting differing bits is the right measure for a binary symmetric channel with $p<\tfrac12$, where fewer flips are always more likely. This is hard decision decoding (" />
           <Es>decisión firme</Es>
-          <MathText text="). A soft decoder skips the rounding to 0 or 1 and adds up distances between the received voltages and the ideal ones, on the same trellis." />
+          <MathText text="). A soft decoder skips the rounding to 0 or 1. Under Gaussian noise it adds up the squared distances between the received voltages and the ideal ones, on the same trellis." />
         </P>
       </Section>
 

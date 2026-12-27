@@ -4,16 +4,16 @@ import { MathText } from '@/components/math/Tex.tsx'
 import { Figure } from '@/components/Section.tsx'
 import { useWidth } from '@/components/useWidth.ts'
 import { showBits } from '@/domain/gf2.ts'
+import { cn } from '@/lib/cn.ts'
 import {
   allCycles,
   coefficient,
   degree,
   isIrreducible,
   isPrimitive,
-  mod,
-  multiply,
   polyTex,
-  powerOfD,
+  registerOutput,
+  stateAfter,
   toBits,
   type Poly,
 } from '@/domain/poly2.ts'
@@ -26,6 +26,8 @@ const REGISTERS: Record<string, Poly> = {
 }
 const PILL = { w: 40, h: 22 }
 const SPACING = 50
+/** Output bits listed under the rings. */
+const OUTPUT = 20
 
 /** The register: one cell per power of D, fed back where c(D) has a term. */
 function Register({
@@ -175,7 +177,8 @@ export function StateCycles() {
   const r = degree(c)
   const cycles = allCycles(c)
   const { rings, height, inset } = layout(cycles, width)
-  const state = mod(multiply(start, powerOfD(steps, c)), c)
+  const state = stateAfter(steps, start, c)
+  const output = registerOutput(start, c, OUTPUT)
   const period = cycles.find((s) => s.includes(start))?.length ?? 1
   const name = (s: Poly) => showBits(toBits(s, r))
   const kind = isPrimitive(c)
@@ -314,8 +317,9 @@ export function StateCycles() {
         />
         <button
           type="button"
-          onClick={() => setSteps((steps + 1) % 101)}
-          className="min-h-10 cursor-pointer rounded-sm border border-ink bg-ink px-3.5 text-[0.98rem] text-paper"
+          onClick={() => setSteps(steps + 1)}
+          disabled={steps >= 100}
+          className="min-h-10 cursor-pointer rounded-sm border border-ink bg-ink px-3.5 text-[0.98rem] text-paper disabled:cursor-default disabled:opacity-40"
         >
           One tick
         </button>
@@ -336,6 +340,25 @@ export function StateCycles() {
       <p className="mt-3" aria-live="polite">
         <MathText text={kind} />
       </p>
+      <div className="mt-4 border-t border-rule pt-4">
+        <p className="text-[0.95rem] text-mute">
+          Bits that leave the cell on the left, from tick 0
+        </p>
+        <p className="mt-1 flex flex-wrap font-mono text-[1.1rem]">
+          {output.map((b, i) => (
+            <span
+              key={i}
+              className={cn(
+                'px-[0.2em]',
+                i < r && 'border-b-2 border-known',
+                i === steps && 'bg-focus font-semibold text-sheet',
+              )}
+            >
+              {b}
+            </span>
+          ))}
+        </p>
+      </div>
     </Figure>
   )
 }

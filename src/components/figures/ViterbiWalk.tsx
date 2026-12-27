@@ -112,7 +112,7 @@ export function ViterbiWalk() {
               {`Start at the last 00 and follow the kept branches back. This path differs from the received bits in ${result.metric} ${result.metric === 1 ? 'place' : 'places'}, and no other path is closer. `}
               {wrong === 0
                 ? 'It is the path that was sent.'
-                : `${wrong} ${wrong === 1 ? 'bit of the message is' : 'bits of the message are'} wrong, because the errors moved the received bits nearer to another path.`}
+                : `${wrong} ${wrong === 1 ? 'bit of the message is' : 'bits of the message are'} wrong. ${errors === result.metric ? 'The path that was sent is just as close, and the tie went to this one.' : `The path that was sent is at distance ${errors}, because the errors moved the received bits nearer to this one.`}`}
             </p>
           </div>
         ) : (

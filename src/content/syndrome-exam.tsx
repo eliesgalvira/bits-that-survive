@@ -65,7 +65,7 @@ export const syndromeExam: ExamProblem = {
     },
     {
       title: 'Find the column',
-      body: `Read downwards, column ${position} of $H$ is ${showBits(out.syndrome)}. All the columns are different and none is zero, so the code corrects any single error, and here bit ${position} is the wrong one. Flipping it gives $${showBits(out.word)}$, whose first three bits are the message.`,
+      body: `Read downwards, column ${position} of $H$ is ${showBits(out.syndrome)}. All the columns are different and none is zero, so the code corrects any single error. The decoder assumes that there was one, in bit ${position}. Flipping it gives $${showBits(out.word)}$, whose first three bits are the message.`,
       result: `The message is ${user}, option c).`,
     },
     {

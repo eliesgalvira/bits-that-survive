@@ -33,6 +33,7 @@ import {
   degree,
   divide,
   encodeCyclic,
+  fromBits,
   generatesCyclic,
   isIrreducible,
   isPrimitive,
@@ -40,7 +41,8 @@ import {
   multiply,
   orderOfD,
   polyTex,
-  powerOfD,
+  registerOutput,
+  stateAfter,
   type Poly,
 } from '@/domain/poly2.ts'
 import type { Rng } from '@/domain/random.ts'
@@ -102,7 +104,7 @@ export const codes: readonly Template[] = [
       return judge(
         `Un código de distancia mínima ${d} puede corregir cualquier patrón de hasta ${claim} errores.`,
         claim <= corrects,
-        `$\\lfloor (d_{\\min}-1)/2\\rfloor=\\lfloor ${d - 1}/2\\rfloor=${corrects}$. With one error more, two code words can be equally close.`,
+        `$\\lfloor (d_{\\min}-1)/2\\rfloor=\\lfloor ${d - 1}/2\\rfloor=${corrects}$. With one error more, another code word can be as close as the one sent, or closer.`,
       )
     },
   },
@@ -145,7 +147,7 @@ export const codes: readonly Template[] = [
       return judge(
         `Un código binario $Cod(${n},${k})$ que corrige todos los patrones de hasta ${e} ${e === 1 ? 'error' : 'errores'} es perfecto.`,
         isPerfect(n, k, e),
-        `There are ${ball} patterns of at most ${e} ${e === 1 ? 'error' : 'errors'} and $2^{${n - k}}=${2 ** (n - k)}$ syndromes. A code is perfect when the two numbers are equal.`,
+        `Each word needs the ${ball} strings within ${e} ${e === 1 ? 'error' : 'errors'} of it, and there are $2^{${n}}/2^{${k}}=${2 ** (n - k)}$ strings per word. A code is perfect when the two numbers are equal.`,
       )
     },
   },
@@ -185,14 +187,14 @@ export const codes: readonly Template[] = [
     'codes',
     'En un código lineal, la distancia mínima coincide con el menor peso de las palabras no nulas.',
     true,
-    'The distance between two words is the weight of their sum, and the sum is also a code word.',
+    'The distance between two words is the weight of their difference, and in a linear code the difference is also a code word.',
   ),
   fact(
     'interleaving',
     'codes',
     'Entrelazar las palabras de un código por bloques aumenta su distancia mínima.',
     false,
-    'The code does not change. Interleaving spreads the errors of a burst over several words, so each one receives few enough to correct.',
+    'The code does not change. Interleaving spreads a burst over several words. If the burst is not too long for the table, each word receives few enough errors to correct.',
   ),
   fact(
     'syndrome-word',
@@ -306,6 +308,14 @@ export const codes: readonly Template[] = [
       )
     },
   },
+  fact(
+    'register-transient',
+    'codes',
+    'Si el polinomio de conexiones de un LFSR es múltiplo de $D$, puede haber un estado inicial no nulo al que el registro no vuelve nunca.',
+    true,
+    'Multiplying by $D$ modulo $c(D)$ then has no inverse, and two states can lead to the same one. With $c(D)=D(D+1)$ the state 1 goes to $D$ and stays there.',
+    CYCLIC,
+  ),
   fact(
     'register-start',
     'codes',
@@ -497,8 +507,7 @@ export const codes: readonly Template[] = [
       const start = BigInt(rng.int(2, 2 ** r - 1))
       const period = 2 ** r - 1
       const steps = period * rng.int(20, 90) + rng.int(2, period - 1)
-      const after = (n: number, from: Poly) =>
-        mod(multiply(from, powerOfD(n, c)), c)
+      const after = (n: number, from: Poly) => stateAfter(n, from, c)
       const right = after(steps, start)
       return choose(rng, {
         statement: `Un LFSR con polinomio de conexiones primitivo $c(D)=${polyTex(c)}$ parte del estado $S_0(D)=${polyTex(start)}$. ¿Cuál es su estado al cabo de ${steps} iteraciones?`,
@@ -511,6 +520,60 @@ export const codes: readonly Template[] = [
           after(steps + 3, start),
         ].map((s) => m(polyTex(s))),
         why: `The period is $2^{${r}}-1=${period}$, and ${steps} leaves a remainder of ${steps % period}. Then $D^{${steps % period}}\\,(${polyTex(start)})\\bmod c(D)=${polyTex(right)}$.`,
+        path: CYCLIC,
+      })
+    },
+  },
+  {
+    id: 'register-output',
+    topic: 'codes',
+    kind: 'choice',
+    make: (rng) => {
+      const c = rng.pick([0b1011n, 0b1101n, 0b10011n, 0b11001n])
+      const r = degree(c)
+      const period = orderOfD(c)
+      const start = BigInt(rng.int(1, 2 ** r - 1))
+      const shown = registerOutput(start, c, 2 * r)
+      const later = period * rng.int(2, 9) + rng.int(1, period - 1)
+      const right = stateAfter(later, start, c)
+      return choose(rng, {
+        statement: `La salida de un LFSR con $c(D)=${polyTex(c)}$ es el coeficiente de $D^{${r - 1}}$ de su estado, que se lee antes de cada iteración. Los primeros bits de la salida son ${showBits(shown)}. ¿Cuál es el estado al cabo de ${later} iteraciones?`,
+        right: m(polyTex(right)),
+        wrong: [
+          stateAfter(later, fromBits(shown.slice(0, r)), c),
+          start,
+          stateAfter(later + 1, start, c),
+          stateAfter(later + 2, start, c),
+          stateAfter(later + 3, start, c),
+        ].map((s) => m(polyTex(s))),
+        why: `The first ${r} bits, read as a polynomial, are $${polyTex(fromBits(shown.slice(0, r)))}$. Multiplied by $c(D)$ they give $${polyTex(multiply(fromBits(shown.slice(0, r)), c))}$, and the powers from $D^{${r}}$ up, lowered by ${r}, are $S_0(D)=${polyTex(start)}$. The period is ${period}, and ${later} leaves ${later % period}. Then $D^{${later % period}}S_0(D)\\bmod c(D)=${polyTex(right)}$.`,
+        path: CYCLIC,
+      })
+    },
+  },
+  {
+    id: 'register-factor',
+    topic: 'codes',
+    kind: 'choice',
+    make: (rng) => {
+      const inner = rng.pick([0b1011n, 0b1101n, 0b111n])
+      const c = inner << 1n
+      const period = orderOfD(inner)
+      const steps = period * rng.int(20, 200) + rng.pick([0, 0, 1, 2])
+      const left = steps % period
+      const from = left === 0 ? period : left
+      const right = stateAfter(steps, 1n, c)
+      return choose(rng, {
+        statement: `Un LFSR tiene polinomio de conexiones $c(D)=D(${polyTex(inner)})$ y estado inicial $S_0(D)=1$. ¿Cuál es su estado al cabo de ${steps} iteraciones?`,
+        right: m(polyTex(right)),
+        wrong: [
+          stateAfter(left, 1n, c),
+          stateAfter(left + 1, 1n, c),
+          stateAfter(left + 2, 1n, c),
+          stateAfter(steps, 1n, inner),
+          stateAfter(left + 3, 1n, c),
+        ].map((s) => m(polyTex(s))),
+        why: `$${polyTex(inner)}$ has period ${period}. The factor $D$ keeps the register from ever returning to 1, so the states repeat only from tick 1 on. ${steps} is ${from} plus a multiple of ${period}, and $D^{${from}}\\bmod c(D)=${polyTex(right)}$.`,
         path: CYCLIC,
       })
     },
@@ -626,7 +689,7 @@ export const codes: readonly Template[] = [
         .shuffle([0b001, 0b010, 0b100, 0b011, 0b110])
         .map((e) => showBits(xor(x, bitsOf(e, 3))))
       return choose(rng, {
-        statement: `Un codificador convolucional con ${CELLS} tiene salidas ${outputs(code)}. Desde el estado 00 codifica 3 bits de mensaje y dos ceros finales. Se recibe ${received.map(showBits).join(' ')}. ¿Cuál es el mensaje más probable en un canal binario simétrico?`,
+        statement: `Un codificador convolucional con ${CELLS} tiene salidas ${outputs(code)}. Desde el estado 00 codifica 3 bits de mensaje y dos ceros finales. Se recibe ${received.map(showBits).join(' ')}. El canal es binario simétrico y sin memoria, con $0<p<\\tfrac12$, y todos los mensajes son equiprobables. ¿Cuál es el mensaje más probable?`,
         right: showBits(result.input.slice(0, 3)),
         wrong: flips,
         why: `The message ${showBits(x)} sends ${sent.map(showBits).join(' ')}, at distance ${result.metric} from what arrived. The free distance is ${freeDistance(code)}, so with two errors every other path is farther away.`,

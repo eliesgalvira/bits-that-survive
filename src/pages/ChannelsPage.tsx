@@ -27,8 +27,8 @@ const MATRICES = [
     name: 'One entry per row',
     es: 'determinista',
     tex: '\\begin{pmatrix}1&0\\\\1&0\\\\0&1\\end{pmatrix}',
-    capacity: '\\log_2|\\mathcal Y|',
-    why: 'The input fixes the output, so $H(Y\\mid X)=0$.',
+    capacity: '\\log_2 2=1',
+    why: 'The input fixes the output, so $H(Y\\mid X)=0$. Count the outputs that some input reaches, here two, and take the logarithm.',
   },
   {
     name: 'One entry per column',
@@ -124,7 +124,7 @@ export function ChannelsPage() {
         </P>
         <RateMap />
         <P>
-          <MathText text="Repeating each bit lowers the errors and the rate together, so the gold dots run off to the left. The Hamming codes spend their extra bits better, and the long ones come close to $C$ in rate while their errors hardly drop. The theorem promises that rate with as few errors as you ask for. It does not say how to build the code." />
+          <MathText text="Repeating each bit lowers the errors and the rate together, so the gold dots run off to the left. Longer Hamming codes go the other way. Their rate rises towards 1 whatever the channel is, and with weak noise their errors grow with the length. Dots with a rate above $C$ are drawn hollow. Raise $p$ and $C$ sweeps past them, and no code at those rates can be made reliable. At any rate below $C$ the theorem promises as few errors as you ask for. It does not say how to build the code." />
         </P>
         <P>
           <MathText text="Compression and protection can be designed separately. A source with entropy $H$ that emits $v_s$ symbols per second fits through a channel used $v_c$ times per second when $H\,v_s< C\,v_c$. The first coder removes redundancy that does not help. The second adds redundancy that does." />

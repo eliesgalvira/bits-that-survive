@@ -58,6 +58,8 @@ export type Lz78Token = {
   /** The phrase this token spells, stored as entry `entry` when it is new. */
   readonly phrase: string
   readonly entry: number
+  /** False only for a last token that spells a phrase already stored. */
+  readonly fresh: boolean
 }
 
 export function lz78Encode(text: string): Lz78Token[] {
@@ -75,6 +77,7 @@ export function lz78Encode(text: string): Lz78Token[] {
     }
     const next = text[at + known.length] ?? ''
     const phrase = known + next
+    const fresh = !dictionary.has(phrase)
     const entry = dictionary.get(phrase) ?? dictionary.size
     dictionary.set(phrase, entry)
     tokens.push({
@@ -83,6 +86,7 @@ export function lz78Encode(text: string): Lz78Token[] {
       at,
       phrase,
       entry,
+      fresh,
     })
     at += phrase.length
   }

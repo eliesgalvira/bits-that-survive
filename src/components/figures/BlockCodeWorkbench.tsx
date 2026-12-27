@@ -148,10 +148,12 @@ export function BlockCodeWorkbench() {
   const captions = [
     `The message has $k=${k}$ bits and the word $n=${n}$. The left block of $G$ copies the message, and the right block $P$ adds $r=${r}$ parity bits. Each 1 in the message selects a row, and the selected rows are added modulo 2. Tap the message, or tap an entry of $P$ to design another code.`,
     `Each row of $H=(P^{\\mathsf T}\\mid I)$ is a question about parity: is the sum of these positions even? A code word answers yes to all ${r}, so $y\\,H^{\\mathsf T}=0$. In the other direction, any ${n} bits that pass all ${r} checks form a code word.`,
-    'Flip bits of the word on its way to the receiver. The syndrome collects the checks that fail. It is the sum of the columns of $H$ where the errors fell, whatever word was sent. For one error it is a copy of that column, which gives the position away.',
+    'Flip bits of the word on its way to the receiver. The syndrome collects the checks that fail. It is the sum of the columns of $H$ where the errors fell, whatever word was sent. For one error it is a copy of that column. That gives the position away when the columns are all different and none is zero.',
     'An erased bit is one the receiver could not decide. Its position is known, so no search is needed. Choose the missing bits that make every check come out even. Tap positions to erase them.',
   ]
   const decoded = showBits(out.word) === showBits(y)
+  const blamed = weight(out.error)
+  const left = weight(xor(out.word, y))
 
   return (
     <Figure label={STEPS[step - 1] ?? ''}>
@@ -301,10 +303,12 @@ export function BlockCodeWorkbench() {
                   : out.kind === 'none'
                     ? 'The errors turned the word into another code word. Every check passes and nobody notices.'
                     : out.kind === 'tie'
-                      ? `${out.candidates.length} patterns of ${weight(out.error)} errors share this syndrome. The decoder has to guess.`
-                      : decoded
-                        ? `The syndrome is column ${listPositions(out.error)}. Flipping that bit restores the word.`
-                        : `The syndrome matches column ${listPositions(out.error)}, so the decoder flips that bit. It was ${e[out.error.indexOf(1)] === 1 ? 'one of the errors' : 'correct'}, and ${weight(xor(out.word, y))} bits are now wrong.`}
+                      ? `${out.candidates.length} patterns of ${blamed} ${blamed === 1 ? 'error' : 'errors'} share this syndrome. The decoder has to guess.`
+                      : blamed > 1
+                        ? `No column matches. The syndrome is the sum of columns ${listPositions(out.error)}, the shortest sum there is, so the decoder flips those bits. ${decoded ? 'That restores the word.' : `${left} bits are now wrong.`}`
+                        : decoded
+                          ? `The syndrome is column ${listPositions(out.error)}. Flipping that bit restores the word.`
+                          : `The syndrome matches column ${listPositions(out.error)}, so the decoder flips that bit. It was ${e[out.error.indexOf(1)] === 1 ? 'one of the errors' : 'correct'}, and ${left} ${left === 1 ? 'bit is' : 'bits are'} now wrong.`}
               </p>
             </>
           )}

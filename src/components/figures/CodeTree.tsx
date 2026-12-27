@@ -2,7 +2,13 @@ import { Choice, ControlRow, Readouts } from '@/components/controls.tsx'
 import { MathText } from '@/components/math/Tex.tsx'
 import { Figure } from '@/components/Section.tsx'
 import { useLessonParams } from '@/components/useStepParam.ts'
-import { ambiguity, kraft, prefixConflict } from '@/domain/prefix.ts'
+import {
+  ambiguity,
+  kraft,
+  prefixConflict,
+  shortestFree,
+  suffixSets,
+} from '@/domain/prefix.ts'
 import { cn } from '@/lib/cn.ts'
 
 const DEPTH: Record<string, number> = { '2': 4, '3': 2 }
@@ -11,6 +17,7 @@ const EXAMPLES = [
   { value: '0.10.110.111', label: 'Complete' },
   { value: '00.01.10', label: 'Room left' },
   { value: '0.01.011.0111', label: 'Must wait' },
+  { value: '0.01.11', label: 'Suffix-free' },
   { value: '0.10.011.100', label: 'Ambiguous' },
 ]
 
@@ -52,15 +59,7 @@ export function CodeTree() {
         .join('.'),
     })
 
-  /** The shortest word that still fits, from what the budget has left. */
-  const left = sum.den - sum.num
-  const fits =
-    left > 0
-      ? Math.max(
-          1,
-          Math.ceil(Math.log(sum.den / left) / Math.log(arity) - 1e-9),
-        )
-      : null
+  const free = shortestFree(words, arity)
 
   return (
     <Figure label="Code words on a tree of prefixes">
@@ -167,12 +166,13 @@ export function CodeTree() {
             <>
               <p className="folio text-known">Instantaneous</p>
               <p className="mt-1">
-                {fits === null ? (
+                {free === null ? (
                   'The words cover the whole width. Adding any other word would put one below another.'
                 ) : (
-                  <MathText
-                    text={`There is room for more. The next word can have length ${fits}${fits > depth ? ', one row below this tree' : ''}.`}
-                  />
+                  <>
+                    There is room for more. The shortest word that still fits
+                    has length {free.length}, for example <Word>{free}</Word>.
+                  </>
                 )}
               </p>
             </>
@@ -207,7 +207,54 @@ export function CodeTree() {
           )}
         </div>
       </div>
+      {clash !== null && <Suffixes words={words} />}
     </Figure>
+  )
+}
+
+/** The suffix test, one line per set. */
+function Suffixes({ words }: { readonly words: readonly string[] }) {
+  const sets = suffixSets(words)
+  const last = sets.at(-1) ?? []
+  const hit = last.find((w) => words.includes(w))
+  return (
+    <div className="mt-5 border-t border-rule pt-4">
+      <p className="folio">Suffix test</p>
+      <ol className="mt-1.5 space-y-0.5 font-mono text-[0.95rem]">
+        {sets.map((set, i) => (
+          <li key={i} className="flex gap-x-3">
+            <MathText text={`$S_{${i + 1}}$`} className="w-7 text-mute" />
+            <span className="min-w-0 break-words">
+              {set.length === 0
+                ? '∅'
+                : set.map((w, j) => (
+                    <span key={w}>
+                      {j > 0 && ', '}
+                      <span
+                        className={cn(
+                          words.includes(w) && 'font-semibold text-wrong',
+                        )}
+                      >
+                        {w}
+                      </span>
+                    </span>
+                  ))}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-1.5 max-w-[42rem] leading-snug">
+        {hit !== undefined ? (
+          <>
+            <Word>{hit}</Word> is a code word, so some string has two readings.
+          </>
+        ) : last.length === 0 ? (
+          'Nothing is left over, so no string has two readings.'
+        ) : (
+          'The set repeats without ever holding a code word, so no string has two readings.'
+        )}
+      </p>
+    </div>
   )
 }
 

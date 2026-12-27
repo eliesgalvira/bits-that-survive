@@ -25,7 +25,8 @@ export function NoiseCloud() {
   const top = 20
   const left = 4
   const span = width - 8
-  const shown = 0.6
+  // Ten bits can flip almost anywhere; longer blocks stay in the left part.
+  const shown = n === 10 ? 1.05 : 0.6
   // Short blocks get one bar per count; long ones are grouped into bins.
   const bars = n <= BINS ? n + 1 : BINS * shown
   const groups = Array.from({ length: Math.ceil(bars) }, (_, b) => {
@@ -95,15 +96,18 @@ export function NoiseCloud() {
           <line
             x1={x(p)}
             x2={x(p)}
-            y1={top - 6}
+            y1={top - 16}
             y2={top + height}
             stroke="var(--ink)"
             strokeDasharray="3 3"
           />
-          <text x={x(p) + 6} y={top + 2} className="fig-text">
+          <text x={x(p) + 6} y={top - 5} className="fig-text">
             p = {p.toFixed(2)}
           </text>
-          {[0, 0.1, 0.2, 0.3, 0.4, 0.5].map((f) => (
+          {(n === 10
+            ? [0, 0.2, 0.4, 0.6, 0.8, 1]
+            : [0, 0.1, 0.2, 0.3, 0.4, 0.5]
+          ).map((f) => (
             <text
               key={f}
               x={x(f)}
@@ -115,7 +119,7 @@ export function NoiseCloud() {
             </text>
           ))}
           <text
-            x={x(0.25)}
+            x={x(shown / 2)}
             y={top + height + 34}
             textAnchor="middle"
             className="fig-text-sm"

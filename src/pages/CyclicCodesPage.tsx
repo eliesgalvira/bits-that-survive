@@ -55,9 +55,10 @@ export function CyclicCodesPage() {
           <MathText text="Such a register is an LFSR. The state zero never leaves zero, so the longest possible cycle has $2^r-1$ states, and a primitive $c(D)$ reaches it. To jump ahead, divide $N$ by the period and keep the remainder. If the outputs of two registers are added, the period of the sum is at most the least common multiple of theirs, and it reaches it when the two polynomials share no factor." />
         </P>
         <P>
-          Long cycles look random, and stream ciphers use them for that reason.
-          One register alone is a poor cipher. It is linear, so a few output
-          bits are enough to solve for the state and the connections.
+          <MathText text="The rings need a $c(D)$ that ends in $+1$. Without that term $D$ is a factor of $c(D)$, and the register forgets part of its state. With $c(D)=D(D^3+D+1)$ and $S_0(D)=1$ the states are $1,D,D^2,D^3,\ldots$, and tick 8 returns to $D$, the state of tick 1. The period is 7, but 1 never comes back. When you reduce $N$ modulo the period, stay at or above the first tick that repeats." />
+        </P>
+        <P>
+          <MathText text="Long cycles look random, and stream ciphers use them for that reason. One register alone is a poor cipher, because it is linear. The $r$ underlined output bits give the state away. Read them as a polynomial $O(D)$, highest power first, multiply by $c(D)$, and keep the powers from $D^r$ up, lowered by $r$. For $c(D)=D^3+D^2+1$ and output 111, $(D^2+D+1)\,c(D)=D^5+D+1$, so the state was $D^2$. With $2r$ bits even the connections can be solved for." />
         </P>
       </Section>
 

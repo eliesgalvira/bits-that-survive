@@ -23,7 +23,7 @@ const MIX: Record<Scope, Partial<Record<Topic, readonly [number, number]>>> = {
     codes: [4, 3],
     crypto: [3, 1],
   },
-  coding: { source: [5, 3], channel: [4, 1], codes: [7, 4] },
+  coding: { source: [6, 3], channel: [2, 0], codes: [8, 5] },
 }
 
 export type PaperQuestion = Question & {
@@ -31,7 +31,7 @@ export type PaperQuestion = Question & {
   readonly topic: Topic
 }
 
-/** The paper with this number: 16 true or false, then 8 with four options. */
+/** The paper with this number: 16 true or false and 8 with four options, mixed. */
 export function paper(seed: number, scope: Scope): PaperQuestion[] {
   const rng = seeded(seed)
   const draw = (kind: Question['kind']) => {
@@ -47,11 +47,11 @@ export function paper(seed: number, scope: Scope): PaperQuestion[] {
       const pool = TEMPLATES.filter((t) => t.topic === topic && t.kind === kind)
       chosen.push(...rng.shuffle(pool).slice(0, count))
     }
-    return rng
-      .shuffle(chosen)
-      .map((t) => ({ ...t.make(rng), id: t.id, topic: t.topic }))
+    return chosen
   }
-  return [...draw('truth'), ...draw('choice')]
+  return rng
+    .shuffle([...draw('truth'), ...draw('choice')])
+    .map((t) => ({ ...t.make(rng), id: t.id, topic: t.topic }))
 }
 
 /** Points for a right answer. A wrong one costs 0.25, a blank nothing. */

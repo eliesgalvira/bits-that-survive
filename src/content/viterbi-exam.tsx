@@ -46,7 +46,7 @@ const trellis = (stage: number, traced = false) => (
 export const viterbiExam: ExamProblem = {
   id: 'viterbi',
   source: 'Exam-style question on Viterbi decoding',
-  statement: `Un codificador convolucional con un bit de entrada $U$ y dos celdas de memoria, $S_1$ (la más reciente) y $S_0$, tiene salidas $V_1=U+S_1+S_0$ y $V_2=U+S_0$. Partiendo del estado 00 codifica ${LENGTH} bits de mensaje seguidos de dos ceros. Se recibe ${RECEIVED.map(showBits).join(' ')}. Con decisión firme y máxima verosimilitud, ¿qué mensaje se decodifica?`,
+  statement: `Un codificador convolucional con un bit de entrada $U$ y dos celdas de memoria, $S_1$ (la más reciente) y $S_0$, tiene salidas $V_1=U+S_1+S_0$ y $V_2=U+S_0$. Partiendo del estado 00 codifica ${LENGTH} bits de mensaje seguidos de dos ceros. Se recibe ${RECEIVED.map(showBits).join(' ')}. El canal es binario simétrico y sin memoria, con probabilidad de error $0<p<\\tfrac12$. Con decisión firme y máxima verosimilitud, ¿qué mensaje se decodifica?`,
   options: [
     greedy(),
     message,

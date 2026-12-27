@@ -116,14 +116,15 @@ export const crypto: readonly Template[] = [
       const e = rng.pick([7, 11, 13, 17, 19, 23, 29])
       const good = gcd(e, order) === 1 ? e : nextUnit(e, order)
       const d = modInverse(good, order) ?? 0
-      const overN = modInverse(good, p * q) ?? d + 4
+      const modN = modInverse(good, p * q)
+      const overN = modN ?? d + 4
       return choose(rng, {
         statement: `En un sistema RSA con $p=${p}$, $q=${q}$ y exponente público $e=${good}$, ¿cuál es el exponente privado $d$, con $0<d<\\varphi(N)$?`,
         right: m(String(d)),
         wrong: [overN, order - d, d + 2, mod(d + 10, order)].map((v) =>
           m(String(v)),
         ),
-        why: `$\\varphi(N)=${order}$, and $${good}\\cdot ${d}=${good * d}=${(good * d - 1) / order}\\cdot ${order}+1$. The inverse modulo $N$ is a different number.`,
+        why: `$\\varphi(N)=${order}$, and $${good}\\cdot ${d}=${good * d}=${(good * d - 1) / order}\\cdot ${order}+1$.${modN === null || modN === d ? '' : ` The inverse modulo $N$ is ${modN}, a different number.`}`,
       })
     },
   },

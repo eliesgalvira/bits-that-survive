@@ -51,9 +51,9 @@ export function BlockCodesPage() {
           <MathText text="Two code words differ by another code word, so $d_{\min}$ is the smallest weight of a nonzero word. It is also the smallest number of columns of $H$ that add up to zero. Different nonzero columns give $d_{\min}\ge 3$. A Hamming code uses all the $2^r-1$ nonzero columns of $r$ bits, which is why its length is $n=2^r-1$." />
         </P>
         <P>
-          <MathText text="Deleting message positions gives a shortened code (" />
+          <MathText text="Fix some message bits at zero, leave them out of the word, and what remains is a shortened code (" />
           <Es>código acortado</Es>
-          <MathText text="). The number of parity bits stays the same, $n$ and $k$ drop by the same amount, and $d_{\min}$ never gets smaller." />
+          <MathText text="). The number of parity bits stays the same, $n$ and $k$ drop by the same amount, and $d_{\min}$ never gets smaller. Dropping parity bits is a different operation, called puncturing. It raises the rate and can lower $d_{\min}$." />
         </P>
       </Section>
 
@@ -69,11 +69,11 @@ export function BlockCodesPage() {
 
       <Section id="rates" title="Failure probabilities">
         <P>
-          <MathText text="The same Hamming code can correct one error, detect two, or fill in two erasures. Each use fails when the channel does more than that. With a small $p$, the first term beyond the guarantee is almost the whole probability." />
+          <MathText text="The same Hamming code can correct one error, detect two, or fill in two erasures. The guarantee ends there, and the rows tell passing that point from failing. The large figures keep only the first term. With a small $p$ it is almost the whole probability." />
         </P>
         <ErrorRates />
         <P>
-          <MathText text="The third row overestimates. Most patterns of three errors leave a nonzero syndrome, and the detector does notice them. An undetected error has to be a code word itself, and a Hamming code has $A_3=n(n-1)/6$ words of weight 3. Past exam keys use the third row, so look for that order of magnitude among the options." />
+          <MathText text="The corrector fails as soon as two bits are wrong, because every syndrome points at some column. The detector is luckier. Most patterns of three errors leave a nonzero syndrome, and it does notice them. An undetected error has to be a code word itself, and a Hamming code has $A_3=n(n-1)/6$ words of weight 3. Three erasures are likewise lost only when they cover a code word. Past exam keys give the third row as the probability of an undetected error, so look for that order of magnitude among the options." />
         </P>
       </Section>
 

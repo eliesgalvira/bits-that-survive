@@ -62,8 +62,8 @@ export const judge = (
 })
 
 /**
- * Four options, the last always "none of the others". One time in five the
- * right value is left out, so that option has to be taken seriously.
+ * Four options in any order, one of them "none of the others". One time in
+ * five the right value is left out, so that option has to be taken seriously.
  */
 export function choose(
   rng: Rng,
@@ -78,14 +78,15 @@ export function choose(
 ): Question {
   const wrong = [...new Set(q.wrong)].filter((w) => w !== q.right)
   const hidden = wrong.length >= 3 && rng.chance(0.2)
-  const shown = rng.shuffle(
-    hidden ? wrong.slice(0, 3) : [q.right, ...wrong.slice(0, 2)],
-  )
+  const options = rng.shuffle([
+    ...(hidden ? wrong.slice(0, 3) : [q.right, ...wrong.slice(0, 2)]),
+    NONE,
+  ])
   return {
     kind: 'choice',
     statement: q.statement,
-    options: [...shown, NONE],
-    answer: hidden ? shown.length : shown.indexOf(q.right),
+    options,
+    answer: options.indexOf(hidden ? NONE : q.right),
     why: hidden ? `${q.why} That value is not among the options.` : q.why,
     ...(q.path === undefined ? {} : { path: q.path }),
   }

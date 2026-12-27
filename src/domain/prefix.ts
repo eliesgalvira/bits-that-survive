@@ -121,6 +121,47 @@ export function ambiguity(words: readonly string[]): {
   return null
 }
 
+/** The first shortest word with no code word above or below it in the tree. */
+export function shortestFree(
+  words: readonly string[],
+  arity: number,
+): string | null {
+  const longest = Math.max(1, ...words.map((w) => w.length))
+  for (let length = 1; length <= longest; length++) {
+    for (let i = 0; i < arity ** length; i++) {
+      const word = i.toString(arity).padStart(length, '0')
+      if (!words.some((w) => w.startsWith(word) || word.startsWith(w))) {
+        return word
+      }
+    }
+  }
+  return null
+}
+
+/**
+ * The sets of the Sardinas-Patterson test. The first holds what is left of a
+ * word after another one that begins it. Each later set compares the previous
+ * one with the code in the same way. The list ends at a set that holds a code
+ * word, at an empty set, or at the first set that repeats an earlier one.
+ */
+export function suffixSets(words: readonly string[]): string[][] {
+  const tails = (a: readonly string[], b: readonly string[]) =>
+    a.flatMap((x) =>
+      b.flatMap((y) => (x !== y && y.startsWith(x) ? [y.slice(x.length)] : [])),
+    )
+  const tidy = (set: readonly string[]) =>
+    [...new Set(set)].sort((a, b) => a.length - b.length || (a < b ? -1 : 1))
+  const out = [tidy(tails(words, words))]
+  for (;;) {
+    const last = out.at(-1) ?? []
+    const repeats = out.slice(0, -1).some((s) => s.join() === last.join())
+    if (last.length === 0 || repeats || last.some((w) => words.includes(w))) {
+      return out
+    }
+    out.push(tidy([...tails(words, last), ...tails(last, words)]))
+  }
+}
+
 export type CodeKind = 'instantaneous' | 'unique' | 'ambiguous'
 
 export function classify(words: readonly string[]): CodeKind {

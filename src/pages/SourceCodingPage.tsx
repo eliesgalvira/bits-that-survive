@@ -48,6 +48,9 @@ export function SourceCodingPage() {
           <Es>de decodificación única</Es>, also has a sum of at most 1. Giving
           up instant decoding never buys shorter words.
         </P>
+        <P>
+          <MathText text="When words overlap, the suffix test decides. If one word begins another, $S_1$ collects what is left of the longer one. Each next set compares the last one with the code, in both directions, and collects what is left again. A code word inside any set means two readings. An empty set or a repeated one means there are none. A code where no word ends another always passes, because it can be read backwards." />
+        </P>
       </Section>
 
       <Section id="length" title="The shortest average">
@@ -65,7 +68,8 @@ export function SourceCodingPage() {
           The two least likely symbols can share the longest word length and
           differ only in the last digit. Join them into one node with the sum of
           their probabilities and the same question comes back with one symbol
-          less. The larger dots mark the nodes that join next.
+          less. The larger dots mark the nodes that join next. With three or
+          four digits, that many nodes join each time.
         </P>
         <HuffmanTree />
         <P>
@@ -93,9 +97,16 @@ export function SourceCodingPage() {
           The first column splits the numbers from 0 to 1 in proportion to the
           probabilities of A, B and C. Each symbol picks its slice, and that
           slice is split again in the same proportions. Any number inside the
-          last slice gives the whole message back.
+          last slice gives the message back to a receiver that knows how many
+          symbols to read. Encode a message and switch the direction to see it
+          return.
         </P>
         <ArithmeticZoom />
+        <P>
+          The number alone never says where to stop, and reading further always
+          gives more symbols. Real coders send the length first, or keep one
+          symbol of the alphabet to mark the end.
+        </P>
         <P>
           <MathText text="The width of the last interval is the product of the probabilities, whatever the order of the symbols. A point inside it needs at most $\lceil\log_2(1/\text{width})\rceil$ binary digits. One digit more keeps the point inside whatever bits come next. That overhead is paid once per message, so a long message comes close to $H$ digits per symbol without a table of blocks." />
         </P>
@@ -106,7 +117,8 @@ export function SourceCodingPage() {
           Lempel-Ziv codes need no probabilities. They replace repeated pieces
           with pointers. An LZ77 token (3,2)A means go back 3, copy 2 symbols
           and write A. An LZ78 token (3,A) means take phrase 3 of the dictionary
-          and add A.
+          and add A. Every token ends with a symbol written out, so the last
+          symbol of the text is never part of a copy.
         </P>
         <LzTape />
         <P>

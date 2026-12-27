@@ -22,6 +22,7 @@ const SOURCES: Record<string, { label: string; p: readonly number[] }> = {
   six: { label: 'Six symbols', p: [0.25, 0.25, 0.2, 0.1, 0.1, 0.1] },
 }
 const NAMES = 'ABCDEF'
+const COUNT: Record<number, string> = { 2: 'two', 3: 'three', 4: 'four' }
 const show = (p: number) => String(Number(p.toFixed(2)))
 
 /** Leaves from top to bottom, the branch with the earliest symbol first. */
@@ -43,7 +44,7 @@ export function HuffmanTree() {
   const [ref, width] = useWidth<HTMLDivElement>(700)
   const source = SOURCES[params.source] ?? SOURCES.four
   const p = source?.p ?? []
-  const arity = params.base === '3' ? 3 : 2
+  const arity = params.base === '3' ? 3 : params.base === '4' ? 4 : 2
   const code = huffman(p, arity)
   const total = code.merges.length + 1
   const step = clampStep(params.merge, total)
@@ -93,6 +94,7 @@ export function HuffmanTree() {
             options={[
               { value: 2, label: 'Binary' },
               { value: 3, label: 'Ternary' },
+              { value: 4, label: 'Quaternary' },
             ]}
           />
         </ControlRow>
@@ -222,13 +224,13 @@ export function HuffmanTree() {
                 {
                   tex: '\\bar l',
                   value: mean.toFixed(3),
-                  unit: arity === 2 ? 'binary digits' : 'ternary digits',
+                  unit: `${arity === 2 ? 'binary' : arity === 3 ? 'ternary' : 'quaternary'} digits`,
                 },
                 {
                   tex:
                     arity === 2
                       ? '\\eta=H/\\bar l'
-                      : '\\eta=H/(\\bar l\\,\\log_2 3)',
+                      : `\\eta=H/(\\bar l\\,\\log_2 ${arity})`,
                   value: efficiency(p, code.lengths, arity).toFixed(3),
                   emphasis: true,
                 },
@@ -241,9 +243,9 @@ export function HuffmanTree() {
               <MathText
                 text={`${
                   step === 1 && code.fillers > 0
-                    ? `Six symbols and joins of three would leave the root with two branches. An empty symbol ∅ of probability 0 fills the gap at the bottom of the tree. `
+                    ? `With ${p.length} symbols and joins of ${COUNT[arity] ?? arity}, the root would be left with an unused branch. ${code.fillers === 1 ? 'An empty symbol ∅ of probability 0 fills' : 'Two empty symbols ∅ of probability 0 fill'} the gap at the bottom of the tree. `
                     : ''
-                }Join the ${arity === 2 ? 'two' : 'three'} least likely nodes: $${next.parts
+                }Join the ${COUNT[arity] ?? arity} least likely nodes: $${next.parts
                   .map((n) => show(n.p))
                   .reverse()
                   .join('+')}=${show(sum(next.parts.map((n) => n.p)))}$.`}

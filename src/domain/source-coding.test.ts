@@ -21,12 +21,15 @@ import {
   lz78Decode,
   lz78Encode,
 } from '@/domain/lempel-ziv.ts'
+import { seeded } from '@/domain/random.ts'
 import {
   ambiguity,
   canonicalCode,
   classify,
   kraft,
   prefixConflict,
+  shortestFree,
+  suffixSets,
 } from '@/domain/prefix.ts'
 
 describe('prefix codes', () => {
@@ -69,7 +72,48 @@ describe('prefix codes', () => {
   })
 })
 
+describe('the prefix tree and the suffix test', () => {
+  const nodes = [1, 2, 3, 4].flatMap((l) =>
+    Array.from({ length: 2 ** l }, (_, i) => i.toString(2).padStart(l, '0')),
+  )
+  const rng = seeded(11)
+  const codes = Array.from({ length: 400 }, () =>
+    rng.shuffle(nodes).slice(0, rng.int(2, 6)),
+  )
+
+  it('finds the shortest word that still fits', () => {
+    expect(shortestFree(['00', '10'], 2)).toBe('01')
+    expect(shortestFree(['0', '10', '110', '111'], 2)).toBeNull()
+    expect(shortestFree([], 2)).toBe('0')
+    for (const code of codes.filter((c) => prefixConflict(c) === null)) {
+      const word = shortestFree(code, 2)
+      const lengths = code.map((w) => w.length)
+      expect(word === null).toBe(kraft(lengths, 2).value === 1)
+      if (word !== null) expect(prefixConflict([...code, word])).toBeNull()
+    }
+  })
+
+  it('agrees with the search for an ambiguous string', () => {
+    for (const code of codes) {
+      const hit = suffixSets(code)
+        .at(-1)
+        ?.some((w) => code.includes(w))
+      expect(hit === true).toBe(ambiguity(code) !== null)
+    }
+  })
+
+  it('stops when a set repeats', () => {
+    expect(suffixSets(['0', '01', '11'])).toEqual([['1'], ['1']])
+  })
+})
+
 describe('Huffman', () => {
+  it('fills quaternary trees', () => {
+    expect(huffman([0.3, 0.3, 0.2, 0.2], 4).fillers).toBe(0)
+    expect(huffman([0.3, 0.2, 0.2, 0.15, 0.15], 4).fillers).toBe(2)
+    expect(huffman([0.25, 0.25, 0.2, 0.1, 0.1, 0.1], 4).fillers).toBe(1)
+  })
+
   it('matches course efficiencies', () => {
     const p = [0.5, 0.15, 0.15, 0.1, 0.1]
     expect(efficiency(p, huffman(p).lengths)).toBeCloseTo(0.99, 2)
@@ -142,6 +186,20 @@ describe('arithmetic coding', () => {
 })
 
 describe('Lempel-Ziv', () => {
+  it('knows when the last phrase is an old one', () => {
+    expect(lz78Encode('ABAB').map((t) => t.fresh)).toEqual([true, true, true])
+    expect(lz78Encode('ABCAB').map((t) => t.phrase)).toEqual([
+      'A',
+      'B',
+      'C',
+      'AB',
+    ])
+    expect(lz78Encode('ABA').at(-1)).toMatchObject({
+      phrase: 'A',
+      fresh: false,
+    })
+  })
+
   it('matches course LZ77 answers', () => {
     expect(formatLz77(lz77Encode('AABCABCCB'))).toBe(
       '(0,0)A (1,1)B (0,0)C (3,3)C (0,0)B',

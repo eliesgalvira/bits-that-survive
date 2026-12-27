@@ -240,7 +240,7 @@ export const information: readonly Template[] = [
       const truth = rng.chance(0.5)
       const uses = Math.round((limit * (truth ? 1.2 : 0.8)) / 100) * 100
       return judge(
-        `Una fuente de entropía $${short(H)}$ bits por símbolo que emite ${speed} símbolos por segundo puede transmitirse con una probabilidad de error tan pequeña como se quiera por un canal binario simétrico de $p=${short(p)}$ que admite ${uses} bits por segundo.`,
+        `Una fuente sin memoria de entropía $${short(H)}$ bits por símbolo que emite ${speed} símbolos por segundo puede transmitirse con una probabilidad de error tan pequeña como se quiera por un canal binario simétrico de $p=${short(p)}$ que admite ${uses} bits por segundo.`,
         truth,
         `The source produces ${H * speed} bits of information per second. The channel carries $${uses}\\,(1-h(${p}))=${Math.round(uses * capacity)}$, which is ${truth ? 'more, so it is possible' : 'less, so no code can do it'}.`,
       )

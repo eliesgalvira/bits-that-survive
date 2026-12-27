@@ -1,3 +1,4 @@
+import { useState, type KeyboardEvent } from 'react'
 import { Check, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Choice, ControlRow, Readouts } from '@/components/controls.tsx'
@@ -18,6 +19,26 @@ const BLANK = '-'
 /** Two decimals with a true minus sign. */
 const total = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}`
 const points = (v: number) => (v > 0 ? `+${total(v)}` : total(v))
+
+/**
+ * Arrow keys move between the options and leave the choice to Space, because
+ * choosing can mark the question on the spot.
+ */
+function moveFocus(e: KeyboardEvent<HTMLButtonElement>) {
+  const delta =
+    e.key === 'ArrowRight' || e.key === 'ArrowDown'
+      ? 1
+      : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+        ? -1
+        : 0
+  const group = e.currentTarget.parentElement
+  if (delta === 0 || group === null) return
+  e.preventDefault()
+  const all = [...group.children]
+  const next = all.indexOf(e.currentTarget) + delta + all.length
+  const target = all[next % all.length]
+  if (target instanceof HTMLButtonElement) target.focus()
+}
 
 function QuestionCard({
   question,
@@ -42,8 +63,12 @@ function QuestionCard({
       className="scroll-mt-32 border-b border-rule py-6 sm:py-7"
     >
       <div className="flex items-baseline gap-4">
-        <span className="w-7 shrink-0 font-mono text-[0.95rem] text-gold-ink">
+        <span className="w-9 shrink-0 font-mono text-[0.95rem] text-gold-ink">
           {String(number).padStart(2, '0')}
+          <span className="block text-[0.8rem] text-mute">
+            {worth(question)}
+            <span className="sr-only"> points</span>
+          </span>
         </span>
         <div className="min-w-0 flex-1">
           <Scrollable>
@@ -76,7 +101,9 @@ function QuestionCard({
                   type="button"
                   role="radio"
                   aria-checked={picked}
+                  tabIndex={picked || (given === null && i === 0) ? 0 : -1}
                   disabled={marked}
+                  onKeyDown={moveFocus}
                   onClick={() => onAnswer(picked ? null : i)}
                   className={cn(
                     'flex min-h-11 items-center gap-2.5 rounded-sm border px-3 py-1.5 text-left enabled:cursor-pointer enabled:hover:border-ink',
@@ -149,6 +176,8 @@ export function PracticePaper() {
     answers: '',
     done: '',
   })
+  /** The change that is waiting for a yes, because it discards answers. */
+  const [leaving, setLeaving] = useState<Partial<typeof params> | null>(null)
   const raw = Number(params.paper)
   const seed = Number.isInteger(raw) && raw > 0 && raw < 1e6 ? raw : 1
   const scope = params.scope === 'coding' ? 'coding' : 'all'
@@ -171,8 +200,19 @@ export function PracticePaper() {
         .join('')
         .replace(/-+$/, ''),
     })
-  const restart = (next: Partial<typeof params>) => {
+  const open = (next: Partial<typeof params>) => {
+    setLeaving(null)
     setParams({ answers: '', done: '', ...next })
+    window.scrollTo({ top: 0 })
+  }
+  /** Opens another paper, and asks first when this one is half done. */
+  const restart = (next: Partial<typeof params>) => {
+    if (answered > 0 && !done) setLeaving(next)
+    else open(next)
+  }
+  const handIn = () => {
+    setLeaving(null)
+    setParams({ done: '1' })
     window.scrollTo({ top: 0 })
   }
 
@@ -194,13 +234,20 @@ export function PracticePaper() {
           <Choice
             label="Marking"
             value={atOnce ? 'now' : 'end'}
-            onChange={(v) => restart({ marking: v })}
+            onChange={(v) => setParams({ marking: v })}
             options={[
               { value: 'end', label: 'At the end' },
               { value: 'now', label: 'After each answer' },
             ]}
           />
         </ControlRow>
+        {!done && (
+          <p className="text-[0.98rem] text-mute">
+            {atOnce
+              ? 'Each answer is marked as soon as you choose it.'
+              : 'Tap an answer again to leave the question blank.'}
+          </p>
+        )}
       </div>
 
       <div className="sticky top-14 sm:top-[4.5rem] z-10 -mx-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-rule bg-paper px-4 py-2.5">
@@ -218,10 +265,7 @@ export function PracticePaper() {
           {!done && (
             <button
               type="button"
-              onClick={() => {
-                setParams({ done: '1' })
-                window.scrollTo({ top: 0 })
-              }}
+              onClick={handIn}
               disabled={answered === 0}
               className="min-h-10 cursor-pointer rounded-sm border border-ink bg-ink px-3.5 text-[0.98rem] text-paper disabled:cursor-default disabled:opacity-40"
             >
@@ -241,6 +285,33 @@ export function PracticePaper() {
             New paper
           </button>
         </span>
+        {leaving !== null && (
+          <div
+            role="alert"
+            className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 border-t border-rule pt-2.5"
+          >
+            <p>
+              This discards your {answered}{' '}
+              {answered === 1 ? 'answer' : 'answers'}.
+            </p>
+            <span className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => open(leaving)}
+                className="min-h-10 cursor-pointer rounded-sm border border-wrong bg-sheet px-3.5 text-[0.98rem] text-wrong hover:border-ink"
+              >
+                Discard
+              </button>
+              <button
+                type="button"
+                onClick={() => setLeaving(null)}
+                className="min-h-10 cursor-pointer rounded-sm border border-rule-strong bg-sheet px-3.5 text-[0.98rem] hover:border-ink"
+              >
+                Keep this paper
+              </button>
+            </span>
+          </div>
+        )}
       </div>
 
       {done && (
@@ -313,10 +384,7 @@ export function PracticePaper() {
       {!done && (
         <button
           type="button"
-          onClick={() => {
-            setParams({ done: '1' })
-            window.scrollTo({ top: 0 })
-          }}
+          onClick={handIn}
           disabled={answered === 0}
           className="mt-8 min-h-11 cursor-pointer rounded-sm border border-ink bg-ink px-5 text-paper disabled:cursor-default disabled:opacity-40"
         >

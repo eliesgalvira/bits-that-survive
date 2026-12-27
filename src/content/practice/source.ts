@@ -193,14 +193,14 @@ export const source: readonly Template[] = [
   fact(
     'likely-symbol',
     'source',
-    'Si un símbolo tiene probabilidad mayor que $0{,}5$, un código de Huffman binario le asigna una palabra de un solo dígito.',
+    'En una fuente de dos o más símbolos, si uno tiene probabilidad mayor que $0{,}5$, un código de Huffman binario le asigna una palabra de un solo dígito.',
     true,
     'All the other symbols together weigh less than this one, so it waits for the last join and ends up one branch from the root.',
   ),
   fact(
     'arithmetic-order',
     'source',
-    'En codificación aritmética, el tamaño del intervalo final depende del orden de los símbolos del mensaje.',
+    'En codificación aritmética con probabilidades fijas y símbolos independientes, el tamaño del intervalo final depende del orden de los símbolos del mensaje.',
     false,
     'The width is the product of the probabilities, and a product does not depend on the order. The position of the interval does.',
   ),
@@ -217,6 +217,13 @@ export const source: readonly Template[] = [
     'En LZ77, la longitud de una copia puede ser mayor que la distancia que se retrocede.',
     true,
     'The receiver copies one symbol at a time, so the copy can run into symbols it has just written. A long run of equal letters works this way.',
+  ),
+  fact(
+    'suffix-free',
+    'source',
+    'Si ninguna palabra de un código es sufijo de otra, el código es de decodificación única.',
+    true,
+    'Read the digits backwards and no word begins another one, so the string splits in only one way. The code may still fail to be instantaneous, as $\\{0,01,11\\}$ does.',
   ),
   fact(
     'blocks',
@@ -272,6 +279,65 @@ export const source: readonly Template[] = [
           binary / Math.log2(3),
         ].map((v) => m(comma(v, 2))),
         why: `Joins of three reduce the count by two, so six symbols need one empty symbol of probability 0. The sums are ${list(joins(p, 3))}, which add up to ${right.toFixed(2)}. Without the empty symbol the root is left with a free branch and the average is ${careless.toFixed(2)}.`,
+      })
+    },
+  },
+  {
+    id: 'huffman-quaternary',
+    topic: 'source',
+    kind: 'choice',
+    make: (rng) => {
+      const p = rng.pick([
+        [0.3, 0.25, 0.2, 0.15, 0.06, 0.04],
+        [0.35, 0.2, 0.15, 0.15, 0.1, 0.05],
+        [0.3, 0.2, 0.2, 0.15, 0.15],
+        [0.4, 0.2, 0.15, 0.13, 0.12],
+      ])
+      const { fillers, lengths } = huffman(p, 4)
+      const mean = averageLength(p, lengths)
+      const H = entropy(p)
+      const right = H / (2 * mean)
+      const binary = H / averageLength(p, huffman(p).lengths)
+      return choose(rng, {
+        statement: `Una fuente sin memoria emite ${p.length} símbolos con probabilidades $${setOf(p)}$ y se codifica con Huffman para un canal cuaternario. ¿Cuál es la eficiencia de la codificación?`,
+        right: m(comma(right, 2)),
+        wrong: [binary, H / 2 / 2, right + 0.07, right - 0.06]
+          .filter((v) => v < 1)
+          .map((v) => m(comma(v, 2))),
+        why: `Joins of four need ${fillers === 1 ? 'one empty symbol' : 'two empty symbols'} of probability 0. The sums are ${list(joins(p, 4))}, so $\\bar l=${mean.toFixed(2)}$ quaternary digits. Each one can carry $\\log_2 4=2$ bits, and $\\eta=${H.toFixed(3)}/(2\\cdot ${mean.toFixed(2)})=${right.toFixed(2)}$.`,
+      })
+    },
+  },
+  {
+    id: 'derived-huffman',
+    topic: 'source',
+    kind: 'choice',
+    make: (rng) => {
+      const [a, b] = rng.pick([
+        [2, 2],
+        [2, 3],
+        [3, 3],
+        [2, 4],
+        [3, 4],
+      ] satisfies [[number, number], ...[number, number][]])
+      const counts = Array.from({ length: a + b - 1 }, () => 0)
+      for (let i = 0; i < a; i++) {
+        for (let j = 0; j < b; j++) counts[i + j] = (counts[i + j] ?? 0) + 1
+      }
+      const all = a * b
+      const p = counts.map((c) => c / all)
+      const right = averageLength(p, huffman(p).lengths)
+      return choose(rng, {
+        statement: `$X$ es equiprobable en $\\{1,\\ldots,${a}\\}$, $Y$ es equiprobable en $\\{1,\\ldots,${b}\\}$ y son independientes. Se codifica con Huffman binario la suma $S=X+Y$. ¿Cuál es la longitud media, en dígitos por símbolo?`,
+        right: m(comma(right, 3)),
+        wrong: [
+          entropy(p),
+          Math.log2(all),
+          Math.ceil(Math.log2(p.length)),
+          right + 0.125,
+          right - 0.1,
+        ].map((v) => m(comma(v, 3))),
+        why: `First find the source that is being coded. The sums from 2 to ${a + b} have probabilities ${list(counts.map((c) => `$${c}/${all}$`))}. Huffman then gives $\\bar l=${right.toFixed(3)}$, against an entropy of ${entropy(p).toFixed(3)}.`,
       })
     },
   },
@@ -370,7 +436,7 @@ export const source: readonly Template[] = [
         statement: `Una secuencia comprimida con LZ78 es ${formatLz78(tokens)}. El primer número de cada par es una entrada del diccionario, que empieza vacío, y 0 indica ninguna. ¿Cuál es el texto original?`,
         right: lz78Decode(tokens),
         wrong: misreadings(rng, text),
-        why: `The entries of the dictionary are, in order, ${list(tokens.map((t) => t.phrase))}. Written one after another they give the text.`,
+        why: `The tokens spell, in order, ${list(tokens.map((t) => t.phrase))}. Written one after another they give the text.${tokens.at(-1)?.fresh === false ? ' The last phrase was already in the dictionary, and only the end of the text can cause that.' : ''}`,
       })
     },
   },

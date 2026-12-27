@@ -128,18 +128,27 @@ export function RateMap() {
           </text>
           {points.map((c) => (
             <g key={`${c.family}-${c.name}`}>
-              <circle
-                cx={x(c.rate)}
-                cy={y(c.error)}
-                r={5}
-                fill={COLORS[c.family]}
-                stroke="var(--sheet)"
-                strokeWidth={1.5}
-              />
+              {Math.log10(c.error) < FLOOR ? (
+                // Off the scale: an arrow at the bottom edge.
+                <path
+                  d={`M${x(c.rate) - 5},${top + plot - 5}h10l-5,10z`}
+                  fill={COLORS[c.family]}
+                  stroke="var(--sheet)"
+                />
+              ) : (
+                <circle
+                  cx={x(c.rate)}
+                  cy={y(c.error)}
+                  r={c.rate < capacity ? 5 : 4.25}
+                  fill={c.rate < capacity ? COLORS[c.family] : 'var(--sheet)'}
+                  stroke={c.rate < capacity ? 'var(--sheet)' : COLORS[c.family]}
+                  strokeWidth={c.rate < capacity ? 1.5 : 2}
+                />
+              )}
               <text
-                x={x(c.rate)}
-                y={y(c.error) - 10}
-                textAnchor="middle"
+                x={x(c.rate) - (c.name === '11' ? 8 : 0)}
+                y={y(c.error) + (c.name === '11' ? 4 : -10)}
+                textAnchor={c.name === '11' ? 'end' : 'middle'}
                 className="fig-text-sm"
                 style={{ fill: 'var(--text)' }}
               >
@@ -163,6 +172,18 @@ export function RateMap() {
             {text}
           </li>
         ))}
+        <li className="flex items-center gap-2">
+          <span className="size-2.5 rounded-full border-2 border-focus" />
+          rate above C
+        </li>
+        {points.some((c) => Math.log10(c.error) < FLOOR) && (
+          <li className="flex items-center gap-2">
+            <svg width={10} height={10} aria-hidden>
+              <path d="M0,0h10l-5,10z" fill="var(--gold)" />
+            </svg>
+            below 1e-12
+          </li>
+        )}
       </ul>
       <Readouts
         className="mt-3 border-t border-rule pt-4"

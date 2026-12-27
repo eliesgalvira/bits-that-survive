@@ -4,6 +4,7 @@ import {
   codeWords,
   decode,
   hammingParity,
+  undetectedProbability,
   weightDistribution,
 } from '@/domain/block-code.ts'
 import { binaryEntropy, sum } from '@/domain/entropy.ts'
@@ -12,6 +13,7 @@ import {
   flipDistribution,
   flipQuantile,
   hammingBitError,
+  hammingUndetected,
   hammingWeights,
   log2Ball,
   repetitionBitError,
@@ -35,6 +37,15 @@ describe('long blocks', () => {
     expect(hammingWeights(15).map(Math.round)).toEqual(
       weightDistribution(codeFromParity(hammingParity(4))),
     )
+  })
+
+  it('counts undetected errors like the full list of words', () => {
+    for (const p of [0.3, 0.01]) {
+      expect(hammingUndetected(3, p)).toBeCloseTo(
+        undetectedProbability(codeFromParity(hammingParity(3)), p),
+        12,
+      )
+    }
   })
 
   it('matches exhaustive decoding of the (7,4) code', () => {
