@@ -15,10 +15,13 @@ export function Scrollable({
   children,
   className,
   contentClassName,
+  focusX,
 }: {
   readonly children: ReactNode
   readonly className?: string | undefined
   readonly contentClassName?: string | undefined
+  /** Pixel position inside the content to keep in view as it changes. */
+  readonly focusX?: number | undefined
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -43,6 +46,12 @@ export function Scrollable({
     observer.observe(content)
     return () => observer.disconnect()
   }, [update])
+
+  useLayoutEffect(() => {
+    const el = scrollerRef.current
+    if (el === null || focusX === undefined) return
+    el.scrollLeft = focusX - el.clientWidth / 2
+  }, [focusX])
 
   return (
     <div className={cn('relative min-w-0', className)}>

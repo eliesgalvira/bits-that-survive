@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { SiteLayout } from '@/components/SiteLayout.tsx'
 import { BlockCodesPage } from '@/pages/BlockCodesPage.tsx'
 import { ChannelsPage } from '@/pages/ChannelsPage.tsx'
+import { ConvolutionalCodesPage } from '@/pages/ConvolutionalCodesPage.tsx'
 import { CryptoPage } from '@/pages/CryptoPage.tsx'
 import { CyclicCodesPage } from '@/pages/CyclicCodesPage.tsx'
 import { EntropyPage } from '@/pages/EntropyPage.tsx'
@@ -33,6 +34,10 @@ export function AppRoutes() {
         <Route path="/channels" element={<ChannelsPage />} />
         <Route path="/block-codes" element={<BlockCodesPage />} />
         <Route path="/cyclic-codes" element={<CyclicCodesPage />} />
+        <Route
+          path="/convolutional-codes"
+          element={<ConvolutionalCodesPage />}
+        />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
