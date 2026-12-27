@@ -4,6 +4,7 @@ import { SiteLayout } from '@/components/SiteLayout.tsx'
 import { BlockCodesPage } from '@/pages/BlockCodesPage.tsx'
 import { ChannelsPage } from '@/pages/ChannelsPage.tsx'
 import { CryptoPage } from '@/pages/CryptoPage.tsx'
+import { CyclicCodesPage } from '@/pages/CyclicCodesPage.tsx'
 import { EntropyPage } from '@/pages/EntropyPage.tsx'
 import { HomePage } from '@/pages/HomePage.tsx'
 import { NotFoundPage } from '@/pages/NotFoundPage.tsx'
@@ -31,6 +32,7 @@ export function AppRoutes() {
         <Route path="/source-coding" element={<SourceCodingPage />} />
         <Route path="/channels" element={<ChannelsPage />} />
         <Route path="/block-codes" element={<BlockCodesPage />} />
+        <Route path="/cyclic-codes" element={<CyclicCodesPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
