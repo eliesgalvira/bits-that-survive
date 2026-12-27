@@ -5,6 +5,7 @@ import {
   StepButtons,
 } from '@/components/controls.tsx'
 import { MathText } from '@/components/math/Tex.tsx'
+import { Scrollable } from '@/components/Scrollable.tsx'
 import { Figure } from '@/components/Section.tsx'
 import { clampStep, useLessonParams } from '@/components/useStepParam.ts'
 import { useWidth } from '@/components/useWidth.ts'
@@ -58,7 +59,9 @@ export function HuffmanTree() {
   const top = 22
   const left = 70
   const right = finished ? 58 : 30
-  const dx = (width - left - right) / code.merges.length
+  // Room between joins for a probability and a digit side by side.
+  const drawn = Math.max(width, left + right + 62 * code.merges.length)
+  const dx = (drawn - left - right) / code.merges.length
   const place = new Map<number, { x: number; y: number }>()
   leaves.forEach((n, i) => place.set(n.id, { x: left, y: top + i * gap }))
   code.merges.forEach(({ parts, made }, round) => {
@@ -70,6 +73,7 @@ export function HuffmanTree() {
   })
   const at = (n: HuffmanNode) => place.get(n.id) ?? { x: 0, y: 0 }
   const mean = averageLength(p, code.lengths)
+  const reached = done.at(-1)?.made
   const next = code.merges[step - 1]
 
   return (
@@ -101,109 +105,111 @@ export function HuffmanTree() {
       </div>
 
       <div ref={ref} className="mt-5 min-w-0">
-        <svg
-          width={width}
-          height={top + (leaves.length - 1) * gap + 24}
-          role="img"
-          aria-label={`Huffman tree after ${step - 1} of ${total - 1} rounds`}
-        >
-          {done.map(({ parts, made }) => {
-            const m = at(made)
-            return (
-              <g key={made.id}>
-                {parts.map((part, digit) => {
-                  const c = at(part)
-                  return (
-                    <g key={part.id}>
-                      <path
-                        d={`M${c.x} ${c.y}H${m.x}V${m.y}`}
-                        fill="none"
-                        stroke={
-                          part.p === 0 ? 'var(--rule-strong)' : 'var(--known)'
-                        }
-                        strokeDasharray={part.p === 0 ? '3 3' : undefined}
-                        strokeWidth={1.75}
-                      />
-                      {finished && (
-                        <text
-                          x={m.x - 11}
-                          y={c.y - 5}
-                          textAnchor="middle"
-                          className="fig-text"
-                          style={{ fill: 'var(--gold-ink)' }}
-                          fontWeight={600}
-                        >
-                          {digit}
-                        </text>
-                      )}
-                    </g>
-                  )
-                })}
-              </g>
-            )
-          })}
-          {[...leaves, ...done.map((d) => d.made)].map((n) => {
-            const { x, y } = at(n)
-            const leaf = n.children.length === 0
-            const joined = done.some((d) =>
-              d.parts.some((part) => part.id === n.id),
-            )
-            const picked = upcoming.includes(n.id)
-            const word = n.symbol === null ? '' : (code.words[n.symbol] ?? '')
-            return (
-              <g key={n.id}>
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={picked ? 7 : 4.5}
-                  fill={
-                    picked
-                      ? 'var(--focus)'
-                      : joined
-                        ? 'var(--known)'
-                        : 'var(--ink)'
-                  }
-                />
-                {leaf ? (
-                  <text
-                    x={4}
-                    y={y + 4}
-                    className="fig-text"
-                    style={{
-                      fill: picked
+        <Scrollable focusX={reached === undefined ? 0 : at(reached).x}>
+          <svg
+            width={drawn}
+            height={top + (leaves.length - 1) * gap + 24}
+            role="img"
+            aria-label={`Huffman tree after ${step - 1} of ${total - 1} rounds`}
+          >
+            {done.map(({ parts, made }) => {
+              const m = at(made)
+              return (
+                <g key={made.id}>
+                  {parts.map((part, digit) => {
+                    const c = at(part)
+                    return (
+                      <g key={part.id}>
+                        <path
+                          d={`M${c.x} ${c.y}H${m.x}V${m.y}`}
+                          fill="none"
+                          stroke={
+                            part.p === 0 ? 'var(--rule-strong)' : 'var(--known)'
+                          }
+                          strokeDasharray={part.p === 0 ? '3 3' : undefined}
+                          strokeWidth={1.75}
+                        />
+                        {finished && (
+                          <text
+                            x={m.x - 11}
+                            y={c.y - 5}
+                            textAnchor="middle"
+                            className="fig-text"
+                            style={{ fill: 'var(--gold-ink)' }}
+                            fontWeight={600}
+                          >
+                            {digit}
+                          </text>
+                        )}
+                      </g>
+                    )
+                  })}
+                </g>
+              )
+            })}
+            {[...leaves, ...done.map((d) => d.made)].map((n) => {
+              const { x, y } = at(n)
+              const leaf = n.children.length === 0
+              const joined = done.some((d) =>
+                d.parts.some((part) => part.id === n.id),
+              )
+              const picked = upcoming.includes(n.id)
+              const word = n.symbol === null ? '' : (code.words[n.symbol] ?? '')
+              return (
+                <g key={n.id}>
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r={picked ? 7 : 4.5}
+                    fill={
+                      picked
                         ? 'var(--focus)'
-                        : n.symbol === null
-                          ? 'var(--mute)'
-                          : 'var(--text)',
-                    }}
-                  >
-                    {n.symbol === null
-                      ? '∅ 0'
-                      : `${NAMES[n.symbol]} ${show(n.p)}`}
-                  </text>
-                ) : (
-                  <text
-                    x={x + 9}
-                    y={y + 4}
-                    className="fig-text"
-                    fontWeight={600}
-                    style={{
-                      fill: picked ? 'var(--focus)' : 'var(--ink)',
-                      paintOrder: 'stroke',
-                      stroke: 'var(--sheet)',
-                      strokeWidth: 4,
-                    }}
-                  >
-                    {show(n.p)}
-                  </text>
-                )}
-                {leaf && finished && word !== '' && (
-                  <title>{`${NAMES[n.symbol ?? 0]}: ${word}`}</title>
-                )}
-              </g>
-            )
-          })}
-        </svg>
+                        : joined
+                          ? 'var(--known)'
+                          : 'var(--ink)'
+                    }
+                  />
+                  {leaf ? (
+                    <text
+                      x={4}
+                      y={y + 4}
+                      className="fig-text"
+                      style={{
+                        fill: picked
+                          ? 'var(--focus)'
+                          : n.symbol === null
+                            ? 'var(--mute)'
+                            : 'var(--text)',
+                      }}
+                    >
+                      {n.symbol === null
+                        ? '∅ 0'
+                        : `${NAMES[n.symbol]} ${show(n.p)}`}
+                    </text>
+                  ) : (
+                    <text
+                      x={x + 9}
+                      y={y + 4}
+                      className="fig-text"
+                      fontWeight={600}
+                      style={{
+                        fill: picked ? 'var(--focus)' : 'var(--ink)',
+                        paintOrder: 'stroke',
+                        stroke: 'var(--sheet)',
+                        strokeWidth: 4,
+                      }}
+                    >
+                      {show(n.p)}
+                    </text>
+                  )}
+                  {leaf && finished && word !== '' && (
+                    <title>{`${NAMES[n.symbol ?? 0]}: ${word}`}</title>
+                  )}
+                </g>
+              )
+            })}
+          </svg>
+        </Scrollable>
       </div>
 
       <div className="mt-4 border-t border-rule pt-4" aria-live="polite">
@@ -243,7 +249,7 @@ export function HuffmanTree() {
               <MathText
                 text={`${
                   step === 1 && code.fillers > 0
-                    ? `With ${p.length} symbols and joins of ${COUNT[arity] ?? arity}, the root would be left with an unused branch. ${code.fillers === 1 ? 'An empty symbol ∅ of probability 0 fills' : 'Two empty symbols ∅ of probability 0 fill'} the gap at the bottom of the tree. `
+                    ? `With ${p.length} symbols and joins of ${COUNT[arity] ?? arity}, the root would be left with ${code.fillers === 1 ? 'an unused branch' : 'two unused branches'}. ${code.fillers === 1 ? 'An empty symbol ∅ of probability 0 fills' : 'Two empty symbols ∅ of probability 0 fill'} the gap at the bottom of the tree. `
                     : ''
                 }Join the ${COUNT[arity] ?? arity} least likely nodes: $${next.parts
                   .map((n) => show(n.p))

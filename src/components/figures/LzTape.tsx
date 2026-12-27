@@ -133,11 +133,13 @@ export function LzTape() {
                     : `Go back ${t77?.offset ?? 0}, copy ${copied}, then write ${t77?.next ?? ''}.${source + copied > at ? ' The copy runs past its own start and repeats symbols it has just written.' : ''}`
                   : `${
                       copied === 0
-                        ? 'No stored phrase starts here, so point at the empty entry 0'
+                        ? t78?.fresh === false
+                          ? 'Only one symbol is left, and it has to be written out, so point at the empty entry 0'
+                          : 'No stored phrase starts here, so point at the empty entry 0'
                         : `The longest stored phrase that leaves a symbol to add is ${t78?.phrase.slice(0, -1) ?? ''}, entry ${t78?.index ?? 0}`
                     }. Add ${t78?.next ?? ''}${
                       t78?.fresh === false
-                        ? `. The text ends here. ${t78.phrase} was already entry ${t78.entry}, so nothing new is stored.`
+                        ? `. ${t78.phrase} was already entry ${t78.entry}, so nothing new is stored.`
                         : ` and store ${t78?.phrase ?? ''} as entry ${t78?.entry ?? 0}.`
                     }`}
               </p>

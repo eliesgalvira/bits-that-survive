@@ -33,10 +33,14 @@ describe('long blocks', () => {
   })
 
   it('counts the words of Hamming codes', () => {
-    expect(hammingWeights(7).map(Math.round)).toEqual([1, 0, 0, 7, 7, 0, 0, 1])
-    expect(hammingWeights(15).map(Math.round)).toEqual(
+    expect(hammingWeights(7)).toEqual([1, 0, 0, 7, 7, 0, 0, 1])
+    expect(hammingWeights(15)).toEqual(
       weightDistribution(codeFromParity(hammingParity(4))),
     )
+    const long = hammingWeights(127)
+    expect(long).toHaveLength(128)
+    expect(long.slice(-4)).toEqual([2667, 0, 0, 1])
+    expect(sum(long) / 2 ** 120).toBeCloseTo(1, 12)
   })
 
   it('counts undetected errors like the full list of words', () => {

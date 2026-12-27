@@ -49,7 +49,7 @@ export function ArithmeticZoom() {
   const turn = (next: 'encode' | 'decode') => {
     if (next === 'decode') {
       setPoint({ num: BigInt(`0b0${bits}`), den: 1n << BigInt(bits.length) })
-      setCount(Math.max(1, typed.length))
+      setCount(typed.length)
     } else {
       setTyped(message)
     }
@@ -110,7 +110,7 @@ export function ArithmeticZoom() {
                 label="Symbols to read"
                 value={count}
                 onChange={setCount}
-                options={[1, 2, 3, 4, 5].map((v) => ({
+                options={[0, 1, 2, 3, 4, 5].map((v) => ({
                   value: v,
                   label: String(v),
                 }))}

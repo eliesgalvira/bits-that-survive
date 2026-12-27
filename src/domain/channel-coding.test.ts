@@ -51,6 +51,7 @@ import {
   polyTex,
   registerOutput,
   stateAfter,
+  stateCycle,
   stateFromOutput,
   powerOfD,
   toBits,
@@ -184,6 +185,7 @@ describe('cyclic codes', () => {
     const states = Array.from({ length: 40 }, (_, n) => stateAfter(n, 1n, c))
     expect(states.lastIndexOf(1n)).toBe(0)
     expect(states[8]).toBe(states[1])
+    expect(stateCycle(1n, c)).toEqual(states.slice(0, 8))
     expect(new Set(states.slice(1, 8)).size).toBe(7)
   })
 

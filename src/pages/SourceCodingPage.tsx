@@ -59,7 +59,7 @@ export function SourceCodingPage() {
         </P>
         <LengthBound />
         <P>
-          <MathText text="Shortening one word forces another to grow. The first theorem of Shannon puts numbers on it. Every uniquely decodable binary code has $\bar l \ge H$, with equality only when each $p_i$ is $2^{-l_i}$. Rounding every surprisal up adds less than one digit per symbol, so some code always reaches $H \le \bar l < H+1$. With $D$ digits, divide $H$ by $\log_2 D$ first." />
+          <MathText text="Once the Kraft sum is 1, shortening one word forces another to grow. The first theorem of Shannon puts numbers on it. Every uniquely decodable binary code has $\bar l \ge H$, with equality only when each $p_i$ is $2^{-l_i}$. Rounding every surprisal up adds less than one digit per symbol, so some code always reaches $H \le \bar l < H+1$. With $D$ digits, divide $H$ by $\log_2 D$ first." />
         </P>
       </Section>
 

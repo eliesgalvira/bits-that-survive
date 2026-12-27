@@ -99,15 +99,18 @@ export function encodeCyclic(
   return { shifted, remainder, word: shifted ^ remainder }
 }
 
-/** Successive states of a register that multiplies by D modulo c. */
+/**
+ * The different states a register goes through as it multiplies by D modulo
+ * c, up to the first repetition. When c ends in 1 they form a cycle.
+ */
 export function stateCycle(start: Poly, c: Poly): Poly[] {
-  const out: Poly[] = []
+  const seen = new Set<Poly>()
   let s = mod(start, c)
-  do {
-    out.push(s)
+  while (!seen.has(s)) {
+    seen.add(s)
     s = mod(s << 1n, c)
-  } while (s !== out[0] && out.length <= 2 ** degree(c))
-  return out
+  }
+  return [...seen]
 }
 
 /** The state after n ticks, for any c and any whole n >= 0. */

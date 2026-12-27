@@ -42,17 +42,15 @@ export function repetitionBitError(n: number, p: number): number {
 
 /** Code words of each weight in the Hamming code of length n = 2^r - 1. */
 export function hammingWeights(n: number): number[] {
-  const binomials = log2Binomials(n).map((v) => 2 ** v)
-  const a = [1, 0]
+  // Whole numbers throughout: the terms nearly cancel, and floats lose that.
+  const a = [1n, 0n]
+  let binomial = BigInt(n)
   for (let w = 2; w <= n; w++) {
-    const next =
-      ((binomials[w - 1] ?? 0) -
-        (a[w - 1] ?? 0) -
-        (n - w + 2) * (a[w - 2] ?? 0)) /
-      w
-    a.push(Math.max(0, next))
+    const rest = binomial - (a[w - 1] ?? 0n)
+    a.push((rest - BigInt(n - w + 2) * (a[w - 2] ?? 0n)) / BigInt(w))
+    binomial = (binomial * BigInt(n - w + 1)) / BigInt(w)
   }
-  return a
+  return a.map(Number)
 }
 
 /** Exact probability that noise turns a Hamming code word into another one. */
