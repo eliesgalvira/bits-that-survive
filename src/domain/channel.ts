@@ -90,3 +90,25 @@ export function blahutArimoto(
     gap: upper - lower,
   }
 }
+
+/** Binary symmetric channel: each bit flips with probability p. */
+export const bsc = (p: number): ChannelMatrix => [
+  [1 - p, p],
+  [p, 1 - p],
+]
+
+/** Binary erasure channel: outputs 0, erased, 1. */
+export const bec = (e: number): ChannelMatrix => [
+  [1 - e, e, 0],
+  [0, e, 1 - e],
+]
+
+/** The matrix of two channels used one after the other. */
+export const inSeries = (a: ChannelMatrix, b: ChannelMatrix): number[][] =>
+  a.map((row) => outputDistribution(row, b))
+
+/** Every input is kept with probability 1 - p and spread evenly otherwise. */
+export const symmetric = (size: number, p: number): ChannelMatrix =>
+  Array.from({ length: size }, (_, x) =>
+    Array.from({ length: size }, (_, y) => (x === y ? 1 - p : p / (size - 1))),
+  )
