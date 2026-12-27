@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
+import { Check } from 'lucide-react'
+import { StepButtons } from '@/components/controls.tsx'
 import { MathText } from '@/components/math/Tex.tsx'
 import { useStepParam } from '@/components/useStepParam.ts'
 import { cn } from '@/lib/cn.ts'
@@ -137,29 +138,12 @@ export function ExamStepper({ problem }: { readonly problem: ExamProblem }) {
             )}
           </div>
         )}
-        <div className="mt-6 flex flex-wrap items-center gap-2 sm:pl-8">
-          <button
-            type="button"
-            onClick={() => setStep(step - 1)}
-            disabled={step === 1}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-sm border border-rule-strong bg-paper px-3.5 text-[0.98rem] text-text enabled:hover:border-ink disabled:opacity-40"
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-            Back
-          </button>
-          <button
-            type="button"
-            onClick={() => setStep(step + 1)}
-            disabled={done}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-sm border border-ink bg-ink px-3.5 text-[0.98rem] text-paper disabled:opacity-40"
-          >
-            Next step
-            <ArrowRight className="size-4" aria-hidden />
-          </button>
-          <span className="font-mono text-[0.8rem] text-mute sm:ml-2">
-            Step {step} of {total}
-          </span>
-        </div>
+        <StepButtons
+          className="mt-6 sm:pl-8"
+          step={step}
+          total={total}
+          onStep={setStep}
+        />
       </div>
     </div>
   )

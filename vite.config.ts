@@ -14,5 +14,7 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
     environment: 'node',
+    // theme-tokens.test.ts reads the stylesheet; without this Vitest empties it.
+    css: true,
   },
 })

@@ -83,3 +83,12 @@ export function Figure({
     </figure>
   )
 }
+
+/** The Spanish name of a term, as the exam prints it. */
+export function Es({ children }: { readonly children: string }) {
+  return (
+    <i lang="es" className="text-ink">
+      {children}
+    </i>
+  )
+}

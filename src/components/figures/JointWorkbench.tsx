@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
-import { Choice, Readouts } from '@/components/controls.tsx'
+import { Choice, Readouts, StepTabs } from '@/components/controls.tsx'
 import { MathText, Tex, TexBlock } from '@/components/math/Tex.tsx'
 import { Scrollable } from '@/components/Scrollable.tsx'
 import { Figure } from '@/components/Section.tsx'
@@ -15,6 +15,7 @@ import {
 } from '@/domain/entropy.ts'
 import { formatExact, texExact } from '@/domain/fraction.ts'
 import { cn } from '@/lib/cn.ts'
+import { starts } from '@/lib/starts.ts'
 
 const TABLES: readonly CourseTable[] = [IE54, IE78]
 
@@ -32,17 +33,6 @@ const sub = (label: string) =>
   label
     .replace(/_(\d)/g, (_, d: string) => '₀₁₂₃₄₅₆₇₈₉'[Number(d)] ?? d)
     .replace(/_/g, '')
-
-/** Where each of a run of lengths starts, laid end to end from `origin`. */
-function starts(lengths: readonly number[], origin: number, gap = 0): number[] {
-  const out: number[] = []
-  let at = origin
-  for (const len of lengths) {
-    out.push(at)
-    at += len + gap
-  }
-  return out
-}
 
 /** `x₁` for a named value, `F₂=2` for a bare number, so a label never stands alone. */
 const named = (variable: string, label: string) =>
@@ -945,40 +935,7 @@ export function JointWorkbench() {
       </div>
 
       <Figure label={STEPS[step - 1] ?? ''}>
-        <ol
-          className="-mx-4 -mt-4 mb-5 grid grid-cols-5 border-b border-rule sm:-mx-7 sm:-mt-7 sm:mb-6"
-          aria-label="Steps"
-        >
-          {STEPS.map((title, i) => {
-            const n = i + 1
-            const on = n === step
-            return (
-              <li key={title}>
-                <button
-                  type="button"
-                  aria-label={`Step ${n}, ${title}`}
-                  aria-current={on ? 'step' : undefined}
-                  onClick={() => setStep(n)}
-                  className={cn(
-                    'flex h-full w-full cursor-pointer items-center justify-center gap-2 py-3 transition-colors',
-                    on ? 'bg-ink text-paper' : 'hover:bg-gold-wash',
-                  )}
-                >
-                  <span
-                    className={cn(
-                      'font-mono text-sm',
-                      on ? 'text-gold-on-ink' : 'text-gold-ink',
-                    )}
-                  >
-                    0{n}
-                  </span>
-                  <span className="hidden text-base sm:block">{title}</span>
-                </button>
-              </li>
-            )
-          })}
-        </ol>
-        <h3 className="mb-2 text-xl sm:hidden">{STEPS[step - 1]}</h3>
+        <StepTabs titles={STEPS} step={step} onStep={setStep} />
         <p className="max-w-[46rem] text-[1.1rem] leading-relaxed">
           <MathText text={captions[step - 1] ?? ''} />
         </p>

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { MathText } from '@/components/math/Tex.tsx'
 import { cn } from '@/lib/cn.ts'
 
@@ -191,5 +192,114 @@ export function Readouts({
         </div>
       ))}
     </dl>
+  )
+}
+
+/** Tabs across the top edge of a figure that is built up in steps. */
+export function StepTabs({
+  titles,
+  step,
+  onStep,
+}: {
+  readonly titles: readonly string[]
+  readonly step: number
+  readonly onStep: (n: number) => void
+}) {
+  return (
+    <>
+      <ol
+        className="-mx-4 -mt-4 mb-5 grid auto-cols-fr grid-flow-col border-b border-rule sm:-mx-7 sm:-mt-7 sm:mb-6"
+        aria-label="Steps"
+      >
+        {titles.map((title, i) => {
+          const n = i + 1
+          const on = n === step
+          return (
+            <li key={title}>
+              <button
+                type="button"
+                aria-label={`Step ${n}, ${title}`}
+                aria-current={on ? 'step' : undefined}
+                onClick={() => onStep(n)}
+                className={cn(
+                  'flex h-full w-full cursor-pointer items-center justify-center gap-2 py-3 transition-colors',
+                  on ? 'bg-ink text-paper' : 'hover:bg-gold-wash',
+                )}
+              >
+                <span
+                  className={cn(
+                    'font-mono text-sm',
+                    on ? 'text-gold-on-ink' : 'text-gold-ink',
+                  )}
+                >
+                  0{n}
+                </span>
+                <span className="hidden text-base sm:block">{title}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+      <h3 className="mb-2 text-xl sm:hidden">{titles[step - 1]}</h3>
+    </>
+  )
+}
+
+/** Back and Next through a worked procedure, with the count between them. */
+export function StepButtons({
+  step,
+  total,
+  onStep,
+  next = 'Next step',
+  className,
+}: {
+  readonly step: number
+  readonly total: number
+  readonly onStep: (n: number) => void
+  readonly next?: string
+  readonly className?: string
+}) {
+  return (
+    <div className={cn('flex flex-wrap items-center gap-2', className)}>
+      <button
+        type="button"
+        onClick={() => onStep(step - 1)}
+        disabled={step === 1}
+        className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-sm border border-rule-strong bg-paper px-3.5 text-[0.98rem] text-text enabled:hover:border-ink disabled:cursor-default disabled:opacity-40"
+      >
+        <ArrowLeft className="size-4" aria-hidden />
+        Back
+      </button>
+      <button
+        type="button"
+        onClick={() => onStep(step + 1)}
+        disabled={step === total}
+        className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-sm border border-ink bg-ink px-3.5 text-[0.98rem] text-paper disabled:cursor-default disabled:opacity-40"
+      >
+        {next}
+        <ArrowRight className="size-4" aria-hidden />
+      </button>
+      <span className="font-mono text-[0.8rem] text-mute sm:ml-2">
+        Step {step} of {total}
+      </span>
+    </div>
+  )
+}
+
+/** A named control, label on the left where there is room. */
+export function ControlRow({
+  label,
+  children,
+}: {
+  readonly label: string
+  readonly children: ReactNode
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <span className="text-[0.95rem] text-mute">
+        <MathText text={label} />
+      </span>
+      {children}
+    </div>
   )
 }

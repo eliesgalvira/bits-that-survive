@@ -1,10 +1,13 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { SiteLayout } from '@/components/SiteLayout.tsx'
+import { BlockCodesPage } from '@/pages/BlockCodesPage.tsx'
+import { ChannelsPage } from '@/pages/ChannelsPage.tsx'
 import { CryptoPage } from '@/pages/CryptoPage.tsx'
 import { EntropyPage } from '@/pages/EntropyPage.tsx'
 import { HomePage } from '@/pages/HomePage.tsx'
 import { NotFoundPage } from '@/pages/NotFoundPage.tsx'
+import { SourceCodingPage } from '@/pages/SourceCodingPage.tsx'
 
 function ScrollOnNavigate() {
   const { pathname, hash } = useLocation()
@@ -25,6 +28,9 @@ export function AppRoutes() {
         <Route index element={<HomePage />} />
         <Route path="/entropy" element={<EntropyPage />} />
         <Route path="/cryptography" element={<CryptoPage />} />
+        <Route path="/source-coding" element={<SourceCodingPage />} />
+        <Route path="/channels" element={<ChannelsPage />} />
+        <Route path="/block-codes" element={<BlockCodesPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
