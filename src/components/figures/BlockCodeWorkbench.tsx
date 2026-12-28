@@ -30,13 +30,29 @@ import {
   type BitMatrix,
 } from '@/domain/gf2.ts'
 import { cn } from '@/lib/cn.ts'
+import { useLocale, type Locale } from '@/lib/locale-context.ts'
 
-const STEPS = ['Encode', 'Check', 'Correct', 'Erasures']
+const STEP_COUNT = 4
 
-const PRESETS: Record<string, { label: string; P: BitMatrix }> = {
-  hamming: { label: 'Hamming (7,4)', P: hammingParity(3) },
-  six: { label: 'Shortened (6,3)', P: ['110', '101', '011'].map(parseBits) },
-  five: { label: '(5,2)', P: ['110', '011'].map(parseBits) },
+const PRESETS: Record<
+  string,
+  { labelEn: string; labelEs: string; P: BitMatrix }
+> = {
+  hamming: {
+    labelEn: 'Hamming (7,4)',
+    labelEs: 'Hamming (7,4)',
+    P: hammingParity(3),
+  },
+  six: {
+    labelEn: 'Shortened (6,3)',
+    labelEs: 'Acortado (6,3)',
+    P: ['110', '101', '011'].map(parseBits),
+  },
+  five: {
+    labelEn: '(5,2)',
+    labelEs: '(5,2)',
+    P: ['110', '011'].map(parseBits),
+  },
 }
 
 const sameMatrix = (a: BitMatrix, b: BitMatrix) =>
@@ -64,6 +80,7 @@ function Matrix({
   readonly litColumns?: readonly boolean[]
   readonly onToggle?: (row: number, column: number) => void
 }) {
+  const { t } = useLocale()
   return (
     <div className="inline-flex items-center gap-3">
       <MathText text={`$${name}=$`} className="text-[1.15rem] text-ink" />
@@ -94,7 +111,10 @@ function Matrix({
                 <button
                   key={j}
                   type="button"
-                  aria-label={`Row ${i + 1}, column ${j + 1} of ${name}: ${b}`}
+                  aria-label={t(
+                    `Fila ${i + 1}, columna ${j + 1} de ${name}: ${b}`,
+                    `Row ${i + 1}, column ${j + 1} of ${name}: ${b}`,
+                  )}
                   onClick={() => onToggle(i, j)}
                   className={cn(
                     look,
@@ -112,15 +132,20 @@ function Matrix({
   )
 }
 
-function listPositions(bits: readonly Bit[]): string {
+function listPositions(bits: readonly Bit[], locale: Locale): string {
   const at = bits.flatMap((b, i) => (b === 1 ? [String(i + 1)] : []))
   return at.length <= 1
     ? at.join('')
-    : `${at.slice(0, -1).join(', ')} and ${at.at(-1)}`
+    : `${at.slice(0, -1).join(', ')} ${locale === 'es' ? 'y' : 'and'} ${at.at(-1)}`
 }
 
 export function BlockCodeWorkbench() {
-  const [step, setStep] = useStepParam('step', STEPS.length)
+  const { locale, t } = useLocale()
+  const steps =
+    locale === 'es'
+      ? ['Codificar', 'Comprobar', 'Corregir', 'Borrones']
+      : ['Encode', 'Check', 'Correct', 'Erasures']
+  const [step, setStep] = useStepParam('step', STEP_COUNT)
   const [P, setP] = useState<BitMatrix>(hammingParity(3))
   const [x, setX] = useState<readonly Bit[]>([1, 0, 1, 1])
   const [e, setE] = useState<readonly Bit[]>([0, 0, 1, 0, 0, 0, 0])
@@ -146,25 +171,37 @@ export function BlockCodeWorkbench() {
   }
 
   const captions = [
-    `The message has $k=${k}$ bits and the code word has $n=${n}$ bits. The left block $I$ copies the message and $P$ computes $r=${r}$ parity bits. Each 1 in the message selects a row of $G$ to XOR. Click message bits, or edit entries of $P$ to modify the code.`,
-    `Each row of $H=(P^{\\mathsf T}\\mid I)$ enforces an even-parity check over a subset of positions. Every valid code word satisfies $y\\,H^{\\mathsf T}=0$, and any ${n}-bit vector passing all ${r} checks is a valid code word.`,
-    'Flip bits of the received word $z=y+e$. The syndrome $s=z\\,H^{\\mathsf T}=e\\,H^{\\mathsf T}$ sums the columns of $H$ at the error positions, independent of the transmitted word. For a single error, $s$ equals that exact column of $H$, pinpointing its position when all columns are distinct and nonzero.',
-    'Erased positions are known to the receiver, so solving $y\\,H^{\\mathsf T}=0$ fills in the missing bits whenever the erased columns of $H$ are linearly independent. Click positions to toggle erasures.',
+    t(
+      `El mensaje tiene $k=${k}$ bits y la palabra código $n=${n}$ bits. El bloque izquierdo $I$ copia el mensaje y $P$ calcula $r=${r}$ bits de paridad. Cada 1 del mensaje selecciona una fila de $G$ para sumar módulo 2. Pulsa los bits del mensaje o modifica las entradas de $P$ para cambiar el código.`,
+      `The message has $k=${k}$ bits and the code word has $n=${n}$ bits. The left block $I$ copies the message and $P$ computes $r=${r}$ parity bits. Each 1 in the message selects a row of $G$ to XOR. Click message bits, or edit entries of $P$ to modify the code.`,
+    ),
+    t(
+      `Cada fila de $H=(P^{\\mathsf T}\\mid I)$ impone una comprobación de paridad par sobre un subconjunto de posiciones. Toda palabra código válida cumple $y\\,H^{\\mathsf T}=0$, y cualquier vector de ${n} bits que pase las ${r} comprobaciones es una palabra código válida.`,
+      `Each row of $H=(P^{\\mathsf T}\\mid I)$ enforces an even-parity check over a subset of positions. Every valid code word satisfies $y\\,H^{\\mathsf T}=0$, and any ${n}-bit vector passing all ${r} checks is a valid code word.`,
+    ),
+    t(
+      'Invierte bits de la palabra recibida $z=y+e$. El síndrome $s=z\\,H^{\\mathsf T}=e\\,H^{\\mathsf T}$ suma las columnas de $H$ en las posiciones erróneas, con independencia de la palabra enviada. Con un solo error, $s$ coincide con esa columna de $H$ y señala su posición siempre que todas las columnas sean distintas y no nulas.',
+      'Flip bits of the received word $z=y+e$. The syndrome $s=z\\,H^{\\mathsf T}=e\\,H^{\\mathsf T}$ sums the columns of $H$ at the error positions, independent of the transmitted word. For a single error, $s$ equals that exact column of $H$, pinpointing its position when all columns are distinct and nonzero.',
+    ),
+    t(
+      'El receptor conoce las posiciones borradas, así que resolver $y\\,H^{\\mathsf T}=0$ rellena los bits que faltan siempre que las columnas borradas de $H$ sean linealmente independientes. Pulsa posiciones para marcar o quitar borrones.',
+      'Erased positions are known to the receiver, so solving $y\\,H^{\\mathsf T}=0$ fills in the missing bits whenever the erased columns of $H$ are linearly independent. Click positions to toggle erasures.',
+    ),
   ]
   const decoded = showBits(out.word) === showBits(y)
   const blamed = weight(out.error)
   const left = weight(xor(out.word, y))
 
   return (
-    <Figure label={STEPS[step - 1] ?? ''}>
-      <StepTabs titles={STEPS} step={step} onStep={setStep} />
+    <Figure label={steps[step - 1] ?? ''}>
+      <StepTabs titles={steps} step={step} onStep={setStep} />
       <p className="max-w-[46rem] text-[1.1rem] leading-relaxed">
         <MathText text={captions[step - 1] ?? ''} />
       </p>
       <div className="mt-4">
-        <ControlRow label="Code">
+        <ControlRow label={t('Código', 'Code')}>
           <Choice
-            label="Code"
+            label={t('Código', 'Code')}
             value={
               Object.entries(PRESETS).find(([, c]) =>
                 sameMatrix(c.P, P),
@@ -173,7 +210,7 @@ export function BlockCodeWorkbench() {
             onChange={choose}
             options={Object.entries(PRESETS).map(([value, c]) => ({
               value,
-              label: c.label,
+              label: locale === 'es' ? c.labelEs : c.labelEn,
             }))}
           />
         </ControlRow>
@@ -213,20 +250,26 @@ export function BlockCodeWorkbench() {
             <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
               <div>
                 <p className="mb-1.5 text-[0.95rem] text-mute">
-                  <MathText text="Message $x$" />
+                  <MathText text={t('Mensaje $x$', 'Message $x$')} />
                 </p>
                 <BitRow
                   bits={x}
-                  label="Message"
+                  label={t('Mensaje', 'Message')}
                   tone={() => 'message'}
                   onFlip={(i) => setX(x.map((b, j) => (i === j ? flip(b) : b)))}
                 />
               </div>
               <div>
                 <p className="mb-1.5 text-[0.95rem] text-mute">
-                  <MathText text="Code word $y=xG$" />
+                  <MathText
+                    text={t('Palabra código $y=xG$', 'Code word $y=xG$')}
+                  />
                 </p>
-                <BitRow bits={y} label="Code word" tone={toneOf(k)} />
+                <BitRow
+                  bits={y}
+                  label={t('Palabra código', 'Code word')}
+                  tone={toneOf(k)}
+                />
               </div>
             </div>
           )}
@@ -235,8 +278,14 @@ export function BlockCodeWorkbench() {
               items={[
                 { tex: 'd_{\\min}', value: d, emphasis: true },
                 { tex: 'R=k/n', value: `${k}/${n}` },
-                { tex: '\\text{detects}', value: Math.max(0, g.detects) },
-                { tex: '\\text{corrects}', value: Math.max(0, g.corrects) },
+                {
+                  tex: t('\\text{detecta}', '\\text{detects}'),
+                  value: Math.max(0, g.detects),
+                },
+                {
+                  tex: t('\\text{corrige}', '\\text{corrects}'),
+                  value: Math.max(0, g.corrects),
+                },
               ]}
             />
           )}
@@ -264,11 +313,11 @@ export function BlockCodeWorkbench() {
             <>
               <div>
                 <p className="mb-1.5 text-[0.95rem] text-mute">
-                  <MathText text="Received $z=y+e$" />
+                  <MathText text={t('Recibida $z=y+e$', 'Received $z=y+e$')} />
                 </p>
                 <BitRow
                   bits={z}
-                  label="Received word"
+                  label={t('Palabra recibida', 'Received word')}
                   tone={(i) => (e[i] === 1 ? 'error' : toneOf(k)(i))}
                   onFlip={(i) => setE(e.map((b, j) => (i === j ? flip(b) : b)))}
                 />
@@ -276,21 +325,26 @@ export function BlockCodeWorkbench() {
               <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
                 <div>
                   <p className="mb-1.5 text-[0.95rem] text-mute">
-                    <MathText text="Syndrome $s=z\,H^{\mathsf T}$" />
+                    <MathText
+                      text={t(
+                        'Síndrome $s=z\\,H^{\\mathsf T}$',
+                        'Syndrome $s=z\\,H^{\\mathsf T}$',
+                      )}
+                    />
                   </p>
                   <BitRow
                     bits={out.syndrome}
-                    label="Syndrome"
+                    label={t('Síndrome', 'Syndrome')}
                     tone={() => 'focus'}
                   />
                 </div>
                 <div>
                   <p className="mb-1.5 text-[0.95rem] text-mute">
-                    Decoded word
+                    {t('Palabra decodificada', 'Decoded word')}
                   </p>
                   <BitRow
                     bits={out.word}
-                    label="Decoded word"
+                    label={t('Palabra decodificada', 'Decoded word')}
                     tone={(i) =>
                       out.word[i] !== y[i] ? 'error' : toneOf(k)(i)
                     }
@@ -299,16 +353,34 @@ export function BlockCodeWorkbench() {
               </div>
               <p className="min-h-[3.2em] max-w-[30rem] leading-snug">
                 {weight(e) === 0
-                  ? 'No errors, syndrome is zero.'
+                  ? t(
+                      'Sin errores, el síndrome es nulo.',
+                      'No errors, syndrome is zero.',
+                    )
                   : out.kind === 'none'
-                    ? 'The error vector is a nonzero code word, so the syndrome is zero and the error goes undetected.'
+                    ? t(
+                        'El vector de error es una palabra código no nula, así que el síndrome es nulo y el error pasa inadvertido.',
+                        'The error vector is a nonzero code word, so the syndrome is zero and the error goes undetected.',
+                      )
                     : out.kind === 'tie'
-                      ? `${out.candidates.length} patterns of ${blamed} ${blamed === 1 ? 'error' : 'errors'} share this syndrome, leaving a tie.`
+                      ? t(
+                          `${out.candidates.length} patrones de ${blamed} ${blamed === 1 ? 'error' : 'errores'} comparten este síndrome y empatan.`,
+                          `${out.candidates.length} patterns of ${blamed} ${blamed === 1 ? 'error' : 'errors'} share this syndrome, leaving a tie.`,
+                        )
                       : blamed > 1
-                        ? `No single column matches. The shortest column sum uses positions ${listPositions(out.error)}, so the decoder flips them. ${decoded ? 'The word is restored.' : `${left} bits remain wrong.`}`
+                        ? t(
+                            `Ninguna columna suelta coincide. La suma mínima de columnas usa las posiciones ${listPositions(out.error, 'es')}, así que el decodificador las invierte. ${decoded ? 'La palabra queda recuperada.' : `Quedan ${left} bits erróneos.`}`,
+                            `No single column matches. The shortest column sum uses positions ${listPositions(out.error, 'en')}, so the decoder flips them. ${decoded ? 'The word is restored.' : `${left} bits remain wrong.`}`,
+                          )
                         : decoded
-                          ? `Syndrome matches column ${listPositions(out.error)}. Flipping that bit restores the code word.`
-                          : `Syndrome matches column ${listPositions(out.error)}, so the decoder flips that bit (which was ${e[out.error.indexOf(1)] === 1 ? 'an error' : 'correct'}), leaving ${left} ${left === 1 ? 'bit' : 'bits'} wrong.`}
+                          ? t(
+                              `El síndrome coincide con la columna ${listPositions(out.error, 'es')}. Invertir ese bit recupera la palabra código.`,
+                              `Syndrome matches column ${listPositions(out.error, 'en')}. Flipping that bit restores the code word.`,
+                            )
+                          : t(
+                              `El síndrome coincide con la columna ${listPositions(out.error, 'es')}, así que el decodificador invierte ese bit (que era ${e[out.error.indexOf(1)] === 1 ? 'un error' : 'correcto'}), dejando ${left} ${left === 1 ? 'bit erróneo' : 'bits erróneos'}.`,
+                              `Syndrome matches column ${listPositions(out.error, 'en')}, so the decoder flips that bit (which was ${e[out.error.indexOf(1)] === 1 ? 'an error' : 'correct'}), leaving ${left} ${left === 1 ? 'bit' : 'bits'} wrong.`,
+                            )}
               </p>
             </>
           )}
@@ -316,11 +388,11 @@ export function BlockCodeWorkbench() {
             <>
               <div>
                 <p className="mb-1.5 text-[0.95rem] text-mute">
-                  Received with erasures
+                  {t('Recibida con borrones', 'Received with erasures')}
                 </p>
                 <BitRow
                   bits={hollow}
-                  label="Received word"
+                  label={t('Palabra recibida', 'Received word')}
                   tone={(i) => (lost[i] === 1 ? 'erased' : toneOf(k)(i))}
                   onFlip={(i) =>
                     setLost(lost.map((b, j) => (i === j ? flip(b) : b)))
@@ -329,7 +401,7 @@ export function BlockCodeWorkbench() {
               </div>
               <div>
                 <p className="mb-1.5 text-[0.95rem] text-mute">
-                  Matching code words
+                  {t('Palabras código compatibles', 'Matching code words')}
                 </p>
                 <div className="flex flex-wrap gap-x-4 gap-y-1.5">
                   {fills.slice(0, 4).map((w) => (
@@ -337,7 +409,7 @@ export function BlockCodeWorkbench() {
                       key={showBits(w)}
                       small
                       bits={w}
-                      label="Candidate"
+                      label={t('Candidata', 'Candidate')}
                       tone={(i) => (lost[i] === 1 ? 'focus' : 'faint')}
                     />
                   ))}
@@ -345,10 +417,16 @@ export function BlockCodeWorkbench() {
               </div>
               <p className="min-h-[3.2em] max-w-[30rem] leading-snug">
                 {weight(lost) === 0
-                  ? 'No erasures.'
+                  ? t('Sin borrones.', 'No erasures.')
                   : fills.length === 1
-                    ? `Unique solution for ${weight(lost)} ${weight(lost) === 1 ? 'erasure' : 'erasures'}${weight(lost) > g.erasures ? `, beyond the ${g.erasures} guaranteed` : ''}.`
-                    : `${fills.length} code words match${fills.length > 4 ? ' (first four shown)' : ''}. The erased columns of H are linearly dependent, so the parity checks cannot resolve them.`}
+                    ? t(
+                        `Solución única para ${weight(lost)} ${weight(lost) === 1 ? 'borrón' : 'borrones'}${weight(lost) > g.erasures ? `, por encima de los ${g.erasures} garantizados` : ''}.`,
+                        `Unique solution for ${weight(lost)} ${weight(lost) === 1 ? 'erasure' : 'erasures'}${weight(lost) > g.erasures ? `, beyond the ${g.erasures} guaranteed` : ''}.`,
+                      )
+                    : t(
+                        `Coinciden ${fills.length} palabras código${fills.length > 4 ? ' (se muestran las cuatro primeras)' : ''}. Las columnas borradas de H son linealmente dependientes, así que las ecuaciones de paridad no bastan para determinarlas.`,
+                        `${fills.length} code words match${fills.length > 4 ? ' (first four shown)' : ''}. The erased columns of H are linearly dependent, so the parity checks cannot resolve them.`,
+                      )}
               </p>
             </>
           )}

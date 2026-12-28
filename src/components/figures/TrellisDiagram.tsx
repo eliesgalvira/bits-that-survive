@@ -7,6 +7,7 @@ import {
   type ConvolutionalCode,
   type ViterbiResult,
 } from '@/domain/convolutional.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 import { trellisGeometry } from '@/lib/trellis.ts'
 
 const TOP = 76
@@ -36,6 +37,7 @@ export function TrellisDiagram({
   readonly width: number
   readonly onFlip?: (group: number, bit: number) => void
 }) {
+  const { t: tr } = useLocale()
   const stages = received.length
   const { x, y, dx, bottom } = trellisGeometry(code.m, stages, width, {
     top: TOP,
@@ -99,7 +101,10 @@ export function TrellisDiagram({
       width={width}
       height={bottom + 24}
       role="group"
-      aria-label={`Trellis with ${stage} of ${stages} groups processed`}
+      aria-label={tr(
+        `Diagrama de trellis con ${stage} de ${stages} grupos procesados`,
+        `Trellis with ${stage} of ${stages} groups processed`,
+      )}
     >
       <text x={0} y={31} className="fig-text-sm">
         rx
@@ -130,7 +135,10 @@ export function TrellisDiagram({
                     ? {
                         role: 'button',
                         tabIndex: 0,
-                        'aria-label': `Received bit ${t * group.length + i + 1}: ${b}. Change it to ${flip(b)}`,
+                        'aria-label': tr(
+                          `Bit recibido ${t * group.length + i + 1}: ${b}. Cambiarlo a ${flip(b)}`,
+                          `Received bit ${t * group.length + i + 1}: ${b}. Change it to ${flip(b)}`,
+                        ),
                         className: 'cursor-pointer',
                         onClick: () => onFlip(t, i),
                         onKeyDown: (ev: React.KeyboardEvent) => {

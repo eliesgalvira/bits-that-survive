@@ -4,6 +4,7 @@ import { StepButtons } from '@/components/controls.tsx'
 import { MathText } from '@/components/math/Tex.tsx'
 import { useStepParam } from '@/components/useStepParam.ts'
 import { cn } from '@/lib/cn.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 export type ExamStep = {
   readonly title: string
@@ -28,6 +29,7 @@ export type ExamProblem = {
 }
 
 export function ExamStepper({ problem }: { readonly problem: ExamProblem }) {
+  const { t } = useLocale()
   const [guess, setGuess] = useState<number>()
   const total = problem.steps.length
   const [step, setStep] = useStepParam(problem.id, total)
@@ -50,7 +52,7 @@ export function ExamStepper({ problem }: { readonly problem: ExamProblem }) {
         <ol
           lang="es"
           className="mt-4 grid gap-1.5 sm:grid-cols-2"
-          aria-label="Options"
+          aria-label={t('Opciones', 'Options')}
         >
           {problem.options.map((o, i) => {
             const selected = guess === i
@@ -82,7 +84,7 @@ export function ExamStepper({ problem }: { readonly problem: ExamProblem }) {
                   <MathText text={o} />
                   {right && (
                     <Check
-                      aria-label="Correcta"
+                      aria-label={t('Correcta', 'Correct')}
                       className="ml-auto size-4 shrink-0 self-center"
                     />
                   )}
@@ -100,7 +102,7 @@ export function ExamStepper({ problem }: { readonly problem: ExamProblem }) {
               )}
             >
               {guess === problem.answer ? (
-                'Correct.'
+                t('Correcta.', 'Correct.')
               ) : (
                 <MathText text={problem.hint} />
               )}

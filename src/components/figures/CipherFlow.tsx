@@ -3,6 +3,8 @@ import { ScanLine } from 'lucide-react'
 import { useWidth } from '@/components/useWidth.ts'
 import type { JointAnalysis, JointTable } from '@/domain/entropy.ts'
 import { formatExact } from '@/domain/fraction.ts'
+import { num } from '@/lib/format.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 const COLORS = ['var(--plate-flow-0)', 'var(--plate-fg)', 'var(--plate-flow-2)']
 
@@ -42,6 +44,7 @@ export function CipherFlow({
   readonly joint: JointTable
   readonly analysis: JointAnalysis
 }) {
+  const { locale, t } = useLocale()
   const [trace, setTrace] = useState(false)
   const [ref, width] = useWidth<HTMLDivElement>(680)
   const small = width < 500
@@ -54,24 +57,27 @@ export function CipherFlow({
   return (
     <div ref={ref} className="min-w-0">
       <div className="folio mb-2 flex items-center justify-between text-plate-mute sm:mb-4">
-        <span>Message</span>
+        <span>{t('Mensaje', 'Message')}</span>
         <button
           type="button"
           aria-pressed={trace}
-          aria-label="Trace ciphertext 1"
+          aria-label={t('Seguir el criptograma 1', 'Trace ciphertext 1')}
           onClick={() => setTrace(!trace)}
           className="flex min-h-9 cursor-pointer items-center gap-1.5 border-b border-transparent font-serif text-base font-normal tracking-normal text-gold normal-case hover:border-gold aria-pressed:border-gold"
         >
           <ScanLine aria-hidden className="size-4" />
-          {trace ? 'Show all' : 'Trace 1'}
+          {trace ? t('Ver todos', 'Show all') : t('Seguir el 1', 'Trace 1')}
         </button>
-        <span>Ciphertext</span>
+        <span>{t('Criptograma', 'Ciphertext')}</span>
       </div>
       <svg
         role="img"
         width={width}
         height={height}
-        aria-label="Each band carries one message color to one ciphertext. Its thickness gives the probability of that pair."
+        aria-label={t(
+          'Cada banda lleva el color de un mensaje a un criptograma. Su grosor representa la probabilidad de ese par.',
+          'Each band carries one message color to one ciphertext. Its thickness gives the probability of that pair.',
+        )}
       >
         {ribbons.map(({ m, c, h, start, end }) => {
           const color = COLORS[m]
@@ -154,7 +160,7 @@ export function CipherFlow({
                 >
                   {i === 0 || Math.abs(p - 1 / 3) < 1e-10
                     ? formatExact(p)
-                    : p.toFixed(2)}
+                    : num(p.toFixed(2), locale)}
                 </text>
               </g>
             )

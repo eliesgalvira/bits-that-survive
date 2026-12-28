@@ -15,6 +15,7 @@ import {
   type Poly,
 } from '@/domain/poly2.ts'
 import { cn } from '@/lib/cn.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 const PRESETS: Record<string, { g: Poly; x: string }> = {
   '7-4': { g: 0b1011n, x: '1101' },
@@ -31,6 +32,7 @@ type Line = {
 }
 
 export function PolyDivision() {
+  const { t } = useLocale()
   const [params, setParams] = useLessonParams({ gen: '7-4', div: '1' })
   const preset = PRESETS[params.gen] ?? { g: 0b1011n, x: '1101' }
   const [x, setX] = useState<readonly Bit[]>(parseBits(preset.x))
@@ -60,10 +62,19 @@ export function PolyDivision() {
   }
   const next = hits[step - 1]
   const caption = finished
-    ? `Place $R(D)$ in the ${r} parity slots. Adding $R(D)$ modulo 2 cancels the remainder, making $Y(D)$ a multiple of $g(D)$.`
+    ? t(
+        `Coloca $R(D)$ en las ${r} posiciones de paridad. Sumar $R(D)$ módulo 2 anula el resto y convierte $Y(D)$ en un múltiplo de $g(D)$.`,
+        `Place $R(D)$ in the ${r} parity slots. Adding $R(D)$ modulo 2 cancels the remainder, making $Y(D)$ a multiple of $g(D)$.`,
+      )
     : next === undefined
-      ? `No terms remain at $D^{${r}}$ or above. The last ${r} bits give the remainder $R(D)=${polyTex(remainder)}$.`
-      : `Leading 1 at $D^{${next.at}}$. Align $g(D)=${polyTex(g)}$ beneath it and XOR.`
+      ? t(
+          `Ya no quedan términos de grado ${r} o superior. Los últimos ${r} bits son el resto $R(D)=${polyTex(remainder)}$.`,
+          `No terms remain at $D^{${r}}$ or above. The last ${r} bits give the remainder $R(D)=${polyTex(remainder)}$.`,
+        )
+      : t(
+          `El primer 1 corresponde a $D^{${next.at}}$. Alinea $g(D)=${polyTex(g)}$ debajo y aplica XOR.`,
+          `Leading 1 at $D^{${next.at}}$. Align $g(D)=${polyTex(g)}$ beneath it and XOR.`,
+        )
 
   const choose = (gen: string) => {
     setX(parseBits(PRESETS[gen]?.x ?? '1'))
@@ -71,11 +82,16 @@ export function PolyDivision() {
   }
 
   return (
-    <Figure label="Encoding by long division modulo 2">
+    <Figure
+      label={t(
+        'Codificación mediante división larga módulo 2',
+        'Encoding by long division modulo 2',
+      )}
+    >
       <div className="space-y-4">
-        <ControlRow label="Generator">
+        <ControlRow label={t('Generador', 'Generator')}>
           <Choice
-            label="Generator polynomial"
+            label={t('Polinomio generador', 'Generator polynomial')}
             value={params.gen}
             onChange={choose}
             options={Object.entries(PRESETS).map(([value, p]) => ({
@@ -84,10 +100,10 @@ export function PolyDivision() {
             }))}
           />
         </ControlRow>
-        <ControlRow label="Message $X(D)$">
+        <ControlRow label={t('Mensaje $X(D)$', 'Message $X(D)$')}>
           <BitRow
             bits={x}
-            label="Message"
+            label={t('Mensaje', 'Message')}
             tone={() => 'message'}
             onFlip={(i) => {
               setX(x.map((b, j) => (i === j ? flip(b) : b)))
@@ -101,7 +117,7 @@ export function PolyDivision() {
         <Scrollable>
           <table
             className="border-separate border-spacing-0 font-mono text-[0.98rem]"
-            aria-label="Long division"
+            aria-label={t('División polinómica', 'Long division')}
           >
             <thead>
               <tr className="text-[0.75rem] text-mute">
@@ -166,7 +182,7 @@ export function PolyDivision() {
                 {' '}
                 <BitRow
                   bits={toBits(word, n)}
-                  label="Code word"
+                  label={t('Palabra código', 'Code word')}
                   tone={(i) => (i < k ? 'message' : 'parity')}
                 />
               </Scrollable>

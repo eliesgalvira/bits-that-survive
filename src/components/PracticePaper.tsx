@@ -1,6 +1,5 @@
 import { useState, type KeyboardEvent } from 'react'
 import { Check, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import { Choice, ControlRow, Readouts } from '@/components/controls.tsx'
 import { MathText } from '@/components/math/Tex.tsx'
 import { Scrollable } from '@/components/Scrollable.tsx'
@@ -14,11 +13,16 @@ import {
   type PaperQuestion,
 } from '@/content/practice/paper.ts'
 import { cn } from '@/lib/cn.ts'
+import { num } from '@/lib/format.ts'
+import { useLocale, type Locale } from '@/lib/locale-context.ts'
+import { LocalizedLink as Link } from '@/lib/locale.tsx'
 
 const BLANK = '-'
 /** Two decimals with a true minus sign. */
-const total = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}`
-const points = (v: number) => (v > 0 ? `+${total(v)}` : total(v))
+const total = (v: number, locale: Locale) =>
+  num(`${v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}`, locale)
+const points = (v: number, locale: Locale) =>
+  v > 0 ? `+${total(v, locale)}` : total(v, locale)
 
 /**
  * Arrow keys move between the options and leave the choice to Space, because
@@ -54,6 +58,7 @@ function QuestionCard({
   readonly marked: boolean
   readonly onAnswer: (option: number | null) => void
 }) {
+  const { locale, t } = useLocale()
   const right = given === question.answer
   const topic = TOPICS[question.topic]
   const tall = question.options.some((o) => o !== NONE && o.length > 30)
@@ -66,8 +71,8 @@ function QuestionCard({
         <span className="w-9 shrink-0 font-mono text-[0.95rem] text-gold-ink">
           {String(number).padStart(2, '0')}
           <span className="block text-[0.8rem] text-mute">
-            {worth(question)}
-            <span className="sr-only"> points</span>
+            {num(worth(question), locale)}
+            <span className="sr-only"> {t('puntos', 'points')}</span>
           </span>
         </span>
         <div className="min-w-0 flex-1">
@@ -81,7 +86,10 @@ function QuestionCard({
           </Scrollable>
           <div
             role="radiogroup"
-            aria-label={`Answers to question ${number}`}
+            aria-label={t(
+              `Respuestas a la pregunta ${number}`,
+              `Answers to question ${number}`,
+            )}
             lang="es"
             className={cn(
               'mt-3.5 grid gap-1.5',
@@ -125,9 +133,15 @@ function QuestionCard({
                   {marked && (correct || picked) && (
                     <span className="ml-auto">
                       {correct ? (
-                        <Check aria-label="Right" className="size-4" />
+                        <Check
+                          aria-label={t('Correcta', 'Right')}
+                          className="size-4"
+                        />
                       ) : (
-                        <X aria-label="Wrong" className="size-4" />
+                        <X
+                          aria-label={t('Incorrecta', 'Wrong')}
+                          className="size-4"
+                        />
                       )}
                     </span>
                   )}
@@ -149,15 +163,15 @@ function QuestionCard({
                   )}
                 >
                   {given === null
-                    ? 'Blank.'
-                    : points(right ? worth(question) : -PENALTY)}
+                    ? t('En blanco.', 'Blank.')
+                    : points(right ? worth(question) : -PENALTY, locale)}
                 </strong>{' '}
                 <MathText text={question.why} />{' '}
                 <Link
                   to={question.path ?? topic.path}
                   className="prose-link whitespace-nowrap"
                 >
-                  See the lesson
+                  {t('Ver la lección', 'See the lesson')}
                 </Link>
               </p>
             </div>
@@ -169,6 +183,7 @@ function QuestionCard({
 }
 
 export function PracticePaper() {
+  const { locale, t } = useLocale()
   const [params, setParams] = useLessonParams({
     paper: '1',
     scope: 'all',
@@ -183,7 +198,7 @@ export function PracticePaper() {
   const scope = params.scope === 'coding' ? 'coding' : 'all'
   const atOnce = params.marking === 'now'
   const done = params.done === '1'
-  const questions = paper(seed, scope)
+  const questions = paper(seed, scope, locale)
   const answers = questions.map((q, i) => {
     const c = params.answers[i] ?? BLANK
     const n = /^[0-3]$/.test(c) ? Number(c) : null
@@ -219,44 +234,67 @@ export function PracticePaper() {
   return (
     <div>
       <div className="space-y-4 border-b border-rule-strong pb-6">
-        <ControlRow label="Topics">
+        <ControlRow label={t('Temario', 'Topics')}>
           <Choice
-            label="Topics"
+            label={t('Temario', 'Topics')}
             value={scope}
             onChange={(v) => restart({ scope: v })}
             options={[
-              { value: 'all', label: 'Whole course' },
-              { value: 'coding', label: 'Source and channel coding' },
+              { value: 'all', label: t('Curso completo', 'Whole course') },
+              {
+                value: 'coding',
+                label: t(
+                  'Codificación de fuente y de canal',
+                  'Source and channel coding',
+                ),
+              },
             ]}
           />
         </ControlRow>
-        <ControlRow label="Marking">
+        <ControlRow label={t('Corrección', 'Marking')}>
           <Choice
-            label="Marking"
+            label={t('Corrección', 'Marking')}
             value={atOnce ? 'now' : 'end'}
             onChange={(v) => setParams({ marking: v })}
             options={[
-              { value: 'end', label: 'At the end' },
-              { value: 'now', label: 'After each answer' },
+              { value: 'end', label: t('Al final', 'At the end') },
+              {
+                value: 'now',
+                label: t('Tras cada respuesta', 'After each answer'),
+              },
             ]}
           />
         </ControlRow>
         {!done && !atOnce && (
           <p className="text-[0.98rem] text-mute">
-            Click a selected answer again to clear it.
+            {t(
+              'Pulsa de nuevo una opción seleccionada para dejarla en blanco.',
+              'Click a selected answer again to clear it.',
+            )}
           </p>
         )}
       </div>
 
-      <div className="sticky top-14 sm:top-[4.5rem] z-10 -mx-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-rule bg-paper px-4 py-2.5">
+      <div className="sticky top-14 z-10 -mx-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-rule bg-paper px-4 py-2.5 sm:top-[4.5rem]">
         <p aria-live="polite">
-          <span className="font-semibold text-ink">Paper {seed}</span>{' '}
+          <span className="font-semibold text-ink">
+            {t(`Modelo ${seed}`, `Paper ${seed}`)}
+          </span>{' '}
           <span className="text-mute">
             {done
-              ? `scored ${total(score.points)} out of 10`
+              ? t(
+                  `nota ${total(score.points, 'es')} sobre 10`,
+                  `scored ${total(score.points, 'en')} out of 10`,
+                )
               : atOnce
-                ? `${answered} of 24 answered, ${points(score.points)} so far`
-                : `${answered} of 24 answered`}
+                ? t(
+                    `${answered} de 24 respondidas, ${points(score.points, 'es')} por ahora`,
+                    `${answered} of 24 answered, ${points(score.points, 'en')} so far`,
+                  )
+                : t(
+                    `${answered} de 24 respondidas`,
+                    `${answered} of 24 answered`,
+                  )}
           </span>
         </p>
         <span className="flex gap-2">
@@ -267,7 +305,7 @@ export function PracticePaper() {
               disabled={answered === 0}
               className="min-h-10 cursor-pointer rounded-sm border border-ink bg-ink px-3.5 text-[0.98rem] text-paper disabled:cursor-default disabled:opacity-40"
             >
-              Hand in
+              {t('Entregar', 'Hand in')}
             </button>
           )}
           <button
@@ -280,7 +318,7 @@ export function PracticePaper() {
               'min-h-10 cursor-pointer rounded-sm border border-rule-strong bg-sheet px-3.5 text-[0.98rem] hover:border-ink',
             )}
           >
-            New paper
+            {t('Nuevo modelo', 'New paper')}
           </button>
         </span>
         {leaving !== null && (
@@ -289,8 +327,12 @@ export function PracticePaper() {
             className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 border-t border-rule pt-2.5"
           >
             <p>
-              This discards your {answered}{' '}
-              {answered === 1 ? 'answer' : 'answers'}.
+              {t(
+                answered === 1
+                  ? 'Se perderá tu respuesta.'
+                  : `Se perderán tus ${answered} respuestas.`,
+                `This discards your ${answered} ${answered === 1 ? 'answer' : 'answers'}.`,
+              )}
             </p>
             <span className="flex gap-2">
               <button
@@ -298,14 +340,14 @@ export function PracticePaper() {
                 onClick={() => open(leaving)}
                 className="min-h-10 cursor-pointer rounded-sm border border-wrong bg-sheet px-3.5 text-[0.98rem] text-wrong hover:border-ink"
               >
-                Discard
+                {t('Descartar', 'Discard')}
               </button>
               <button
                 type="button"
                 onClick={() => setLeaving(null)}
                 className="min-h-10 cursor-pointer rounded-sm border border-rule-strong bg-sheet px-3.5 text-[0.98rem] hover:border-ink"
               >
-                Keep this paper
+                {t('Seguir con este', 'Keep this paper')}
               </button>
             </span>
           </div>
@@ -317,23 +359,32 @@ export function PracticePaper() {
           <Readouts
             items={[
               {
-                tex: '\\text{score}',
-                value: total(score.points),
-                unit: 'of 10',
+                tex: t('\\text{nota}', '\\text{score}'),
+                value: total(score.points, locale),
+                unit: t('de 10', 'of 10'),
                 emphasis: true,
               },
-              { tex: '\\text{right}', value: score.right },
-              { tex: '\\text{wrong}', value: score.wrong },
-              { tex: '\\text{blank}', value: score.blank },
               {
-                tex: '\\text{penalty}',
-                value: (score.wrong * PENALTY).toFixed(2),
+                tex: t('\\text{aciertos}', '\\text{right}'),
+                value: score.right,
+              },
+              {
+                tex: t('\\text{fallos}', '\\text{wrong}'),
+                value: score.wrong,
+              },
+              {
+                tex: t('\\text{en blanco}', '\\text{blank}'),
+                value: score.blank,
+              },
+              {
+                tex: t('\\text{penalización}', '\\text{penalty}'),
+                value: num((score.wrong * PENALTY).toFixed(2), locale),
               },
             ]}
           />
           <ol
             className="mt-5 flex flex-wrap gap-1"
-            aria-label="Results by question"
+            aria-label={t('Resultados por pregunta', 'Results by question')}
           >
             {questions.map((q, i) => {
               const a = answers[i] ?? null
@@ -347,7 +398,10 @@ export function PracticePaper() {
                         .getElementById(`q${i + 1}`)
                         ?.scrollIntoView({ block: 'start' })
                     }}
-                    aria-label={`Question ${i + 1}, ${a === null ? 'blank' : a === q.answer ? 'right' : 'wrong'}`}
+                    aria-label={t(
+                      `Pregunta ${i + 1}, ${a === null ? 'en blanco' : a === q.answer ? 'correcta' : 'incorrecta'}`,
+                      `Question ${i + 1}, ${a === null ? 'blank' : a === q.answer ? 'right' : 'wrong'}`,
+                    )}
                     className={cn(
                       'flex size-9 items-center justify-center rounded-sm border font-mono text-[0.9rem] hover:border-ink',
                       a === null
@@ -386,7 +440,7 @@ export function PracticePaper() {
           disabled={answered === 0}
           className="mt-8 min-h-11 cursor-pointer rounded-sm border border-ink bg-ink px-5 text-paper disabled:cursor-default disabled:opacity-40"
         >
-          Hand in
+          {t('Entregar', 'Hand in')}
         </button>
       )}
     </div>

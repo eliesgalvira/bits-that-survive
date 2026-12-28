@@ -2,6 +2,7 @@ import type { CourseTable } from '@/content/tables.ts'
 import { formatExact } from '@/domain/fraction.ts'
 import type { LadderRung } from '@/domain/modular.ts'
 import { cn } from '@/lib/cn.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 /** A joint table set the way the exam prints it, plain labels and all. */
 export function PrintedJointTable({ table }: { readonly table: CourseTable }) {
@@ -47,10 +48,14 @@ export function PowerLadder({
   readonly modulus: number
   readonly ladder: readonly LadderRung[]
 }) {
+  const { t } = useLocale()
   return (
     <table className="border-collapse font-mono text-[0.92rem] tabular-nums">
       <caption className="mb-1.5 text-left font-serif text-[0.95rem] text-mute">
-        Squares of {base} modulo {modulus}
+        {t(
+          `Cuadrados sucesivos de ${base} módulo ${modulus}`,
+          `Squares of ${base} modulo ${modulus}`,
+        )}
       </caption>
       <tbody>
         {ladder.map((r) => (
@@ -64,7 +69,12 @@ export function PowerLadder({
             </td>
             <td className="py-1 pr-4">≡ {r.value}</td>
             <td className="py-1 pr-2 font-serif text-[0.9rem] text-gold-ink">
-              {r.used ? `${r.power} is part of ${exponent}` : ''}
+              {r.used
+                ? t(
+                    `${r.power} forma parte de ${exponent}`,
+                    `${r.power} is part of ${exponent}`,
+                  )
+                : ''}
             </td>
           </tr>
         ))}

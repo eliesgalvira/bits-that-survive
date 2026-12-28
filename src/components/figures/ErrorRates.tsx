@@ -5,8 +5,10 @@ import { Figure } from '@/components/Section.tsx'
 import { binomial, blockErrorProbability } from '@/domain/block-code.ts'
 import { hammingBitError, hammingUndetected } from '@/domain/long-blocks.ts'
 import { sci } from '@/lib/format.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 export function ErrorRates() {
+  const { locale, t } = useLocale()
   const [r, setR] = useState(3)
   const [exponent, setExponent] = useState(-3)
   const n = 2 ** r - 1
@@ -16,64 +18,96 @@ export function ErrorRates() {
   const light = (n * (n - 1)) / 6
   const rows = [
     {
-      use: 'Corrector, block error',
-      why: 'Two or more bit flips.',
+      use: t('Corrector, error de bloque', 'Corrector, block error'),
+      why: t('Dos o más bits invertidos.', 'Two or more bit flips.'),
       tex: `\\binom{${n}}{2}p^2=${pairs}\\,p^2`,
       value: pairs * p ** 2,
       exact: blockErrorProbability(n, 1, p),
     },
     {
-      use: 'Corrector, user bit error',
-      why: `Two flips become three wrong bits across ${n} positions.`,
+      use: t('Corrector, error de bit de usuario', 'Corrector, user bit error'),
+      why: t(
+        `Dos errores pasan a ser tres bits erróneos repartidos en ${n} posiciones.`,
+        `Two flips become three wrong bits across ${n} positions.`,
+      ),
       tex: `\\frac{3}{${n}}\\binom{${n}}{2}p^2`,
       value: (3 / n) * pairs * p ** 2,
       exact: hammingBitError(r, p),
     },
     {
-      use: 'Detector, beyond guarantee',
-      why: 'Three or more bit flips (exam-key approximation).',
+      use: t(
+        'Detector, por encima de la garantía',
+        'Detector, beyond guarantee',
+      ),
+      why: t(
+        'Tres o más bits invertidos (aproximación de las plantillas de examen).',
+        'Three or more bit flips (exam-key approximation).',
+      ),
       tex: `\\binom{${n}}{3}p^3=${triples}\\,p^3`,
       value: triples * p ** 3,
       exact: blockErrorProbability(n, 2, p),
     },
     {
-      use: 'Detector, undetected error',
-      why: `Only ${light} weight-3 error patterns are code words.`,
+      use: t('Detector, error no detectado', 'Detector, undetected error'),
+      why: t(
+        `Solo ${light} patrones de error de peso 3 son palabras código.`,
+        `Only ${light} weight-3 error patterns are code words.`,
+      ),
       tex: `A_3\\,p^3=${light}\\,p^3`,
       value: light * p ** 3,
       exact: hammingUndetected(r, p),
     },
     {
-      use: 'Erasures, beyond guarantee',
-      why: 'Three or more erasures (with erasure probability p).',
+      use: t(
+        'Borrones, por encima de la garantía',
+        'Erasures, beyond guarantee',
+      ),
+      why: t(
+        'Tres o más borrones (con probabilidad de borrón p).',
+        'Three or more erasures (with erasure probability p).',
+      ),
       tex: `\\binom{${n}}{3}p^3=${triples}\\,p^3`,
       value: triples * p ** 3,
       exact: blockErrorProbability(n, 2, p),
     },
     {
-      use: 'Erasures, unrecoverable word',
-      why: `The ${light} weight-3 code words when all three positions erase.`,
+      use: t('Borrones, palabra irrecuperable', 'Erasures, unrecoverable word'),
+      why: t(
+        `Las ${light} palabras código de peso 3 cuando se borran sus tres posiciones.`,
+        `The ${light} weight-3 code words when all three positions erase.`,
+      ),
       tex: `A_3\\,p^3=${light}\\,p^3`,
       value: light * p ** 3,
       exact: null,
     },
   ]
   return (
-    <Figure label="Failure probabilities of a Hamming code">
+    <Figure
+      label={t(
+        'Probabilidades de fallo de un código de Hamming',
+        'Failure probabilities of a Hamming code',
+      )}
+    >
       <div className="grid gap-x-10 gap-y-2 sm:grid-cols-2">
         <Slider
           id="rates-r"
-          label="Parity bits $r$"
+          label={t('Bits de paridad $r$', 'Parity bits $r$')}
           min={3}
           max={7}
           step={1}
           value={r}
           onChange={setR}
-          display={`${r}, code (${n},${n - r})`}
+          display={t(
+            `${r}, código (${n},${n - r})`,
+            `${r}, code (${n},${n - r})`,
+          )}
         />
         <Slider
           id="rates-p"
-          label="Bit error probability $p$"
+          label={t(
+            'Probabilidad de error de bit $p$',
+            'Bit error probability $p$',
+          )}
           min={-7}
           max={-2}
           step={1}
@@ -94,10 +128,13 @@ export function ErrorRates() {
             </div>
             <MathText text={`$${row.tex}$`} />
             <p className="font-mono text-[1.05rem] text-ink sm:text-right">
-              <span className="text-mute">≈</span> {sci(row.value)}
+              <span className="text-mute">≈</span> {sci(row.value, 1, locale)}
               {row.exact !== null && (
                 <span className="block text-[0.8rem] text-mute">
-                  exact {sci(row.exact)}
+                  {t(
+                    `exacta ${sci(row.exact, 1, 'es')}`,
+                    `exact ${sci(row.exact, 1, 'en')}`,
+                  )}
                 </span>
               )}
             </p>

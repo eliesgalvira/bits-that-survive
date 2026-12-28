@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { MathText } from '@/components/math/Tex.tsx'
 import { cn } from '@/lib/cn.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 type Option<T extends string | number> = {
   readonly value: T
@@ -207,11 +208,12 @@ export function StepTabs({
   readonly step: number
   readonly onStep: (n: number) => void
 }) {
+  const { t } = useLocale()
   return (
     <>
       <ol
         className="-mx-4 -mt-4 mb-5 grid auto-cols-fr grid-flow-col border-b border-rule sm:-mx-7 sm:-mt-7 sm:mb-6"
-        aria-label="Steps"
+        aria-label={t('Pasos', 'Steps')}
       >
         {titles.map((title, i) => {
           const n = i + 1
@@ -220,7 +222,7 @@ export function StepTabs({
             <li key={title}>
               <button
                 type="button"
-                aria-label={`Step ${n}, ${title}`}
+                aria-label={t(`Paso ${n}, ${title}`, `Step ${n}, ${title}`)}
                 aria-current={on ? 'step' : undefined}
                 onClick={() => onStep(n)}
                 className={cn(
@@ -252,7 +254,7 @@ export function StepButtons({
   step,
   total,
   onStep,
-  next = 'Next step',
+  next,
   className,
 }: {
   readonly step: number
@@ -261,6 +263,8 @@ export function StepButtons({
   readonly next?: string
   readonly className?: string
 }) {
+  const { t } = useLocale()
+  const nextLabel = next ?? t('Paso siguiente', 'Next step')
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)}>
       <button
@@ -270,7 +274,7 @@ export function StepButtons({
         className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-sm border border-rule-strong bg-paper px-3.5 text-[0.98rem] text-text enabled:hover:border-ink disabled:cursor-default disabled:opacity-40"
       >
         <ArrowLeft className="size-4" aria-hidden />
-        Back
+        {t('Anterior', 'Back')}
       </button>
       <button
         type="button"
@@ -278,11 +282,11 @@ export function StepButtons({
         disabled={step === total}
         className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-sm border border-ink bg-ink px-3.5 text-[0.98rem] text-paper disabled:cursor-default disabled:opacity-40"
       >
-        {next}
+        {nextLabel}
         <ArrowRight className="size-4" aria-hidden />
       </button>
       <span className="font-mono text-[0.8rem] text-mute sm:ml-2">
-        Step {step} of {total}
+        {t(`Paso ${step} de ${total}`, `Step ${step} of ${total}`)}
       </span>
     </div>
   )

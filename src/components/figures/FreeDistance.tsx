@@ -14,6 +14,7 @@ import {
   type ConvolutionalCode,
 } from '@/domain/convolutional.ts'
 import { showBits } from '@/domain/gf2.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 import { trellisGeometry } from '@/lib/trellis.ts'
 
 const CODES: Record<string, { label: string; code: ConvolutionalCode }> = {
@@ -28,6 +29,7 @@ const CODES: Record<string, { label: string; code: ConvolutionalCode }> = {
 const COLUMNS = 6
 
 export function FreeDistance() {
+  const { t: tr } = useLocale()
   const [ref, width] = useWidth<HTMLDivElement>(806)
   const [id, setId] = useState('good')
   const [pick, setPick] = useState(0)
@@ -54,10 +56,15 @@ export function FreeDistance() {
   const steps = [...chosen.path.map((p, t) => ({ ...p, t })), ...stay]
 
   return (
-    <Figure label="Paths that leave the zero state and come back">
-      <ControlRow label="Outputs">
+    <Figure
+      label={tr(
+        'Caminos que salen del estado cero y regresan a él',
+        'Paths that leave the zero state and come back',
+      )}
+    >
+      <ControlRow label={tr('Salidas', 'Outputs')}>
         <Choice
-          label="Encoder outputs"
+          label={tr('Salidas del codificador', 'Encoder outputs')}
           value={id}
           onChange={(v) => {
             setId(v)
@@ -74,7 +81,10 @@ export function FreeDistance() {
           width={width}
           height={bottom + 24}
           role="img"
-          aria-label={`Path with input ${showBits(chosen.input)} and output weight ${chosen.weight}`}
+          aria-label={tr(
+            `Camino con entrada ${showBits(chosen.input)} y peso de salida ${chosen.weight}`,
+            `Path with input ${showBits(chosen.input)} and output weight ${chosen.weight}`,
+          )}
         >
           {Array.from({ length: COLUMNS }, (_, t) =>
             allTransitions(code).map((e) => (
@@ -153,9 +163,9 @@ export function FreeDistance() {
         </svg>
       </div>
       <div className="mt-4">
-        <ControlRow label="Input">
+        <ControlRow label={tr('Entrada', 'Input')}>
           <Choice
-            label="Input of the path"
+            label={tr('Entrada del camino', 'Input of the path')}
             value={options.indexOf(chosen)}
             onChange={setPick}
             options={options.map((d, i) => ({
@@ -168,7 +178,7 @@ export function FreeDistance() {
       <Readouts
         className="mt-4 border-t border-rule pt-4"
         items={[
-          { tex: '\\text{weight}', value: chosen.weight },
+          { tex: tr('\\text{peso}', '\\text{weight}'), value: chosen.weight },
           { tex: 'd_{\\text{free}}', value: free, emphasis: true },
           {
             tex: '\\lfloor (d_{\\text{free}}-1)/2\\rfloor',
@@ -178,8 +188,15 @@ export function FreeDistance() {
       />
       {isCatastrophic(code) && (
         <p className="mt-3 max-w-[44rem]">
-          <strong className="font-semibold text-wrong">Catastrophic.</strong>{' '}
-          <MathText text="From state 11, input 1 outputs 00 and loops back to 11. An infinite input of 1s differs from the all-zero codeword in only 3 output bits, so a finite number of channel errors can trigger unlimited decoding errors. Algebraically, both generator polynomials share the factor $D+1$." />
+          <strong className="font-semibold text-wrong">
+            {tr('Catastrófico.', 'Catastrophic.')}
+          </strong>{' '}
+          <MathText
+            text={tr(
+              'Desde el estado 11, la entrada 1 emite 00 y vuelve al propio estado 11. Una secuencia infinita de unos difiere de la palabra todo ceros en solo 3 bits de salida, de modo que un número finito de errores en el canal puede provocar infinitos errores al decodificar. Algebraicamente, ambos polinomios generadores comparten el factor $D+1$.',
+              'From state 11, input 1 outputs 00 and loops back to 11. An infinite input of 1s differs from the all-zero codeword in only 3 output bits, so a finite number of channel errors can trigger unlimited decoding errors. Algebraically, both generator polynomials share the factor $D+1$.',
+            )}
+          />
         </p>
       )}
     </Figure>

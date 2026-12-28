@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -8,6 +8,8 @@
     <script>
       ;(function () {
         try {
+          var lang = new URLSearchParams(location.search).get('lang')
+          if (lang === 'en') document.documentElement.lang = 'en'
           var saved = localStorage.getItem('theme')
           var theme = saved === 'light' || saved === 'dark' ? saved : 'dark'
           document.documentElement.dataset.theme = theme
@@ -25,7 +27,25 @@
     </script>
     <meta
       name="description"
-      content="Interactive figures for data transmission: entropy, secrecy and RSA, Huffman and Lempel-Ziv, channel capacity, Hamming, cyclic and convolutional codes, with exam practice."
+      content="Figuras interactivas para transmisión de datos: entropía, secreto y RSA, Huffman y Lempel-Ziv, capacidad de canal, códigos de Hamming, cíclicos y convolucionales, con exámenes de práctica."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://bits-that-survive.elies.site/" />
+    <meta property="og:title" content="Bits That Survive" />
+    <meta
+      property="og:description"
+      content="Entropy, source coding, channel capacity, and error-correcting codes"
+    />
+    <meta
+      property="og:image"
+      content="https://bits-that-survive.elies.site/og.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:image"
+      content="https://bits-that-survive.elies.site/og.png"
     />
     <link
       rel="preload"

@@ -1,3 +1,5 @@
+import type { Locale } from '@/lib/locale-context.ts'
+
 export type SiteRoute = {
   readonly path: string
   readonly label: string
@@ -7,7 +9,61 @@ export type SiteRoute = {
   readonly summary: string
 }
 
-export const lessonRoutes: readonly SiteRoute[] = [
+const ES_ROUTES: readonly SiteRoute[] = [
+  {
+    path: '/entropy',
+    label: 'Entropía',
+    summary: 'Tablas conjuntas, entropías de fila y regla de la cadena',
+  },
+  {
+    path: '/cryptography',
+    label: 'Criptografía',
+    summary: 'Potencias modulares, teorema chino del resto y claves RSA',
+  },
+  {
+    path: '/source-coding',
+    label: 'Codificación de fuente',
+    short: 'Fuente',
+    summary:
+      'Desigualdad de Kraft, árboles de Huffman, codificación aritmética y Lempel-Ziv',
+  },
+  {
+    path: '/channels',
+    label: 'Capacidad de canal',
+    short: 'Canales',
+    summary: 'Información mutua, canales simétricos y teorema de Shannon',
+  },
+  {
+    path: '/block-codes',
+    label: 'Códigos de bloque',
+    short: 'Bloques',
+    summary:
+      'Distancia de Hamming, matrices generadora y de control de paridad, síndromes',
+  },
+  {
+    path: '/cyclic-codes',
+    label: 'Códigos cíclicos',
+    short: 'Cíclicos',
+    summary:
+      'División de polinomios, detección de errores y ciclos de registros LFSR',
+  },
+  {
+    path: '/convolutional-codes',
+    label: 'Códigos convolucionales',
+    short: 'Convolucionales',
+    summary:
+      'Diagramas de estados, decodificación de Viterbi en trellis y distancia libre',
+  },
+  {
+    path: '/practice',
+    label: 'Examen de práctica',
+    short: 'Práctica',
+    summary:
+      '24 preguntas aleatorias con la puntuación y penalización del examen',
+  },
+]
+
+const EN_ROUTES: readonly SiteRoute[] = [
   {
     path: '/entropy',
     label: 'Entropy',
@@ -53,3 +109,9 @@ export const lessonRoutes: readonly SiteRoute[] = [
     summary: '24 randomized questions with exam scoring and penalties',
   },
 ]
+
+export function lessonRoutesFor(locale: Locale): readonly SiteRoute[] {
+  return locale === 'es' ? ES_ROUTES : EN_ROUTES
+}
+
+export const lessonRoutes: readonly SiteRoute[] = ES_ROUTES

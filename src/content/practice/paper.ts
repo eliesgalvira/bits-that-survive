@@ -4,6 +4,7 @@ import { information } from '@/content/practice/information.ts'
 import type { Question, Template, Topic } from '@/content/practice/kit.ts'
 import { source } from '@/content/practice/source.ts'
 import { seeded } from '@/domain/random.ts'
+import type { Locale } from '@/lib/locale-context.ts'
 
 export const TEMPLATES: readonly Template[] = [
   ...information,
@@ -32,7 +33,11 @@ export type PaperQuestion = Question & {
 }
 
 /** The paper with this number: 16 true or false and 8 with four options, mixed. */
-export function paper(seed: number, scope: Scope): PaperQuestion[] {
+export function paper(
+  seed: number,
+  scope: Scope,
+  locale: Locale = 'es',
+): PaperQuestion[] {
   const rng = seeded(seed)
   const draw = (kind: Question['kind']) => {
     const chosen: Template[] = []
@@ -51,7 +56,7 @@ export function paper(seed: number, scope: Scope): PaperQuestion[] {
   }
   return rng
     .shuffle([...draw('truth'), ...draw('choice')])
-    .map((t) => ({ ...t.make(rng), id: t.id, topic: t.topic }))
+    .map((t) => ({ ...t.make(rng, locale), id: t.id, topic: t.topic }))
 }
 
 /** Points for a right answer. A wrong one costs 0.25, a blank nothing. */

@@ -12,18 +12,36 @@ import {
   shannonLengths,
 } from '@/domain/huffman.ts'
 import { kraft } from '@/domain/prefix.ts'
+import { num } from '@/lib/format.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 import { starts } from '@/lib/starts.ts'
 
 const SOURCES = [
-  { id: 'halves', label: 'Powers of 1/2', p: [1 / 2, 1 / 4, 1 / 8, 1 / 8] },
-  { id: 'uneven', label: 'Uneven', p: [0.45, 0.3, 0.13, 0.12] },
-  { id: 'skewed', label: 'Skewed', p: [0.8, 0.1, 0.06, 0.04] },
+  {
+    id: 'halves',
+    labelEn: 'Powers of 1/2',
+    labelEs: 'Potencias de 1/2',
+    p: [1 / 2, 1 / 4, 1 / 8, 1 / 8],
+  },
+  {
+    id: 'uneven',
+    labelEn: 'Uneven',
+    labelEs: 'Desigual',
+    p: [0.45, 0.3, 0.13, 0.12],
+  },
+  {
+    id: 'skewed',
+    labelEn: 'Skewed',
+    labelEs: 'Sesgada',
+    p: [0.8, 0.1, 0.06, 0.04],
+  },
 ]
-const FIRST = SOURCES[1] ?? { id: '', label: '', p: [1] }
+const FIRST = SOURCES[1] ?? { id: '', labelEn: '', labelEs: '', p: [1] }
 const MAX = 6
 const NAMES = 'ABCD'
 
 export function LengthBound() {
+  const { locale, t } = useLocale()
   const [source, setSource] = useState(FIRST)
   const [lengths, setLengths] = useState(() => shannonLengths(FIRST.p))
   const [ref, width] = useWidth<HTMLDivElement>(700)
@@ -53,23 +71,31 @@ export function LengthBound() {
     )
 
   return (
-    <Figure label="Code length against surprisal for each symbol">
+    <Figure
+      label={t(
+        'Longitud de palabra frente a información propia de cada símbolo',
+        'Code length against surprisal for each symbol',
+      )}
+    >
       <div className="space-y-3">
-        <ControlRow label="Source">
+        <ControlRow label={t('Fuente', 'Source')}>
           <Choice
-            label="Source"
+            label={t('Fuente', 'Source')}
             value={source.id}
             onChange={(id) => {
               const next = SOURCES.find((s) => s.id === id) ?? FIRST
               setSource(next)
               setLengths(shannonLengths(next.p))
             }}
-            options={SOURCES.map((s) => ({ value: s.id, label: s.label }))}
+            options={SOURCES.map((s) => ({
+              value: s.id,
+              label: locale === 'es' ? s.labelEs : s.labelEn,
+            }))}
           />
         </ControlRow>
-        <ControlRow label="Lengths">
+        <ControlRow label={t('Longitudes', 'Lengths')}>
           <Choice
-            label="Lengths"
+            label={t('Longitudes', 'Lengths')}
             value={
               same(best) ? 'huffman' : same(shannonLengths(p)) ? 'shannon' : ''
             }
@@ -88,7 +114,10 @@ export function LengthBound() {
           width={width}
           height={base + 26}
           role="img"
-          aria-label={`Gold columns show surprisal, outlined columns show code lengths ${lengths.join(', ')}`}
+          aria-label={t(
+            `Las columnas doradas muestran la información propia y las contorneadas las longitudes de código ${lengths.join(', ')}`,
+            `Gold columns show surprisal, outlined columns show code lengths ${lengths.join(', ')}`,
+          )}
         >
           {Array.from({ length: MAX + 1 }, (_, b) => (
             <g key={b}>
@@ -152,12 +181,17 @@ export function LengthBound() {
           <li key={i} className="flex items-center justify-between gap-1">
             <span className="whitespace-nowrap font-mono text-[0.82rem] sm:text-[0.9rem]">
               {NAMES[i]}{' '}
-              <span className="text-mute">{Number(v.toFixed(3))}</span>
+              <span className="text-mute">
+                {num(Number(v.toFixed(3)), locale)}
+              </span>
             </span>
             <span className="flex items-center gap-1">
               <button
                 type="button"
-                aria-label={`Shorten the word of ${NAMES[i]}`}
+                aria-label={t(
+                  `Acortar la palabra de ${NAMES[i]}`,
+                  `Shorten the word of ${NAMES[i]}`,
+                )}
                 disabled={lengths[i] === 1}
                 onClick={() => set(i, -1)}
                 className="inline-flex size-8 sm:size-9 cursor-pointer items-center justify-center rounded-sm border border-rule-strong bg-paper enabled:hover:border-ink disabled:cursor-default disabled:opacity-40"
@@ -169,7 +203,10 @@ export function LengthBound() {
               </span>
               <button
                 type="button"
-                aria-label={`Lengthen the word of ${NAMES[i]}`}
+                aria-label={t(
+                  `Alargar la palabra de ${NAMES[i]}`,
+                  `Lengthen the word of ${NAMES[i]}`,
+                )}
                 disabled={lengths[i] === MAX}
                 onClick={() => set(i, 1)}
                 className="inline-flex size-8 sm:size-9 cursor-pointer items-center justify-center rounded-sm border border-rule-strong bg-paper enabled:hover:border-ink disabled:cursor-default disabled:opacity-40"
@@ -183,11 +220,11 @@ export function LengthBound() {
       <Readouts
         className="mt-5 border-t border-rule pt-4"
         items={[
-          { tex: 'H', value: h.toFixed(3), unit: 'bits' },
+          { tex: 'H', value: num(h.toFixed(3), locale), unit: 'bits' },
           {
             tex: '\\bar l',
-            value: mean.toFixed(3),
-            unit: 'bits/sym',
+            value: num(mean.toFixed(3), locale),
+            unit: t('bits/símb.', 'bits/sym'),
           },
           {
             tex: '\\sum 2^{-l_i}',
@@ -200,7 +237,7 @@ export function LengthBound() {
             ? [
                 {
                   tex: 'H/\\bar l',
-                  value: efficiency(p, lengths).toFixed(3),
+                  value: num(efficiency(p, lengths).toFixed(3), locale),
                   emphasis: true,
                 },
               ]
@@ -210,14 +247,19 @@ export function LengthBound() {
       <p className="mt-3 min-h-[1.6em] text-base" aria-live="polite">
         {!possible ? (
           <span className="text-wrong">
-            Kraft sum exceeds 1, so no uniquely decodable code exists with these
-            lengths.
+            {t(
+              'La suma de Kraft supera 1, así que no existe ningún código de decodificación única con estas longitudes.',
+              'Kraft sum exceeds 1, so no uniquely decodable code exists with these lengths.',
+            )}
           </span>
         ) : (
           mean > h + 1e-9 &&
           same(best) && (
             <MathText
-              text={`Optimal symbol-by-symbol code, still ${(mean - h).toFixed(3)} bits above $H$.`}
+              text={t(
+                `Código óptimo símbolo a símbolo, todavía ${(mean - h).toFixed(3).replace('.', ',')} bits por encima de $H$.`,
+                `Optimal symbol-by-symbol code, still ${(mean - h).toFixed(3)} bits above $H$.`,
+              )}
             />
           )
         )}

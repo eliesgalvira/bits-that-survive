@@ -10,15 +10,16 @@ import {
   suffixSets,
 } from '@/domain/prefix.ts'
 import { cn } from '@/lib/cn.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 const DEPTH: Record<string, number> = { '2': 4, '3': 2 }
 
 const EXAMPLES = [
-  { value: '0.10.110.111', label: 'Complete' },
-  { value: '00.01.10', label: 'Incomplete' },
-  { value: '0.01.011.0111', label: 'Delayed' },
-  { value: '0.01.11', label: 'Suffix-free' },
-  { value: '0.10.011.100', label: 'Ambiguous' },
+  { value: '0.10.110.111', labelEn: 'Complete', labelEs: 'Completo' },
+  { value: '00.01.10', labelEn: 'Incomplete', labelEs: 'Incompleto' },
+  { value: '0.01.011.0111', labelEn: 'Delayed', labelEs: 'Con retardo' },
+  { value: '0.01.11', labelEn: 'Suffix-free', labelEs: 'Sin sufijos' },
+  { value: '0.10.011.100', labelEn: 'Ambiguous', labelEs: 'Ambiguo' },
 ]
 
 /** Words from the URL, kept only when they are nodes of the tree shown. */
@@ -35,6 +36,7 @@ function parseWords(text: string, arity: number, depth: number): string[] {
 }
 
 export function CodeTree() {
+  const { locale, t } = useLocale()
   const [params, setParams] = useLessonParams({
     code: '0.10.110.111',
     d: '2',
@@ -62,11 +64,16 @@ export function CodeTree() {
   const free = shortestFree(words, arity)
 
   return (
-    <Figure label="Code words on a tree of prefixes">
+    <Figure
+      label={t(
+        'Palabras código en un árbol de prefijos',
+        'Code words on a tree of prefixes',
+      )}
+    >
       <div className="mb-5 space-y-3">
-        <ControlRow label="Digits">
+        <ControlRow label={t('Dígitos', 'Digits')}>
           <Choice
-            label="Digits"
+            label={t('Dígitos', 'Digits')}
             value={arity}
             onChange={(d) =>
               setParams({
@@ -81,13 +88,13 @@ export function CodeTree() {
           />
         </ControlRow>
         {arity === 2 && (
-          <ControlRow label="Code">
+          <ControlRow label={t('Código', 'Code')}>
             <Choice
-              label="Example code"
+              label={t('Código de ejemplo', 'Example code')}
               value={words.join('.')}
               onChange={(code) => setParams({ code })}
               options={EXAMPLES.map((e) => ({
-                ...e,
+                label: locale === 'es' ? e.labelEs : e.labelEn,
                 value: e.value.split('.').sort().join('.'),
               }))}
             />
@@ -95,7 +102,13 @@ export function CodeTree() {
         )}
       </div>
 
-      <div role="group" aria-label="Prefix tree, one row per word length">
+      <div
+        role="group"
+        aria-label={t(
+          'Árbol de prefijos, una fila por cada longitud de palabra',
+          'Prefix tree, one row per word length',
+        )}
+      >
         {Array.from({ length: depth }, (_, level) => {
           const length = level + 1
           const count = arity ** length
@@ -122,7 +135,10 @@ export function CodeTree() {
                     key={word}
                     type="button"
                     aria-pressed={chosen}
-                    aria-label={`Word ${word}${chosen ? ', in the code' : under === undefined ? '' : `, blocked by ${under}`}`}
+                    aria-label={t(
+                      `Palabra ${word}${chosen ? ', en el código' : under === undefined ? '' : `, bloqueada por ${under}`}`,
+                      `Word ${word}${chosen ? ', in the code' : under === undefined ? '' : `, blocked by ${under}`}`,
+                    )}
                     onClick={() => toggle(word)}
                     className={cn(
                       'h-11 min-w-0 cursor-pointer border-b border-r border-rule font-mono text-[0.82rem] transition-colors first:border-l hover:outline-2 hover:-outline-offset-2 hover:outline-ink',
@@ -156,18 +172,36 @@ export function CodeTree() {
                   : `${sum.num}/${sum.den}`,
               emphasis: sum.value <= 1,
             },
-            { tex: '\\text{words}', value: words.length },
+            {
+              tex: t('\\text{palabras}', '\\text{words}'),
+              value: words.length,
+            },
           ]}
         />
         <div aria-live="polite" className="max-w-[34rem] leading-snug">
           {words.length === 0 ? (
-            <p>Select a node to add a code word.</p>
+            <p>
+              {t(
+                'Pulsa un nodo para añadir una palabra código.',
+                'Select a node to add a code word.',
+              )}
+            </p>
           ) : clash === null ? (
             <>
-              <p className="folio text-known">Instantaneous</p>
+              <p className="folio text-known">
+                {t('Instantáneo', 'Instantaneous')}
+              </p>
               <p className="mt-1">
                 {free === null ? (
-                  'The tree is full. Any new word would clash with an existing prefix.'
+                  t(
+                    'El árbol está completo. Cualquier palabra nueva chocaría con un prefijo ya elegido.',
+                    'The tree is full. Any new word would clash with an existing prefix.',
+                  )
+                ) : locale === 'es' ? (
+                  <>
+                    Queda hueco para más palabras. El nodo libre más corto es{' '}
+                    <Word>{free}</Word> (longitud {free.length}).
+                  </>
                 ) : (
                   <>
                     Room remains for more words. Shortest free node is{' '}
@@ -178,21 +212,34 @@ export function CodeTree() {
             </>
           ) : twice === null ? (
             <>
-              <p className="folio text-gold-ink">Uniquely decodable</p>
+              <p className="folio text-gold-ink">
+                {t('De decodificación única', 'Uniquely decodable')}
+              </p>
               <p className="mt-1">
-                <Word>{clash[0]}</Word> is a prefix of <Word>{clash[1]}</Word>,
-                so the decoder must look ahead, yet every encoded string still
-                has a single reading.
+                {locale === 'es' ? (
+                  <>
+                    <Word>{clash[0]}</Word> es prefijo de{' '}
+                    <Word>{clash[1]}</Word>, así que el decodificador debe leer
+                    más adelante, pero cada secuencia codificada sigue teniendo
+                    una sola lectura.
+                  </>
+                ) : (
+                  <>
+                    <Word>{clash[0]}</Word> is a prefix of{' '}
+                    <Word>{clash[1]}</Word>, so the decoder must look ahead, yet
+                    every encoded string still has a single reading.
+                  </>
+                )}
               </p>
             </>
           ) : (
             <>
-              <p className="folio text-wrong">Ambiguous</p>
+              <p className="folio text-wrong">{t('Ambiguo', 'Ambiguous')}</p>
               <p className="mt-1">
-                <Word>{twice.text}</Word> parses as{' '}
+                <Word>{twice.text}</Word> {t('se puede leer como', 'parses as')}{' '}
                 {twice.parses.map((parse, i) => (
                   <span key={i}>
-                    {i === 1 && ' or '}
+                    {i === 1 && t(' o ', ' or ')}
                     {parse.map((w, j) => (
                       <span key={j}>
                         {j > 0 && ' '}
@@ -214,12 +261,13 @@ export function CodeTree() {
 
 /** The suffix test, one line per set. */
 function Suffixes({ words }: { readonly words: readonly string[] }) {
+  const { locale, t } = useLocale()
   const sets = suffixSets(words)
   const last = sets.at(-1) ?? []
   const hit = last.find((w) => words.includes(w))
   return (
     <div className="mt-5 border-t border-rule pt-4">
-      <p className="folio">Suffix test</p>
+      <p className="folio">{t('Test de sufijos', 'Suffix test')}</p>
       <ol className="mt-1.5 space-y-0.5 font-mono text-[0.95rem]">
         {sets.map((set, i) => (
           <li key={i} className="flex gap-x-3">
@@ -245,13 +293,26 @@ function Suffixes({ words }: { readonly words: readonly string[] }) {
       </ol>
       <p className="mt-1.5 max-w-[42rem] leading-snug">
         {hit !== undefined ? (
-          <>
-            <Word>{hit}</Word> is a code word, so some string has two parses.
-          </>
+          locale === 'es' ? (
+            <>
+              <Word>{hit}</Word> es una palabra código, así que existe alguna
+              secuencia con dos decodificaciones.
+            </>
+          ) : (
+            <>
+              <Word>{hit}</Word> is a code word, so some string has two parses.
+            </>
+          )
         ) : last.length === 0 ? (
-          'The suffix set is empty, so the code is uniquely decodable.'
+          t(
+            'El conjunto de sufijos queda vacío, así que el código es de decodificación única.',
+            'The suffix set is empty, so the code is uniquely decodable.',
+          )
         ) : (
-          'A suffix set repeats without hitting any code word, so the code is uniquely decodable.'
+          t(
+            'Un conjunto de sufijos se repite sin alcanzar ninguna palabra código, así que el código es de decodificación única.',
+            'A suffix set repeats without hitting any code word, so the code is uniquely decodable.',
+          )
         )}
       </p>
     </div>

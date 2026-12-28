@@ -9,25 +9,33 @@ import {
   type Scope,
 } from '@/content/practice/paper.ts'
 import { seeded } from '@/domain/random.ts'
+import type { Locale } from '@/lib/locale-context.ts'
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i + 1)
 
 describe.each(TEMPLATES.map((t) => [t.id, t] as const))('%s', (_, template) => {
-  const made = SEEDS.map((s) => template.make(seeded(s)))
+  const madeEs = SEEDS.map((s) => template.make(seeded(s), 'es'))
+  const madeEn = SEEDS.map((s) => template.make(seeded(s), 'en'))
 
-  it('has distinct options and a valid answer', () => {
-    for (const q of made) {
+  it('has distinct options, a valid answer, and identical answers across locales', () => {
+    madeEs.forEach((q, i) => {
+      const qEn = madeEn[i]
       expect(q.options).toHaveLength(q.kind === 'truth' ? 2 : 4)
       expect(new Set(q.options).size).toBe(q.options.length)
       expect(q.options[q.answer]).toBeDefined()
       if (q.kind === 'choice') expect(q.options).toContain(NONE)
-    }
+      expect(qEn?.statement).toBe(q.statement)
+      expect(qEn?.options).toEqual(q.options)
+      expect(qEn?.answer).toBe(q.answer)
+    })
   })
 
-  it('shows clean numbers and valid math', () => {
-    for (const q of made) {
+  it('shows clean numbers and valid math in both locales', () => {
+    for (const q of [...madeEs, ...madeEn]) {
       for (const text of [q.statement, q.why, ...q.options]) {
         expect(text).not.toMatch(/NaN|undefined|Infinity|null|\d\.\d{7}/)
+        expect(text).not.toContain('—')
+        expect(text).not.toContain('·')
         const parts = text.split('$')
         expect(parts.length % 2).toBe(1)
         parts
@@ -39,7 +47,7 @@ describe.each(TEMPLATES.map((t) => [t.id, t] as const))('%s', (_, template) => {
 })
 
 describe.each<Scope>(['all', 'coding'])('a %s paper', (scope) => {
-  const papers = SEEDS.map((s) => paper(s, scope))
+  const papers = SEEDS.map((s) => paper(s, scope, 'es'))
 
   it('has the shape of the exam and is worth 10 points', () => {
     for (const p of papers) {
@@ -50,9 +58,16 @@ describe.each<Scope>(['all', 'coding'])('a %s paper', (scope) => {
     }
   })
 
-  it('is the same paper for the same number', () => {
-    expect(paper(7, scope)).toEqual(paper(7, scope))
-    expect(paper(7, scope)).not.toEqual(paper(8, scope))
+  it('is the same paper for the same number across locales', () => {
+    for (const locale of ['es', 'en'] satisfies readonly Locale[]) {
+      expect(paper(7, scope, locale)).toEqual(paper(7, scope, locale))
+      expect(paper(7, scope, locale)).not.toEqual(paper(8, scope, locale))
+    }
+    const es = paper(7, scope, 'es')
+    const en = paper(7, scope, 'en')
+    expect(es.map((q) => [q.id, q.answer, q.options])).toEqual(
+      en.map((q) => [q.id, q.answer, q.options]),
+    )
   })
 
   it('mixes true with false, and uses every position', () => {

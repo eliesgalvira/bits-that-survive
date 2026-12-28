@@ -1,5 +1,6 @@
 import { cn } from '@/lib/cn.ts'
 import type { Bit } from '@/domain/gf2.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 export type BitTone =
   | 'plain'
@@ -40,6 +41,7 @@ export function BitRow({
   readonly small?: boolean
   readonly className?: string
 }) {
+  const { t } = useLocale()
   const cell = cn(
     'inline-flex shrink-0 items-center justify-center border font-mono tabular-nums',
     small ? 'size-6 text-[0.8rem]' : 'h-10 w-8 text-base sm:w-9',
@@ -64,7 +66,10 @@ export function BitRow({
           <button
             key={i}
             type="button"
-            aria-label={`${label}, position ${i + 1}: ${b ?? 'erased'}`}
+            aria-label={t(
+              `${label}, posición ${i + 1}: ${b ?? 'borrado'}`,
+              `${label}, position ${i + 1}: ${b ?? 'erased'}`,
+            )}
             onClick={() => onFlip(i)}
             className={cn(look, 'cursor-pointer hover:border-ink')}
           >

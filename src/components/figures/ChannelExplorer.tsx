@@ -15,57 +15,88 @@ import {
   type ChannelMatrix,
 } from '@/domain/channel.ts'
 import { entropyTerm, sum } from '@/domain/entropy.ts'
+import { num } from '@/lib/format.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 type Kind = {
-  readonly label: string
-  readonly param: string
+  readonly labelEn: string
+  readonly labelEs: string
+  readonly paramEn: string
+  readonly paramEs: string
   readonly max: number
   readonly matrix: (p: number) => ChannelMatrix
   readonly outputs: readonly string[]
-  readonly formula: string
-  readonly note: string
+  readonly formulaEn: string
+  readonly formulaEs: string
+  readonly noteEn: string
+  readonly noteEs: string
 }
 
 const KINDS: Record<string, Kind> = {
   bsc: {
-    label: 'BSC',
-    param: 'Flip probability $p$',
+    labelEn: 'BSC',
+    labelEs: 'BSC',
+    paramEn: 'Flip probability $p$',
+    paramEs: 'Probabilidad de error $p$',
     max: 1,
     matrix: bsc,
     outputs: ['0', '1'],
-    formula: 'C=1-h(p)',
-    note: 'Both rows contain $1-p$ and $p$, so $H(Y\\mid X)=h(p)$ for every input. Only $H(Y)$ varies, peaking at 1 bit for a uniform input. For $p>0.5$, flipping every received bit reduces the error probability to $1-p$, which is why the capacity curve is symmetric around $p=0.5$.',
+    formulaEn: 'C=1-h(p)',
+    formulaEs: 'C=1-h(p)',
+    noteEn:
+      'Both rows contain $1-p$ and $p$, so $H(Y\\mid X)=h(p)$ for every input. Only $H(Y)$ varies, peaking at 1 bit for a uniform input. For $p>0.5$, flipping every received bit reduces the error probability to $1-p$, which is why the capacity curve is symmetric around $p=0.5$.',
+    noteEs:
+      'Ambas filas contienen $1-p$ y $p$, así que $H(Y\\mid X)=h(p)$ para cualquier entrada. Solo cambia $H(Y)$, que alcanza 1 bit con entrada uniforme. Para $p>0{,}5$, invertir todos los bits recibidos rebaja la probabilidad de error a $1-p$, por lo que la curva de capacidad es simétrica respecto a $p=0{,}5$.',
   },
   bec: {
-    label: 'BEC',
-    param: 'Erasure probability $p$',
+    labelEn: 'BEC',
+    labelEs: 'BEC',
+    paramEn: 'Erasure probability $p$',
+    paramEs: 'Probabilidad de borrón $p$',
     max: 1,
     matrix: bec,
     outputs: ['0', '?', '1'],
-    formula: 'C=1-p',
-    note: 'Every non-erased bit arrives intact and the receiver knows which positions were erased, so a fraction $1-p$ of transmitted bits gets through.',
+    formulaEn: 'C=1-p',
+    formulaEs: 'C=1-p',
+    noteEn:
+      'Every non-erased bit arrives intact and the receiver knows which positions were erased, so a fraction $1-p$ of transmitted bits gets through.',
+    noteEs:
+      'Todo bit no borrado llega intacto y el receptor sabe qué posiciones se han borrado, así que atraviesa el canal una fracción $1-p$ de los bits enviados.',
   },
   series: {
-    label: 'Cascaded BSC',
-    param: 'Flip probability $p$ each',
+    labelEn: 'Cascaded BSC',
+    labelEs: 'BSC en cascada',
+    paramEn: 'Flip probability $p$ each',
+    paramEs: 'Probabilidad de error $p$ en cada uno',
     max: 1,
     matrix: (p) => inSeries(bsc(p), bsc(p)),
     outputs: ['0', '1'],
-    formula: 'C=1-h(2p(1-p))',
-    note: 'A bit comes out flipped when exactly one stage flips it, giving effective error $p_1(1-p_2)+(1-p_1)p_2$. Two flips cancel.',
+    formulaEn: 'C=1-h(2p(1-p))',
+    formulaEs: 'C=1-h(2p(1-p))',
+    noteEn:
+      'A bit comes out flipped when exactly one stage flips it, giving effective error $p_1(1-p_2)+(1-p_1)p_2$. Two flips cancel.',
+    noteEs:
+      'Un bit sale invertido cuando lo altera exactamente una de las dos etapas, dando una probabilidad efectiva $p_1(1-p_2)+(1-p_1)p_2$. Dos inversiones se cancelan.',
   },
   ternary: {
-    label: 'Ternary symmetric',
-    param: 'Error probability $p$',
+    labelEn: 'Ternary symmetric',
+    labelEs: 'Ternario simétrico',
+    paramEn: 'Error probability $p$',
+    paramEs: 'Probabilidad de error $p$',
     max: 1,
     matrix: (p) => symmetric(3, p),
     outputs: ['0', '1', '2'],
-    formula: 'C=\\log_2 3-H(\\text{row})',
-    note: 'Each row permutes $(1-p,\\frac p2,\\frac p2)$. Capacity equals $\\log_2 3 - H(\\text{row})$ and drops to 0 at $p=\\frac23$, where all rows become uniform.',
+    formulaEn: 'C=\\log_2 3-H(\\text{row})',
+    formulaEs: 'C=\\log_2 3-H(\\text{fila})',
+    noteEn:
+      'Each row permutes $(1-p,\\frac p2,\\frac p2)$. Capacity equals $\\log_2 3 - H(\\text{row})$ and drops to 0 at $p=\\frac23$, where all rows become uniform.',
+    noteEs:
+      'Cada fila permuta $(1-p,\\frac p2,\\frac p2)$. La capacidad vale $\\log_2 3 - H(\\text{fila})$ y cae a 0 en $p=\\frac23$, donde todas las filas quedan uniformes.',
   },
 }
 
 export function ChannelExplorer() {
+  const { locale, t } = useLocale()
   const [id, setId] = useLessonParam('channel', 'bsc')
   const [p, setP] = useState(0.1)
   const [q, setQ] = useState(0.8)
@@ -105,18 +136,23 @@ export function ChannelExplorer() {
   const best = 1 / inputs
 
   return (
-    <Figure label="A channel and the information that crosses it">
+    <Figure
+      label={t(
+        'Un canal y la información que lo atraviesa',
+        'A channel and the information that crosses it',
+      )}
+    >
       <Choice
-        label="Channel"
+        label={t('Canal', 'Channel')}
         value={id}
         onChange={setId}
         options={Object.entries(KINDS).map(([value, k]) => ({
           value,
-          label: k.label,
+          label: locale === 'es' ? k.labelEs : k.labelEn,
         }))}
       />
       <p className="mt-4 max-w-[46rem]">
-        <MathText text={kind.note} />
+        <MathText text={locale === 'es' ? kind.noteEs : kind.noteEn} />
       </p>
       <div
         ref={ref}
@@ -126,7 +162,10 @@ export function ChannelExplorer() {
           width={dw}
           height={dh}
           role="img"
-          aria-label={`Channel matrix rows ${w.map((r) => r.map((v) => v.toFixed(2)).join(' ')).join(', ')}`}
+          aria-label={t(
+            `Filas de la matriz del canal: ${w.map((r) => r.map((v) => v.toFixed(2)).join(' ')).join(', ')}`,
+            `Channel matrix rows ${w.map((r) => r.map((v) => v.toFixed(2)).join(' ')).join(', ')}`,
+          )}
         >
           {w.map((r, i) =>
             r.map((v, j) =>
@@ -155,7 +194,7 @@ export function ChannelExplorer() {
                 {i}
               </text>
               <text x={0} y={row(i, inputs) + 13} className="fig-text-sm">
-                {(px[i] ?? 0).toFixed(2)}
+                {num((px[i] ?? 0).toFixed(2), locale)}
               </text>
             </g>
           ))}
@@ -181,7 +220,7 @@ export function ChannelExplorer() {
                 textAnchor="end"
                 className="fig-text-sm"
               >
-                {(py[j] ?? 0).toFixed(2)}
+                {num((py[j] ?? 0).toFixed(2), locale)}
               </text>
             </g>
           ))}
@@ -190,7 +229,10 @@ export function ChannelExplorer() {
           width={cw}
           height={top + plotH + 36}
           role="img"
-          aria-label={`Mutual information against the probability of sending 0. Now ${info.toFixed(3)} bits, at most ${capacity.toFixed(3)}`}
+          aria-label={t(
+            `Información mutua frente a la probabilidad de enviar 0. Ahora ${info.toFixed(3)} bits, máximo ${capacity.toFixed(3)}`,
+            `Mutual information against the probability of sending 0. Now ${info.toFixed(3)} bits, at most ${capacity.toFixed(3)}`,
+          )}
         >
           {[0, 0.5, 1, ...(inputs === 3 ? [1.5] : [])].map((v) => (
             <g key={v}>
@@ -207,7 +249,7 @@ export function ChannelExplorer() {
                 textAnchor="end"
                 className="fig-text-sm"
               >
-                {v}
+                {num(v, locale)}
               </text>
             </g>
           ))}
@@ -237,7 +279,7 @@ export function ChannelExplorer() {
             }}
             fontWeight={600}
           >
-            C = {capacity.toFixed(3)}
+            C = {num(capacity.toFixed(3), locale)}
           </text>
           <circle
             cx={cx(q)}
@@ -276,30 +318,33 @@ export function ChannelExplorer() {
       <div className="mt-5 grid gap-x-10 gap-y-2 border-t border-rule pt-4 sm:grid-cols-2">
         <Slider
           id="channel-p"
-          label={kind.param}
+          label={locale === 'es' ? kind.paramEs : kind.paramEn}
           min={0}
           max={kind.max}
           step={0.01}
           value={p}
           onChange={setP}
-          display={p.toFixed(2)}
+          display={num(p.toFixed(2), locale)}
         />
         <Slider
           id="channel-q"
-          label="Input $P(X=0)$"
+          label={t('Entrada $P(X=0)$', 'Input $P(X=0)$')}
           min={0}
           max={1}
           step={0.01}
           value={q}
           onChange={setQ}
-          display={q.toFixed(2)}
+          display={num(q.toFixed(2), locale)}
         />
       </div>
       <div className="mt-4">
         <div
           className="flex h-7 bg-rule/60"
           role="img"
-          aria-label={`Of ${hY.toFixed(3)} bits received, ${info.toFixed(3)} come from the input and ${(hY - info).toFixed(3)} from the noise`}
+          aria-label={t(
+            `De ${num(hY.toFixed(3), 'es')} bits recibidos, ${num(info.toFixed(3), 'es')} provienen de la entrada y ${num((hY - info).toFixed(3), 'es')} del ruido`,
+            `Of ${hY.toFixed(3)} bits received, ${info.toFixed(3)} come from the input and ${(hY - info).toFixed(3)} from the noise`,
+          )}
         >
           <div
             className="bg-known"
@@ -315,17 +360,21 @@ export function ChannelExplorer() {
           items={[
             {
               tex: '\\htmlClass{text-known}{I(X;Y)}',
-              value: info.toFixed(3),
+              value: num(info.toFixed(3), locale),
               unit: 'bits',
               emphasis: true,
             },
             {
               tex: '\\htmlClass{text-gold-ink}{H(Y\\mid X)}',
-              value: (hY - info).toFixed(3),
+              value: num((hY - info).toFixed(3), locale),
               unit: 'bits',
             },
-            { tex: 'H(Y)', value: hY.toFixed(3), unit: 'bits' },
-            { tex: kind.formula, value: capacity.toFixed(3), unit: 'bits' },
+            { tex: 'H(Y)', value: num(hY.toFixed(3), locale), unit: 'bits' },
+            {
+              tex: locale === 'es' ? kind.formulaEs : kind.formulaEn,
+              value: num(capacity.toFixed(3), locale),
+              unit: 'bits',
+            },
           ]}
         />
       </div>

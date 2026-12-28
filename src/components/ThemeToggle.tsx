@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Moon, Sun } from 'lucide-react'
+import { useLocale } from '@/lib/locale-context.ts'
 
 type Theme = 'dark' | 'light'
 
@@ -37,6 +38,7 @@ function applyTheme(theme: Theme) {
 }
 
 export function ThemeToggle() {
+  const { t } = useLocale()
   const [theme, setTheme] = useState<Theme>(readTheme)
 
   useEffect(() => {
@@ -54,7 +56,9 @@ export function ThemeToggle() {
   }, [])
 
   const dark = theme === 'dark'
-  const label = dark ? 'Switch to light theme' : 'Switch to dark theme'
+  const label = dark
+    ? t('Cambiar a tema claro', 'Switch to light theme')
+    : t('Cambiar a tema oscuro', 'Switch to dark theme')
 
   return (
     <button

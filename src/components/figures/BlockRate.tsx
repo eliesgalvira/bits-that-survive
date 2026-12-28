@@ -5,10 +5,13 @@ import { useWidth } from '@/components/useWidth.ts'
 import { binaryEntropy } from '@/domain/entropy.ts'
 import { averageLength, extension, huffman } from '@/domain/huffman.ts'
 import { cn } from '@/lib/cn.ts'
+import { num } from '@/lib/format.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 const SIZES = [1, 2, 3, 4, 5, 6, 7, 8]
 
 export function BlockRate() {
+  const { locale, t } = useLocale()
   const [p, setP] = useState(0.8)
   const [ref, width] = useWidth<HTMLDivElement>(700)
   const h = binaryEntropy(p)
@@ -29,7 +32,12 @@ export function BlockRate() {
   ].join(' ')
 
   return (
-    <Figure label="Binary digits per symbol when blocks are coded together">
+    <Figure
+      label={t(
+        'Dígitos binarios por símbolo al codificar por bloques',
+        'Binary digits per symbol when blocks are coded together',
+      )}
+    >
       <Slider
         id="block-p"
         label="$p(A)$"
@@ -38,14 +46,17 @@ export function BlockRate() {
         step={0.01}
         value={p}
         onChange={setP}
-        display={p.toFixed(2)}
+        display={num(p.toFixed(2), locale)}
       />
       <div ref={ref} className="mt-3 min-w-0">
         <svg
           width={width}
           height={top + plot + 42}
           role="img"
-          aria-label={`Entropy ${h.toFixed(3)} bits. Digits per symbol for blocks of 1 to 8: ${rates.map((r) => r.toFixed(3)).join(', ')}`}
+          aria-label={t(
+            `Entropía ${num(h.toFixed(3), 'es')} bits. Dígitos por símbolo para bloques de 1 a 8: ${rates.map((r) => num(r.toFixed(3), 'es')).join('; ')}`,
+            `Entropy ${h.toFixed(3)} bits. Digits per symbol for blocks of 1 to 8: ${rates.map((r) => r.toFixed(3)).join(', ')}`,
+          )}
         >
           <polygon points={band} fill="var(--gold-wash)" />
           {[0, 0.5, 1, 1.5, 2].map((v) => (
@@ -63,7 +74,7 @@ export function BlockRate() {
                 textAnchor="end"
                 className="fig-text-sm"
               >
-                {v}
+                {num(v, locale)}
               </text>
             </g>
           ))}
@@ -82,7 +93,7 @@ export function BlockRate() {
             className="fig-text"
             style={{ fill: 'var(--known)' }}
           >
-            H = {h.toFixed(3)}
+            H = {num(h.toFixed(3), locale)}
           </text>
           <text
             x={x(2) + 6}
@@ -118,7 +129,7 @@ export function BlockRate() {
             textAnchor="middle"
             className="fig-text-sm"
           >
-            block length n
+            {t('longitud del bloque n', 'block length n')}
           </text>
         </svg>
       </div>
@@ -126,9 +137,15 @@ export function BlockRate() {
         <thead>
           <tr className="text-left text-mute">
             <th className="py-2 font-normal">n</th>
-            <th className="py-2 text-right font-normal">code words</th>
-            <th className="py-2 text-right font-normal">bits/sym</th>
-            <th className="py-2 text-right font-normal">efficiency</th>
+            <th className="py-2 text-right font-normal">
+              {t('palabras código', 'code words')}
+            </th>
+            <th className="py-2 text-right font-normal">
+              {t('bits/símb.', 'bits/sym')}
+            </th>
+            <th className="py-2 text-right font-normal">
+              {t('eficiencia', 'efficiency')}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -140,10 +157,10 @@ export function BlockRate() {
               <td className="py-1.5">{n}</td>
               <td className="py-1.5 text-right">{2 ** n}</td>
               <td className="py-1.5 text-right">
-                {(rates[i] ?? 0).toFixed(3)}
+                {num((rates[i] ?? 0).toFixed(3), locale)}
               </td>
               <td className="py-1.5 text-right">
-                {(h / (rates[i] ?? 1)).toFixed(3)}
+                {num((h / (rates[i] ?? 1)).toFixed(3), locale)}
               </td>
             </tr>
           ))}

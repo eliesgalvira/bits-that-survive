@@ -10,6 +10,7 @@ import {
   phi,
   powerWalk,
 } from '@/domain/modular.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 const P = 3
 const Q = 5
@@ -21,6 +22,7 @@ const UNITS = Array.from({ length: N }, (_, t) => t).filter(
 type Mode = 'count' | 'powers'
 
 export function CrtGrid() {
+  const { locale, t: tr } = useLocale()
   const [mode, setMode] = useState<Mode>('count')
   const [t, setT] = useState(8)
   const [a, setA] = useState(2)
@@ -43,14 +45,29 @@ export function CrtGrid() {
   const ordN = multiplicativeOrder(a, N) ?? 0
 
   return (
-    <Figure label="Numbers modulo 15 placed by their remainders modulo 3 and modulo 5">
+    <Figure
+      label={tr(
+        'Números módulo 15 colocados según sus restos módulo 3 y módulo 5',
+        'Numbers modulo 15 placed by their remainders modulo 3 and modulo 5',
+      )}
+    >
       <div className="grid items-center gap-6 md:grid-cols-[1.15fr_1fr]">
         <div ref={ref} className="flex min-w-0 justify-center">
           <svg
             width={w}
             height={h}
             role="img"
-            aria-label={`Residues modulo 15. ${mode === 'count' ? `${t} lands in row ${t % P}, column ${t % Q}.` : `Powers of ${a} visit ${sequence.join(', ')} then return to 1.`}`}
+            aria-label={
+              mode === 'count'
+                ? tr(
+                    `Restos módulo 15. ${t} cae en la fila ${t % P}, columna ${t % Q}.`,
+                    `Residues modulo 15. ${t} lands in row ${t % P}, column ${t % Q}.`,
+                  )
+                : tr(
+                    `Restos módulo 15. Las potencias de ${a} recorren ${sequence.join(', ')} y vuelven a 1.`,
+                    `Residues modulo 15. Powers of ${a} visit ${sequence.join(', ')} then return to 1.`,
+                  )
+            }
           >
             <defs>
               <pattern
@@ -87,7 +104,7 @@ export function CrtGrid() {
               textAnchor="middle"
               className="fig-text-sm"
             >
-              column = t mod 5
+              {tr('columna = t mod 5', 'column = t mod 5')}
             </text>
             <text
               x={14}
@@ -96,7 +113,7 @@ export function CrtGrid() {
               className="fig-text-sm"
               transform={`rotate(-90 14 ${top + (cell * P) / 2})`}
             >
-              row = t mod 3
+              {tr('fila = t mod 3', 'row = t mod 3')}
             </text>
             {Array.from({ length: Q }, (_, c) => (
               <text
@@ -211,23 +228,38 @@ export function CrtGrid() {
           {mode === 'count' ? (
             <>
               <div className="folio text-focus">
-                Row {t % P}, column {t % Q}
+                {tr(
+                  `Fila ${t % P}, columna ${t % Q}`,
+                  `Row ${t % P}, column ${t % Q}`,
+                )}
               </div>
               <p className="mt-2 leading-snug">
                 {t === N
-                  ? '15 wraps back to (0, 0), the first time both remainders return to 0 together.'
-                  : `Rows repeat every ${P} steps and columns every ${Q} steps, so every integer from 0 to ${N - 1} gets its own cell.`}
+                  ? tr(
+                      'El 15 vuelve a (0, 0), la primera vez que ambos restos regresan a 0 a la vez.',
+                      '15 wraps back to (0, 0), the first time both remainders return to 0 together.',
+                    )
+                  : tr(
+                      `Las filas se repiten cada ${P} pasos y las columnas cada ${Q}, así que cada entero de 0 a ${N - 1} ocupa su propia casilla.`,
+                      `Rows repeat every ${P} steps and columns every ${Q} steps, so every integer from 0 to ${N - 1} gets its own cell.`,
+                    )}
               </p>
               <p className="mt-4 leading-snug">
                 <MathText
-                  text={`Hatched cells share a factor with 15 and have no inverse. Only the ${phi(N)} unhatched cells belong to $\\mathbb{Z}_{15}^*$.`}
+                  text={tr(
+                    `Las casillas rayadas comparten un factor con 15 y no tienen inverso. Solo las ${phi(N)} casillas libres pertenecen a $\\mathbb{Z}_{15}^*$.`,
+                    `Hatched cells share a factor with 15 and have no inverse. Only the ${phi(N)} unhatched cells belong to $\\mathbb{Z}_{15}^*$.`,
+                  )}
                 />
               </p>
             </>
           ) : (
             <>
               <div className="folio text-known">
-                Powers of {a} modulo {N}
+                {tr(
+                  `Potencias de ${a} módulo ${N}`,
+                  `Powers of ${a} modulo ${N}`,
+                )}
               </div>
               <table className="mt-2 w-full table-fixed text-center font-mono text-sm">
                 <tbody>
@@ -256,14 +288,21 @@ export function CrtGrid() {
                 </tbody>
               </table>
               <p className="mt-4 leading-snug">
-                Both remainders return to 1 together after{' '}
                 <MathText
-                  text={`$\\operatorname{lcm}(${ordP},${ordQ})=${ordN}$`}
-                />{' '}
-                {ordN === 1 ? 'step' : 'steps'}.
+                  text={
+                    locale === 'es'
+                      ? `Ambos restos vuelven a 1 a la vez tras $\\operatorname{mcm}(${ordP},${ordQ})=${ordN}$ ${ordN === 1 ? 'paso' : 'pasos'}.`
+                      : `Both remainders return to 1 together after $\\operatorname{lcm}(${ordP},${ordQ})=${ordN}$ ${ordN === 1 ? 'step' : 'steps'}.`
+                  }
+                />
               </p>
               <p className="mt-3 leading-snug">
-                <MathText text="Because the row period divides 2 and the column period divides 4, every invertible base returns within $\lambda(15)=\operatorname{lcm}(2,4)=4$ steps." />
+                <MathText
+                  text={tr(
+                    'Como el periodo de fila divide a 2 y el de columna divide a 4, toda base invertible vuelve en como mucho $\\lambda(15)=\\operatorname{mcm}(2,4)=4$ pasos.',
+                    'Because the row period divides 2 and the column period divides 4, every invertible base returns within $\\lambda(15)=\\operatorname{lcm}(2,4)=4$ steps.',
+                  )}
+                />
               </p>
             </>
           )}
@@ -271,12 +310,15 @@ export function CrtGrid() {
       </div>
       <div className="mt-5 space-y-4 border-t border-rule pt-4">
         <Choice
-          label="Mode"
+          label={tr('Modo', 'Mode')}
           value={mode}
           onChange={setMode}
           options={[
-            { value: 'count', label: 'Count $t$' },
-            { value: 'powers', label: 'Powers $a^k \\bmod 15$' },
+            { value: 'count', label: tr('Contar $t$', 'Count $t$') },
+            {
+              value: 'powers',
+              label: tr('Potencias $a^k \\bmod 15$', 'Powers $a^k \\bmod 15$'),
+            },
           ]}
         />
         {mode === 'count' ? (
@@ -294,13 +336,13 @@ export function CrtGrid() {
             <Readouts
               items={[
                 {
-                  tex: '\\text{filled}',
+                  tex: tr('\\text{ocupadas}', '\\text{filled}'),
                   value: `${sequence.length} / ${N}`,
                 },
                 {
                   tex: '\\varphi(15)',
                   value: String(phi(N)),
-                  unit: 'units',
+                  unit: tr('unidades', 'units'),
                 },
               ]}
             />

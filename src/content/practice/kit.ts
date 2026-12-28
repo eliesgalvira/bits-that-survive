@@ -1,13 +1,33 @@
 import type { Rng } from '@/domain/random.ts'
+import { translator, type Locale } from '@/lib/locale-context.ts'
 
 export type Topic = 'entropy' | 'source' | 'channel' | 'codes' | 'crypto'
 
-export const TOPICS: Record<Topic, { label: string; path: string }> = {
-  entropy: { label: 'Entropy', path: '/entropy' },
-  source: { label: 'Source coding', path: '/source-coding' },
-  channel: { label: 'Channel capacity', path: '/channels' },
-  codes: { label: 'Channel coding', path: '/block-codes' },
-  crypto: { label: 'Cryptography', path: '/cryptography' },
+export const TOPICS: Record<
+  Topic,
+  { label: string; labelEs: string; path: string }
+> = {
+  entropy: { label: 'Entropy', labelEs: 'Entropía', path: '/entropy' },
+  source: {
+    label: 'Source coding',
+    labelEs: 'Codificación de fuente',
+    path: '/source-coding',
+  },
+  channel: {
+    label: 'Channel capacity',
+    labelEs: 'Capacidad de canal',
+    path: '/channels',
+  },
+  codes: {
+    label: 'Channel coding',
+    labelEs: 'Codificación de canal',
+    path: '/block-codes',
+  },
+  crypto: {
+    label: 'Cryptography',
+    labelEs: 'Criptografía',
+    path: '/cryptography',
+  },
 }
 
 export type Question = {
@@ -16,7 +36,7 @@ export type Question = {
   readonly statement: string
   readonly options: readonly string[]
   readonly answer: number
-  /** In English, with $…$ math. */
+  /** Explanation in the active locale, with $…$ math. */
   readonly why: string
   /** The lesson that explains it, when it is not the first of its topic. */
   readonly path?: string
@@ -26,7 +46,7 @@ export type Template = {
   readonly id: string
   readonly topic: Topic
   readonly kind: Question['kind']
-  readonly make: (rng: Rng) => Question
+  readonly make: (rng: Rng, locale?: Locale) => Question
 }
 
 export const NONE = 'Ninguna de las otras respuestas es cierta'
@@ -37,13 +57,14 @@ export const fact = (
   topic: Topic,
   statement: string,
   truth: boolean,
-  why: string,
+  why: readonly [es: string, en: string],
   path?: string,
 ): Template => ({
   id,
   topic,
   kind: 'truth',
-  make: () => judge(statement, truth, why, path),
+  make: (_rng, locale = 'es') =>
+    judge(statement, truth, locale === 'es' ? why[0] : why[1], path),
 })
 
 /** A true or false question whose verdict was computed. */
@@ -67,6 +88,7 @@ export const judge = (
  */
 export function choose(
   rng: Rng,
+  locale: Locale,
   q: {
     readonly statement: string
     readonly right: string
@@ -82,12 +104,16 @@ export function choose(
     ...(hidden ? wrong.slice(0, 3) : [q.right, ...wrong.slice(0, 2)]),
     NONE,
   ])
+  const missing = translator(locale)(
+    'Ese valor no está entre las opciones.',
+    'That value is not among the options.',
+  )
   return {
     kind: 'choice',
     statement: q.statement,
     options,
     answer: options.indexOf(hidden ? NONE : q.right),
-    why: hidden ? `${q.why} That value is not among the options.` : q.why,
+    why: hidden ? `${q.why} ${missing}` : q.why,
     ...(q.path === undefined ? {} : { path: q.path }),
   }
 }

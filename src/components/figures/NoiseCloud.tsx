@@ -8,11 +8,14 @@ import {
   flipQuantile,
   log2Ball,
 } from '@/domain/long-blocks.ts'
+import { num } from '@/lib/format.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 const SIZES = [10, 50, 200, 1000, 4000]
 const BINS = 100
 
 export function NoiseCloud() {
+  const { locale, t } = useLocale()
   const [n, setN] = useState(50)
   const [p, setP] = useState(0.1)
   const [ref, width] = useWidth<HTMLDivElement>(700)
@@ -42,11 +45,16 @@ export function NoiseCloud() {
   const x = (f: number) => left + (f / shown) * span
 
   return (
-    <Figure label="How many bits the noise flips in a block">
+    <Figure
+      label={t(
+        'Cuántos bits invierte el ruido en un bloque',
+        'How many bits the noise flips in a block',
+      )}
+    >
       <div className="grid items-center gap-x-10 gap-y-3 sm:grid-cols-2">
-        <ControlRow label="Block length $n$">
+        <ControlRow label={t('Longitud del bloque $n$', 'Block length $n$')}>
           <Choice
-            label="Block length"
+            label={t('Longitud del bloque', 'Block length')}
             value={n}
             onChange={setN}
             options={SIZES.map((v) => ({ value: v, label: String(v) }))}
@@ -54,13 +62,13 @@ export function NoiseCloud() {
         </ControlRow>
         <Slider
           id="cloud-p"
-          label="Flip probability $p$"
+          label={t('Probabilidad de error $p$', 'Flip probability $p$')}
           min={0.01}
           max={0.4}
           step={0.01}
           value={p}
           onChange={setP}
-          display={p.toFixed(2)}
+          display={num(p.toFixed(2), locale)}
         />
       </div>
       <div ref={ref} className="mt-4 min-w-0">
@@ -68,7 +76,10 @@ export function NoiseCloud() {
           width={width}
           height={top + height + 40}
           role="img"
-          aria-label={`With ${n} bits, 99 percent of blocks have at most ${radius} flips`}
+          aria-label={t(
+            `Con ${n} bits, el 99% de los bloques tiene como mucho ${radius} ${radius === 1 ? 'inversión' : 'inversiones'}`,
+            `With ${n} bits, 99 percent of blocks have at most ${radius} ${radius === 1 ? 'flip' : 'flips'}`,
+          )}
         >
           {groups.map((g) => {
             const hgt = (g.mass / peak) * height
@@ -102,7 +113,7 @@ export function NoiseCloud() {
             strokeDasharray="3 3"
           />
           <text x={x(p) + 6} y={top - 5} className="fig-text">
-            p = {p.toFixed(2)}
+            p = {num(p.toFixed(2), locale)}
           </text>
           {(n === 10
             ? [0, 0.2, 0.4, 0.6, 0.8, 1]
@@ -115,7 +126,7 @@ export function NoiseCloud() {
               textAnchor={f === 0 ? 'start' : 'middle'}
               className="fig-text-sm"
             >
-              {f}
+              {num(f, locale)}
             </text>
           ))}
           <text
@@ -124,7 +135,7 @@ export function NoiseCloud() {
             textAnchor="middle"
             className="fig-text-sm"
           >
-            fraction of bits flipped
+            {t('fracción de bits invertidos', 'fraction of bits flipped')}
           </text>
         </svg>
       </div>
@@ -132,24 +143,30 @@ export function NoiseCloud() {
         className="mt-3 border-t border-rule pt-4"
         items={[
           {
-            tex: '\\text{99\\% flip bound}',
+            tex: t(
+              '\\text{cota de errores al 99\\%}',
+              '\\text{99\\% flip bound}',
+            ),
             value: radius,
-            unit: `of ${n}`,
+            unit: t(`de ${n}`, `of ${n}`),
           },
           {
-            tex: '\\text{ball size}',
+            tex: t('\\text{tamaño de bola}', '\\text{ball size}'),
             value: (
               <>
-                2<sup>{patterns.toFixed(1)}</sup>
+                2<sup>{num(patterns.toFixed(1), locale)}</sup>
               </>
             ),
           },
           {
-            tex: '\\tfrac1n\\log_2(\\text{ball})',
-            value: (patterns / n).toFixed(3),
-            unit: 'bits/sym',
+            tex: t(
+              '\\tfrac1n\\log_2(\\text{bola})',
+              '\\tfrac1n\\log_2(\\text{ball})',
+            ),
+            value: num((patterns / n).toFixed(3), locale),
+            unit: t('bits/símb.', 'bits/sym'),
           },
-          { tex: 'h(p)', value: h.toFixed(3), emphasis: true },
+          { tex: 'h(p)', value: num(h.toFixed(3), locale), emphasis: true },
         ]}
       />
     </Figure>

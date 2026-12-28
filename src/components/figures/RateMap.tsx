@@ -4,6 +4,8 @@ import { Figure } from '@/components/Section.tsx'
 import { useWidth } from '@/components/useWidth.ts'
 import { binaryEntropy } from '@/domain/entropy.ts'
 import { hammingBitError, repetitionBitError } from '@/domain/long-blocks.ts'
+import { num } from '@/lib/format.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 const REPEATS = [3, 5, 7, 9, 11]
 const REDUNDANCY = [3, 4, 5, 6]
@@ -15,6 +17,7 @@ const COLORS: Record<string, string> = {
 }
 
 export function RateMap() {
+  const { locale, t } = useLocale()
   const [exponent, setExponent] = useState(-2)
   const [ref, width] = useWidth<HTMLDivElement>(700)
   const p = 10 ** exponent
@@ -44,24 +47,42 @@ export function RateMap() {
   const y = (error: number) =>
     top + (Math.max(FLOOR, Math.log10(error)) / FLOOR) * plot
 
+  const labelFor = (c: { readonly name: string; readonly family: string }) =>
+    c.family === 'plain'
+      ? t('Sin codificar', 'Uncoded')
+      : c.family === 'repeat'
+        ? t(`Repetición (${c.name})`, `Repetition (${c.name})`)
+        : `Hamming (${c.name})`
+
   return (
-    <Figure label="Rate against bit error rate for simple codes">
+    <Figure
+      label={t(
+        'Tasa frente a probabilidad de error de bit en códigos sencillos',
+        'Rate against bit error rate for simple codes',
+      )}
+    >
       <Slider
         id="map-p"
-        label="Channel flip probability $p$"
+        label={t(
+          'Probabilidad de error del canal $p$',
+          'Channel flip probability $p$',
+        )}
         min={-4}
         max={-0.7}
         step={0.05}
         value={exponent}
         onChange={setExponent}
-        display={p >= 0.01 ? p.toFixed(3) : p.toExponential(1)}
+        display={num(p >= 0.01 ? p.toFixed(3) : p.toExponential(1), locale)}
       />
       <div ref={ref} className="mt-4 min-w-0">
         <svg
           width={width}
           height={top + plot + 40}
           role="img"
-          aria-label={`Capacity ${capacity.toFixed(3)}. ${points.map((c) => `${c.name}: rate ${c.rate.toFixed(2)}, error ${c.error.toExponential(1)}`).join('. ')}`}
+          aria-label={t(
+            `Capacidad ${num(capacity.toFixed(3), 'es')}. ${points.map((c) => `${labelFor(c)}: tasa ${num(c.rate.toFixed(2), 'es')}, error ${num(c.error.toExponential(1), 'es')}`).join('. ')}`,
+            `Capacity ${capacity.toFixed(3)}. ${points.map((c) => `${labelFor(c)}: rate ${c.rate.toFixed(2)}, error ${c.error.toExponential(1)}`).join('. ')}`,
+          )}
         >
           <rect
             x={left}
@@ -97,7 +118,7 @@ export function RateMap() {
               textAnchor="middle"
               className="fig-text-sm"
             >
-              {r}
+              {num(r, locale)}
             </text>
           ))}
           <text
@@ -106,7 +127,7 @@ export function RateMap() {
             textAnchor="middle"
             className="fig-text-sm"
           >
-            rate R = k/n
+            {t('tasa R = k/n', 'rate R = k/n')}
           </text>
           <line
             x1={x(capacity)}
@@ -124,7 +145,7 @@ export function RateMap() {
             style={{ fill: 'var(--known)' }}
             fontWeight={600}
           >
-            C = {capacity.toFixed(3)}
+            C = {num(capacity.toFixed(3), locale)}
           </text>
           {points.map((c) => (
             <g key={`${c.family}-${c.name}`}>
@@ -160,8 +181,8 @@ export function RateMap() {
       </div>
       <ul className="flex flex-wrap gap-x-6 gap-y-1 text-[0.95rem] text-mute">
         {[
-          ['plain', 'uncoded'],
-          ['repeat', 'repetition (n)'],
+          ['plain', t('sin codificar', 'uncoded')],
+          ['repeat', t('repetición (n)', 'repetition (n)')],
           ['hamming', 'Hamming (n)'],
         ].map(([family = '', text]) => (
           <li key={family} className="flex items-center gap-2">
@@ -174,7 +195,7 @@ export function RateMap() {
         ))}
         <li className="flex items-center gap-2">
           <span className="size-2.5 rounded-full border-2 border-focus" />
-          rate &gt; C
+          {t('tasa > C', 'rate > C')}
         </li>
         {points.some((c) => Math.log10(c.error) < FLOOR) && (
           <li className="flex items-center gap-2">
@@ -189,18 +210,18 @@ export function RateMap() {
         className="mt-3 border-t border-rule pt-4"
         items={[
           {
-            tex: '\\text{Repetition }(3,1)',
-            value: repetitionBitError(3, p).toExponential(1),
+            tex: t('\\text{Repetición }(3,1)', '\\text{Repetition }(3,1)'),
+            value: num(repetitionBitError(3, p).toExponential(1), locale),
             unit: 'BER',
           },
           {
             tex: '\\text{Hamming }(7,4)',
-            value: hammingBitError(3, p).toExponential(1),
+            value: num(hammingBitError(3, p).toExponential(1), locale),
             unit: 'BER',
           },
           {
             tex: 'C=1-h(p)',
-            value: capacity.toFixed(3),
+            value: num(capacity.toFixed(3), locale),
             emphasis: true,
           },
         ]}

@@ -23,6 +23,7 @@ import {
   type Bit,
 } from '@/domain/gf2.ts'
 import { cn } from '@/lib/cn.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 const CODE = convolutional('111', '101')
 const LENGTH = 5
@@ -31,6 +32,7 @@ const reversed = (s: number) => (s >> 1) | ((s & 1) << 1)
 const chunk = (bits: readonly Bit[], t: number) => bits.slice(2 * t, 2 * t + 2)
 
 export function ViterbiWalk() {
+  const { t: tr } = useLocale()
   const [ref, width] = useWidth<HTMLDivElement>(806)
   const [x, setX] = useState<readonly Bit[]>([1, 0, 1, 1, 0])
   const [e, setE] = useState<readonly Bit[]>(
@@ -54,19 +56,26 @@ export function ViterbiWalk() {
     distance(a.output, received[stage - 1] ?? [])
 
   return (
-    <Figure label="Viterbi decoding on a trellis">
+    <Figure
+      label={tr(
+        'Decodificación de Viterbi en un diagrama de trellis',
+        'Viterbi decoding on a trellis',
+      )}
+    >
       <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
         <div>
-          <p className="mb-1.5 text-[0.95rem] text-mute">Message</p>
+          <p className="mb-1.5 text-[0.95rem] text-mute">
+            {tr('Mensaje', 'Message')}
+          </p>
           <BitRow
             bits={x}
-            label="Message"
+            label={tr('Mensaje', 'Message')}
             tone={() => 'message'}
             onFlip={(i) => setX(x.map((b, j) => (i === j ? flip(b) : b)))}
           />
         </div>
         <p className="font-mono text-[0.95rem] leading-10 text-mute">
-          sent {sent.map(showBits).join(' ')}
+          {tr('enviada', 'sent')} {sent.map(showBits).join(' ')}
         </p>
         <button
           type="button"
@@ -74,7 +83,7 @@ export function ViterbiWalk() {
           disabled={errors === 0}
           className="min-h-10 cursor-pointer rounded-sm border border-rule-strong bg-sheet px-3 text-[0.95rem] enabled:hover:border-ink disabled:cursor-default disabled:opacity-40"
         >
-          Clear errors
+          {tr('Borrar errores', 'Clear errors')}
         </button>
       </div>
       <div ref={ref} className="mt-4 min-w-0">
@@ -101,28 +110,47 @@ export function ViterbiWalk() {
         {traced ? (
           <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
             <div>
-              <p className="mb-1.5 text-[0.95rem] text-mute">Decoded</p>
+              <p className="mb-1.5 text-[0.95rem] text-mute">
+                {tr('Decodificado', 'Decoded')}
+              </p>
               <BitRow
                 bits={decoded}
-                label="Decoded message"
+                label={tr('Mensaje decodificado', 'Decoded message')}
                 tone={(i) => (decoded[i] === x[i] ? 'message' : 'error')}
               />
             </div>
             <p className="max-w-[32rem] flex-1 basis-72">
-              {`Trace back along survivors from the final 00. This path has total distance ${result.metric} from the received sequence, the minimum possible. `}
+              {tr(
+                `Recorre hacia atrás los supervivientes desde el 00 final. Este camino está a distancia total ${result.metric} de la secuencia recibida, la mínima posible. `,
+                `Trace back along survivors from the final 00. This path has total distance ${result.metric} from the received sequence, the minimum possible. `,
+              )}
               {wrong === 0
-                ? 'It matches the transmitted message.'
-                : `${wrong} ${wrong === 1 ? 'message bit is' : 'message bits are'} wrong. ${errors === result.metric ? 'The transmitted path tied at the same distance.' : `The transmitted path sits at distance ${errors}, farther than this survivor.`}`}
+                ? tr(
+                    'Coincide con el mensaje transmitido.',
+                    'It matches the transmitted message.',
+                  )
+                : tr(
+                    `${wrong === 1 ? 'Hay 1 bit de mensaje erróneo' : `Hay ${wrong} bits de mensaje erróneos`}. ${errors === result.metric ? 'El camino transmitido empató a la misma distancia.' : `El camino transmitido queda a distancia ${errors}, más lejos que este superviviente.`}`,
+                    `${wrong} ${wrong === 1 ? 'message bit is' : 'message bits are'} wrong. ${errors === result.metric ? 'The transmitted path tied at the same distance.' : `The transmitted path sits at distance ${errors}, farther than this survivor.`}`,
+                  )}
             </p>
           </div>
         ) : (
           <>
             <p className="max-w-[44rem]">
-              Each branch adds its Hamming distance from the received pair{' '}
-              {showBits(received[stage - 1] ?? [])}.
+              {tr(
+                `Cada rama suma su distancia de Hamming al par recibido ${showBits(received[stage - 1] ?? [])}.`,
+                `Each branch adds its Hamming distance from the received pair ${showBits(received[stage - 1] ?? [])}.`,
+              )}
               {stage <= CODE.m
-                ? ' Only one branch enters each reachable state so far.'
-                : ' Where two branches meet, keep the smaller total.'}
+                ? tr(
+                    ' Por ahora solo llega una rama a cada estado alcanzable.',
+                    ' Only one branch enters each reachable state so far.',
+                  )
+                : tr(
+                    ' Cuando coinciden dos ramas, conserva la suma menor.',
+                    ' Where two branches meet, keep the smaller total.',
+                  )}
             </p>
             <ul className="mt-3 grid gap-x-8 gap-y-1.5 font-mono text-[0.95rem] sm:grid-cols-2">
               {rows.map(({ node, s }) =>
@@ -138,12 +166,14 @@ export function ViterbiWalk() {
                             : 'text-mute line-through decoration-1',
                         )}
                       >
-                        from {stateName(CODE, a.from)} {a.metric - cost(a)}+
-                        {cost(a)}={a.metric}
+                        {tr('desde', 'from')} {stateName(CODE, a.from)}{' '}
+                        {a.metric - cost(a)}+{cost(a)}={a.metric}
                       </span>
                     ))}
                     {node.arrivals[1]?.metric === node.metric && (
-                      <span className="font-serif text-mute">tie</span>
+                      <span className="font-serif text-mute">
+                        {tr('empate', 'tie')}
+                      </span>
                     )}
                   </li>
                 ),
@@ -157,7 +187,11 @@ export function ViterbiWalk() {
         step={step}
         total={GROUPS + 1}
         onStep={setStep}
-        next={step === GROUPS ? 'Trace back' : 'Next group'}
+        next={
+          step === GROUPS
+            ? tr('Recorrer hacia atrás', 'Trace back')
+            : tr('Grupo siguiente', 'Next group')
+        }
       />
     </Figure>
   )

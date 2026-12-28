@@ -14,10 +14,22 @@ import {
   type Transition,
 } from '@/domain/convolutional.ts'
 import { flip, showBits, type Bit } from '@/domain/gf2.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
-const CODES: Record<string, { label: string; code: ConvolutionalCode }> = {
-  two: { label: '2 cells (m = 2)', code: convolutional('111', '101') },
-  one: { label: '1 cell (m = 1)', code: convolutional('10', '11') },
+const CODES: Record<
+  string,
+  { labelEn: string; labelEs: string; code: ConvolutionalCode }
+> = {
+  two: {
+    labelEn: '2 cells (m = 2)',
+    labelEs: '2 celdas (m = 2)',
+    code: convolutional('111', '101'),
+  },
+  one: {
+    labelEn: '1 cell (m = 1)',
+    labelEs: '1 celda (m = 1)',
+    code: convolutional('10', '11'),
+  },
 }
 
 const inputName = (m: number, i: number) => (i === 0 ? 'U' : `S${m - i}`)
@@ -42,6 +54,7 @@ function Circuit({
   readonly code: ConvolutionalCode
   readonly now: Transition
 }) {
+  const { t } = useLocale()
   const { m } = code
   const cell = 46
   const center = (i: number) => (i === 0 ? 34 : 34 + i * 88)
@@ -56,7 +69,10 @@ function Circuit({
       className="mx-auto w-full"
       style={{ maxWidth: width }}
       role="img"
-      aria-label={`Input ${now.input}, register ${stateName(code, now.from)}, output ${showBits(now.output)}`}
+      aria-label={t(
+        `Entrada ${now.input}, registro ${stateName(code, now.from)}, salida ${showBits(now.output)}`,
+        `Input ${now.input}, register ${stateName(code, now.from)}, output ${showBits(now.output)}`,
+      )}
     >
       {seen.slice(1).map((_, i) => (
         <path
@@ -183,6 +199,7 @@ function StateDiagram({
   readonly code: ConvolutionalCode
   readonly now: Transition
 }) {
+  const { t } = useLocale()
   const R = 23
   const places =
     code.m === 1
@@ -232,7 +249,10 @@ function StateDiagram({
       viewBox="0 0 380 250"
       className="mx-auto w-full max-w-[23.75rem]"
       role="img"
-      aria-label={`State diagram. From ${stateName(code, now.from)} an input of ${now.input} goes to ${stateName(code, now.to)} and sends ${showBits(now.output)}`}
+      aria-label={t(
+        `Diagrama de estados. Desde ${stateName(code, now.from)} una entrada ${now.input} lleva a ${stateName(code, now.to)} y emite ${showBits(now.output)}`,
+        `State diagram. From ${stateName(code, now.from)} an input of ${now.input} goes to ${stateName(code, now.to)} and sends ${showBits(now.output)}`,
+      )}
     >
       <defs>
         {['ink', 'focus'].map((c) => (
@@ -310,6 +330,7 @@ function StateDiagram({
 }
 
 export function ConvolutionalEncoder() {
+  const { locale, t } = useLocale()
   const [params, setParams] = useLessonParams({ cells: 'two', tick: '1' })
   const [x, setX] = useState<readonly Bit[]>([1, 0, 1, 1])
   const code = (CODES[params.cells] ?? CODES.two)?.code
@@ -321,16 +342,21 @@ export function ConvolutionalEncoder() {
   const { m } = code
 
   return (
-    <Figure label="A convolutional encoder and its state diagram">
+    <Figure
+      label={t(
+        'Codificador convolucional y su diagrama de estados',
+        'A convolutional encoder and its state diagram',
+      )}
+    >
       <div className="space-y-4">
-        <ControlRow label="Encoder">
+        <ControlRow label={t('Codificador', 'Encoder')}>
           <Choice
-            label="Encoder"
+            label={t('Codificador', 'Encoder')}
             value={params.cells}
             onChange={(cells) => setParams({ cells, tick: '1' })}
             options={Object.entries(CODES).map(([value, c]) => ({
               value,
-              label: c.label,
+              label: locale === 'es' ? c.labelEs : c.labelEn,
             }))}
           />
         </ControlRow>
@@ -346,26 +372,31 @@ export function ConvolutionalEncoder() {
         <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
           <div>
             <p className="mb-1.5 text-[0.95rem] text-mute">
-              Message + {m} tail {m === 1 ? 'zero' : 'zeros'}
+              {t(
+                `Mensaje + ${m} ${m === 1 ? 'cero' : 'ceros'} de cierre`,
+                `Message + ${m} tail ${m === 1 ? 'zero' : 'zeros'}`,
+              )}
             </p>
             <span className="flex gap-3">
               <BitRow
                 bits={x}
-                label="Message"
+                label={t('Mensaje', 'Message')}
                 tone={(i) => (i === tick - 1 ? 'focus' : 'message')}
                 onFlip={(i) => setX(x.map((b, j) => (i === j ? flip(b) : b)))}
               />
               <BitRow
-                bits={path.slice(x.length).map((t) => t.input)}
-                label="Closing zeros"
+                bits={path.slice(x.length).map((step) => step.input)}
+                label={t('Ceros de cierre', 'Closing zeros')}
                 tone={(i) => (i + x.length === tick - 1 ? 'focus' : 'faint')}
               />
             </span>
           </div>
           <div aria-live="polite">
-            <p className="mb-1.5 text-[0.95rem] text-mute">Output</p>
+            <p className="mb-1.5 text-[0.95rem] text-mute">
+              {t('Salida', 'Output')}
+            </p>
             <p className="min-h-10 font-mono text-[1.15rem] leading-10">
-              {path.slice(0, tick).map((t, i) => (
+              {path.slice(0, tick).map((step, i) => (
                 <span
                   key={i}
                   className={
@@ -374,7 +405,7 @@ export function ConvolutionalEncoder() {
                       : 'mr-2.5 text-ink'
                   }
                 >
-                  {showBits(t.output)}
+                  {showBits(step.output)}
                 </span>
               ))}
             </p>
@@ -385,7 +416,7 @@ export function ConvolutionalEncoder() {
           step={tick}
           total={path.length}
           onStep={(n) => setParams({ tick: String(n) })}
-          next="Next bit"
+          next={t('Bit siguiente', 'Next bit')}
         />
       </div>
     </Figure>

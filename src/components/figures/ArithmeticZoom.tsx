@@ -10,6 +10,8 @@ import {
   toNumber,
   UNIT,
 } from '@/domain/arithmetic.ts'
+import { num } from '@/lib/format.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 import { starts } from '@/lib/starts.ts'
 
 /** Tenths: A 0.5, B 0.3, C 0.2. */
@@ -22,6 +24,7 @@ const decimal = (num: bigint, den: bigint) =>
   String(Number(toNumber(num, den).toFixed(6)))
 
 export function ArithmeticZoom() {
+  const { locale, t } = useLocale()
   const [mode, setMode] = useState<'encode' | 'decode'>('encode')
   const [typed, setTyped] = useState<readonly number[]>([1, 0, 2])
   const [point, setPoint] = useState({ num: 618n, den: 1000n })
@@ -57,19 +60,24 @@ export function ArithmeticZoom() {
   }
 
   return (
-    <Figure label="Nested intervals of an arithmetic code">
+    <Figure
+      label={t(
+        'Intervalos anidados de un código aritmético',
+        'Nested intervals of an arithmetic code',
+      )}
+    >
       <div className="space-y-3">
         <Choice
-          label="Mode"
+          label={t('Modo', 'Mode')}
           value={mode}
           onChange={turn}
           options={[
-            { value: 'encode', label: 'Encode' },
-            { value: 'decode', label: 'Decode' },
+            { value: 'encode', label: t('Codificar', 'Encode') },
+            { value: 'decode', label: t('Decodificar', 'Decode') },
           ]}
         />
         {mode === 'encode' ? (
-          <ControlRow label="Append">
+          <ControlRow label={t('Añadir', 'Append')}>
             <span className="flex gap-1.5">
               {MODEL.map((m, s) => (
                 <button
@@ -79,12 +87,16 @@ export function ArithmeticZoom() {
                   onClick={() => setTyped([...typed, s])}
                   className="min-h-10 cursor-pointer rounded-sm border border-rule-strong bg-sheet px-3 font-mono enabled:hover:border-ink disabled:cursor-default disabled:opacity-40"
                 >
-                  {NAMES[s]} <span className="text-mute">{m / 10}</span>
+                  {NAMES[s]}{' '}
+                  <span className="text-mute">{num(m / 10, locale)}</span>
                 </button>
               ))}
               <button
                 type="button"
-                aria-label="Remove the last symbol"
+                aria-label={t(
+                  'Quitar el último símbolo',
+                  'Remove the last symbol',
+                )}
                 disabled={typed.length === 0}
                 onClick={() => setTyped(typed.slice(0, -1))}
                 className="inline-flex min-h-10 w-10 cursor-pointer items-center justify-center rounded-sm border border-rule-strong bg-sheet enabled:hover:border-ink disabled:cursor-default disabled:opacity-40"
@@ -97,17 +109,17 @@ export function ArithmeticZoom() {
           <>
             <Slider
               id="arithmetic-point"
-              label="Received value"
+              label={t('Valor recibido', 'Received value')}
               min={0}
               max={999}
               step={1}
               value={Math.round(toNumber(point.num, point.den) * 1000)}
               onChange={(v) => setPoint({ num: BigInt(v), den: 1000n })}
-              display={decimal(point.num, point.den)}
+              display={num(decimal(point.num, point.den), locale)}
             />
-            <ControlRow label="Length">
+            <ControlRow label={t('Longitud', 'Length')}>
               <Choice
-                label="Message length"
+                label={t('Longitud del mensaje', 'Message length')}
                 value={count}
                 onChange={setCount}
                 options={[0, 1, 2, 3, 4, 5].map((v) => ({
@@ -124,7 +136,10 @@ export function ArithmeticZoom() {
           width={width}
           height={top + side + 22}
           role="img"
-          aria-label={`Message ${message.map((s) => NAMES[s]).join('') || 'empty'} narrows the interval to ${decimal(last.low, last.den)} up to ${decimal(last.high, last.den)}`}
+          aria-label={t(
+            `El mensaje ${message.map((s) => NAMES[s]).join('') || 'vacío'} determina el intervalo entre ${num(decimal(last.low, last.den), 'es')} y ${num(decimal(last.high, last.den), 'es')}`,
+            `Message ${message.map((s) => NAMES[s]).join('') || 'empty'} narrows the interval to ${decimal(last.low, last.den)} up to ${decimal(last.high, last.den)}`,
+          )}
         >
           {steps.map((at, c) => {
             const chosen = message[c]
@@ -176,7 +191,7 @@ export function ArithmeticZoom() {
                       textAnchor={c === columns - 1 && c > 0 ? 'end' : 'start'}
                       className="fig-text-sm"
                     >
-                      {decimal(at.low, at.den)}
+                      {num(decimal(at.low, at.den), locale)}
                     </text>
                     <text
                       x={c === columns - 1 && c > 0 ? x(c) + w : x(c)}
@@ -184,7 +199,7 @@ export function ArithmeticZoom() {
                       textAnchor={c === columns - 1 && c > 0 ? 'end' : 'start'}
                       className="fig-text-sm"
                     >
-                      {decimal(at.high, at.den)}
+                      {num(decimal(at.high, at.den), locale)}
                     </text>
                   </>
                 )}
@@ -207,25 +222,35 @@ export function ArithmeticZoom() {
         className="mt-3 border-t border-rule pt-4"
         items={[
           {
-            tex: '\\text{message}',
-            value: message.map((s) => NAMES[s]).join('') || '(empty)',
+            tex: t('\\text{mensaje}', '\\text{message}'),
+            value:
+              message.map((s) => NAMES[s]).join('') || t('(vacío)', '(empty)'),
             emphasis: mode === 'decode',
           },
           {
-            tex: '\\text{interval}',
-            value: `[${decimal(last.low, last.den)}, ${decimal(last.high, last.den)})`,
+            tex: t('\\text{intervalo}', '\\text{interval}'),
+            value:
+              locale === 'es'
+                ? `[${num(decimal(last.low, last.den), 'es')}; ${num(decimal(last.high, last.den), 'es')})`
+                : `[${decimal(last.low, last.den)}, ${decimal(last.high, last.den)})`,
           },
-          { tex: '\\text{width}', value: String(Number(size.toPrecision(4))) },
+          {
+            tex: t('\\text{anchura}', '\\text{width}'),
+            value: num(Number(size.toPrecision(4)), locale),
+          },
           ...(mode === 'encode' && message.length > 0
             ? [
                 {
-                  tex: '\\log_2(1/\\text{width})',
-                  value: Math.log2(1 / size).toFixed(2),
+                  tex: t(
+                    '\\log_2(1/\\text{anchura})',
+                    '\\log_2(1/\\text{width})',
+                  ),
+                  value: num(Math.log2(1 / size).toFixed(2), locale),
                   unit: 'bits',
                 },
                 {
-                  tex: '\\text{binary point}',
-                  value: bits === '' ? '0' : `0.${bits}`,
+                  tex: t('\\text{punto binario}', '\\text{binary point}'),
+                  value: bits === '' ? '0' : num(`0.${bits}`, locale),
                   emphasis: true,
                 },
               ]

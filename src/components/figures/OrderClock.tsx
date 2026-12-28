@@ -4,6 +4,7 @@ import { MathText, Tex } from '@/components/math/Tex.tsx'
 import { Figure } from '@/components/Section.tsx'
 import { useWidth } from '@/components/useWidth.ts'
 import { gcd, powerWalk } from '@/domain/modular.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
 const P = 17
 const G = 3
@@ -12,6 +13,7 @@ const CLOCK = powerWalk(G, P)
 const SLOTS = CLOCK.length
 
 export function OrderClock() {
+  const { locale, t } = useLocale()
   const [a, setA] = useState(5)
   const [exponent, setExponent] = useState(19)
   const [ref, width] = useWidth<HTMLDivElement>(400)
@@ -42,7 +44,10 @@ export function OrderClock() {
 
   return (
     <Figure
-      label="Powers of a residue modulo 17 on a clock"
+      label={t(
+        'Potencias de un resto módulo 17 en un reloj',
+        'Powers of a residue modulo 17 on a clock',
+      )}
       className="grid items-center gap-5 md:grid-cols-[1.14fr_1fr] md:gap-x-9 md:gap-y-3 md:pb-4"
     >
       <div ref={ref} className="flex min-w-0 justify-center">
@@ -50,7 +55,10 @@ export function OrderClock() {
           width={size}
           height={size}
           role="img"
-          aria-label={`Multiplying by ${a} advances by ${k} ticks. After ${exponent} jumps the remainder is ${result}.`}
+          aria-label={t(
+            `Multiplicar por ${a} avanza ${k} ${k === 1 ? 'marca' : 'marcas'}. Tras ${exponent} ${exponent === 1 ? 'salto' : 'saltos'} el resto es ${result}.`,
+            `Multiplying by ${a} advances by ${k} ${k === 1 ? 'tick' : 'ticks'}. After ${exponent} ${exponent === 1 ? 'jump' : 'jumps'} the remainder is ${result}.`,
+          )}
         >
           <circle
             cx={mid}
@@ -162,37 +170,64 @@ export function OrderClock() {
         </svg>
       </div>
       <div className="min-w-0 max-md:order-last">
-        <div className="folio text-gold-ink">Step size</div>
+        <div className="folio text-gold-ink">
+          {t('Tamaño del paso', 'Step size')}
+        </div>
         <div className="mt-1 text-[1.55rem] text-ink">
           <Tex>{`3^{${k}} \\equiv ${a} \\pmod{${P}}`}</Tex>
         </div>
         <p className="mt-2 leading-snug">
           {k === 0
-            ? 'Multiplying by 1 stays at the top.'
-            : `Multiplying by ${a} advances ${k} ${k === 1 ? 'tick' : 'ticks'} clockwise.`}{' '}
+            ? t(
+                'Multiplicar por 1 se queda arriba del todo.',
+                'Multiplying by 1 stays at the top.',
+              )
+            : t(
+                `Multiplicar por ${a} avanza ${k} ${k === 1 ? 'marca' : 'marcas'} en sentido horario.`,
+                `Multiplying by ${a} advances ${k} ${k === 1 ? 'tick' : 'ticks'} clockwise.`,
+              )}{' '}
           {k > 0 &&
             (factor === 1
-              ? `Because ${k} and 16 are coprime, the powers visit all 16 positions.`
-              : `Because gcd(${k}, 16) = ${factor}, the powers visit only 1 in ${factor} positions.`)}
+              ? t(
+                  `Como ${k} y 16 son coprimos, las potencias recorren las 16 posiciones.`,
+                  `Because ${k} and 16 are coprime, the powers visit all 16 positions.`,
+                )
+              : t(
+                  `Como mcd(${k}, 16) = ${factor}, las potencias solo recorren 1 de cada ${factor} posiciones.`,
+                  `Because gcd(${k}, 16) = ${factor}, the powers visit only 1 in ${factor} positions.`,
+                ))}
         </p>
         <div className="mt-5 border-t border-rule pt-4">
-          <div className="folio text-known">Order</div>
+          <div className="folio text-known">{t('Orden', 'Order')}</div>
           <div className="mt-1 text-xl text-ink">
-            <Tex>{`\\operatorname{ord}(${a}) = \\frac{16}{\\gcd(${k},16)} = ${ord}`}</Tex>
+            <Tex>
+              {locale === 'es'
+                ? `\\operatorname{ord}(${a}) = \\frac{16}{\\operatorname{mcd}(${k},16)} = ${ord}`
+                : `\\operatorname{ord}(${a}) = \\frac{16}{\\gcd(${k},16)} = ${ord}`}
+            </Tex>
           </div>
           <p className="mt-2 leading-snug text-mute">
-            Smallest positive exponent that returns {a} to 1.
+            {t(
+              `Menor exponente positivo que devuelve ${a} a 1.`,
+              `Smallest positive exponent that returns ${a} to 1.`,
+            )}
           </p>
         </div>
         <div className="mt-5 border-t border-rule pt-4" aria-live="polite">
           <div className="folio text-focus">
-            After {exponent} {exponent === 1 ? 'step' : 'steps'}
+            {t(
+              `Tras ${exponent} ${exponent === 1 ? 'paso' : 'pasos'}`,
+              `After ${exponent} ${exponent === 1 ? 'step' : 'steps'}`,
+            )}
           </div>
           <div className="mt-1 text-xl text-ink">
             <Tex>{`${a}^{${exponent}}${laps > 0 ? ` \\equiv ${a}^{${remainder}}` : ''} \\equiv ${result} \\pmod{${P}}`}</Tex>
           </div>
           <p className="mt-1 text-base text-mute">
-            {laps} full {laps === 1 ? 'cycle' : 'cycles'}, remainder {remainder}
+            {t(
+              `${laps} ${laps === 1 ? 'vuelta completa' : 'vueltas completas'}, resto ${remainder}`,
+              `${laps} full ${laps === 1 ? 'cycle' : 'cycles'}, remainder ${remainder}`,
+            )}
           </p>
         </div>
       </div>
@@ -214,7 +249,7 @@ export function OrderClock() {
         </div>
         <Slider
           id="exponent"
-          label="Exponent"
+          label={t('Exponente', 'Exponent')}
           min={0}
           max={SLOTS * 2}
           step={1}
@@ -225,7 +260,7 @@ export function OrderClock() {
       </div>
       <details className="order-last border-t border-rule pt-3 md:col-span-2">
         <summary className="cursor-pointer text-base text-mute">
-          Powers of {a} in order
+          {t(`Potencias de ${a} en orden`, `Powers of ${a} in order`)}
         </summary>
         <ol className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-mono text-sm">
           {[...walk, 1].map((v, i) => (

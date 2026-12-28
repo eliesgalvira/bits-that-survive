@@ -16,14 +16,32 @@ import {
   huffman,
   type HuffmanNode,
 } from '@/domain/huffman.ts'
+import { num } from '@/lib/format.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 
-const SOURCES: Record<string, { label: string; p: readonly number[] }> = {
-  four: { label: 'Four symbols', p: [0.45, 0.3, 0.13, 0.12] },
-  ties: { label: 'With ties', p: [0.4, 0.2, 0.2, 0.1, 0.1] },
-  six: { label: 'Six symbols', p: [0.25, 0.25, 0.2, 0.1, 0.1, 0.1] },
+const SOURCES: Record<
+  string,
+  { labelEn: string; labelEs: string; p: readonly number[] }
+> = {
+  four: {
+    labelEn: 'Four symbols',
+    labelEs: 'Cuatro símbolos',
+    p: [0.45, 0.3, 0.13, 0.12],
+  },
+  ties: {
+    labelEn: 'With ties',
+    labelEs: 'Con empates',
+    p: [0.4, 0.2, 0.2, 0.1, 0.1],
+  },
+  six: {
+    labelEn: 'Six symbols',
+    labelEs: 'Seis símbolos',
+    p: [0.25, 0.25, 0.2, 0.1, 0.1, 0.1],
+  },
 }
 const NAMES = 'ABCDEF'
-const COUNT: Record<number, string> = { 2: 'two', 3: 'three', 4: 'four' }
+const COUNT_EN: Record<number, string> = { 2: 'two', 3: 'three', 4: 'four' }
+const COUNT_ES: Record<number, string> = { 2: 'dos', 3: 'tres', 4: 'cuatro' }
 const show = (p: number) => String(Number(p.toFixed(2)))
 
 /** Leaves from top to bottom, the branch with the earliest symbol first. */
@@ -37,6 +55,7 @@ function leavesOf(node: HuffmanNode): HuffmanNode[] {
 }
 
 export function HuffmanTree() {
+  const { locale, t } = useLocale()
   const [params, setParams] = useLessonParams({
     source: 'four',
     base: '2',
@@ -77,28 +96,33 @@ export function HuffmanTree() {
   const next = code.merges[step - 1]
 
   return (
-    <Figure label="Building a Huffman code by joining the least likely nodes">
+    <Figure
+      label={t(
+        'Construcción de un código de Huffman agrupando los nodos menos probables',
+        'Building a Huffman code by joining the least likely nodes',
+      )}
+    >
       <div className="space-y-3">
-        <ControlRow label="Source">
+        <ControlRow label={t('Fuente', 'Source')}>
           <Choice
-            label="Source"
+            label={t('Fuente', 'Source')}
             value={params.source}
             onChange={(v) => setParams({ source: v, merge: '1' })}
             options={Object.entries(SOURCES).map(([value, s]) => ({
               value,
-              label: s.label,
+              label: locale === 'es' ? s.labelEs : s.labelEn,
             }))}
           />
         </ControlRow>
-        <ControlRow label="Digits">
+        <ControlRow label={t('Dígitos', 'Digits')}>
           <Choice
-            label="Digits per branch"
+            label={t('Dígitos por rama', 'Digits per branch')}
             value={arity}
             onChange={(v) => setParams({ base: String(v), merge: '1' })}
             options={[
-              { value: 2, label: 'Binary' },
-              { value: 3, label: 'Ternary' },
-              { value: 4, label: 'Quaternary' },
+              { value: 2, label: t('Binario', 'Binary') },
+              { value: 3, label: t('Ternario', 'Ternary') },
+              { value: 4, label: t('Cuaternario', 'Quaternary') },
             ]}
           />
         </ControlRow>
@@ -110,7 +134,10 @@ export function HuffmanTree() {
             width={drawn}
             height={top + (leaves.length - 1) * gap + 24}
             role="img"
-            aria-label={`Huffman tree after ${step - 1} of ${total - 1} rounds`}
+            aria-label={t(
+              `Árbol de Huffman tras ${step - 1} de ${total - 1} rondas`,
+              `Huffman tree after ${step - 1} of ${total - 1} rounds`,
+            )}
           >
             {done.map(({ parts, made }) => {
               const m = at(made)
@@ -184,7 +211,7 @@ export function HuffmanTree() {
                     >
                       {n.symbol === null
                         ? '∅ 0'
-                        : `${NAMES[n.symbol]} ${show(n.p)}`}
+                        : `${NAMES[n.symbol]} ${num(show(n.p), locale)}`}
                     </text>
                   ) : (
                     <text
@@ -199,7 +226,7 @@ export function HuffmanTree() {
                         strokeWidth: 4,
                       }}
                     >
-                      {show(n.p)}
+                      {num(show(n.p), locale)}
                     </text>
                   )}
                   {leaf && finished && word !== '' && (
@@ -226,18 +253,25 @@ export function HuffmanTree() {
             <Readouts
               className="mt-4"
               items={[
-                { tex: 'H', value: entropy(p).toFixed(3), unit: 'bits' },
+                {
+                  tex: 'H',
+                  value: num(entropy(p).toFixed(3), locale),
+                  unit: 'bits',
+                },
                 {
                   tex: '\\bar l',
-                  value: mean.toFixed(3),
-                  unit: 'digits/sym',
+                  value: num(mean.toFixed(3), locale),
+                  unit: t('dígitos/símb.', 'digits/sym'),
                 },
                 {
                   tex:
                     arity === 2
                       ? '\\eta=H/\\bar l'
                       : `\\eta=H/(\\bar l\\,\\log_2 ${arity})`,
-                  value: efficiency(p, code.lengths, arity).toFixed(3),
+                  value: num(
+                    efficiency(p, code.lengths, arity).toFixed(3),
+                    locale,
+                  ),
                   emphasis: true,
                 },
               ]}
@@ -247,14 +281,27 @@ export function HuffmanTree() {
           next !== undefined && (
             <p className="max-w-[42rem]">
               <MathText
-                text={`${
-                  step === 1 && code.fillers > 0
-                    ? `With ${p.length} symbols and ${arity}-way merges, the root would have ${code.fillers === 1 ? 'an empty branch' : 'two empty branches'}. Adding ${code.fillers === 1 ? 'one dummy symbol ∅ (probability 0)' : 'two dummy symbols ∅ (probability 0)'} keeps every internal node full. `
-                    : ''
-                }Merge the ${COUNT[arity] ?? arity} smallest nodes, $${next.parts
-                  .map((n) => show(n.p))
-                  .reverse()
-                  .join('+')}=${show(sum(next.parts.map((n) => n.p)))}$.`}
+                text={
+                  locale === 'es'
+                    ? `${
+                        step === 1 && code.fillers > 0
+                          ? `Con ${p.length} símbolos y agrupaciones de ${arity}, en la raíz ${code.fillers === 1 ? 'quedaría una rama vacía' : 'quedarían dos ramas vacías'}. Añadir ${code.fillers === 1 ? 'un símbolo ficticio ∅ (probabilidad 0)' : 'dos símbolos ficticios ∅ (probabilidad 0)'} deja completos todos los nodos internos. `
+                          : ''
+                      }Agrupa los ${COUNT_ES[arity] ?? arity} nodos menores: $${next.parts
+                        .map((n) => show(n.p).replace('.', '{,}'))
+                        .reverse()
+                        .join(
+                          '+',
+                        )}=${show(sum(next.parts.map((n) => n.p))).replace('.', '{,}')}$.`
+                    : `${
+                        step === 1 && code.fillers > 0
+                          ? `With ${p.length} symbols and ${arity}-way merges, the root would have ${code.fillers === 1 ? 'an empty branch' : 'two empty branches'}. Adding ${code.fillers === 1 ? 'one dummy symbol ∅ (probability 0)' : 'two dummy symbols ∅ (probability 0)'} keeps every internal node full. `
+                          : ''
+                      }Merge the ${COUNT_EN[arity] ?? arity} smallest nodes, $${next.parts
+                        .map((n) => show(n.p))
+                        .reverse()
+                        .join('+')}=${show(sum(next.parts.map((n) => n.p)))}$.`
+                }
               />
             </p>
           )
@@ -264,7 +311,11 @@ export function HuffmanTree() {
           step={step}
           total={total}
           onStep={(n) => setParams({ merge: String(n) })}
-          next={step === total - 1 ? 'Show code' : 'Merge'}
+          next={
+            step === total - 1
+              ? t('Mostrar código', 'Show code')
+              : t('Agrupar', 'Merge')
+          }
         />
       </div>
     </Figure>

@@ -5,6 +5,7 @@ import { Figure } from '@/components/Section.tsx'
 import { useWidth } from '@/components/useWidth.ts'
 import { showBits } from '@/domain/gf2.ts'
 import { cn } from '@/lib/cn.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 import {
   allCycles,
   coefficient,
@@ -39,6 +40,7 @@ function Register({
   readonly state: Poly
   readonly width: number
 }) {
+  const { t } = useLocale()
   const r = degree(c)
   const dx = Math.min(110, (width - 60) / r)
   const x0 = (width - dx * r) / 2 + 8
@@ -53,7 +55,10 @@ function Register({
       width={width}
       height={104}
       role="img"
-      aria-label={`Register holding ${showBits(toBits(state, r))}, highest power first`}
+      aria-label={t(
+        `Registro con estado ${showBits(toBits(state, r))}, potencia mayor a la izquierda`,
+        `Register holding ${showBits(toBits(state, r))}, highest power first`,
+      )}
     >
       <path
         d={`M${x0} ${y}H${x0 - 16}V${low}H${right + 16}V${y}H${right}`}
@@ -169,6 +174,7 @@ function layout(cycles: readonly (readonly Poly[])[], width: number) {
 }
 
 export function StateCycles() {
+  const { t } = useLocale()
   const [ref, width] = useWidth<HTMLDivElement>(806)
   const [id, setId] = useState('p4')
   const [start, setStart] = useState<Poly>(0b0101n)
@@ -182,16 +188,30 @@ export function StateCycles() {
   const period = cycles.find((s) => s.includes(start))?.length ?? 1
   const name = (s: Poly) => showBits(toBits(s, r))
   const kind = isPrimitive(c)
-    ? 'Primitive. One cycle visits every nonzero state.'
+    ? t(
+        'Primitivo. Un solo ciclo recorre todos los estados no nulos.',
+        'Primitive. One cycle visits every nonzero state.',
+      )
     : isIrreducible(c)
-      ? `Irreducible (non-primitive). Every nonzero cycle shares the same length, dividing $2^{${r}}-1=${2 ** r - 1}$.`
-      : 'Reducible. Cycle length depends on the starting state.'
+      ? t(
+          `Irreducible (no primitivo). Todos los ciclos no nulos tienen la misma longitud, divisor de $2^{${r}}-1=${2 ** r - 1}$.`,
+          `Irreducible (non-primitive). Every nonzero cycle shares the same length, dividing $2^{${r}}-1=${2 ** r - 1}$.`,
+        )
+      : t(
+          'Reducible. La longitud del ciclo depende del estado inicial.',
+          'Reducible. Cycle length depends on the starting state.',
+        )
 
   return (
-    <Figure label="States of a shift register with feedback">
-      <ControlRow label="Connections $c(D)$">
+    <Figure
+      label={t(
+        'Estados de un registro de desplazamiento con realimentación',
+        'States of a shift register with feedback',
+      )}
+    >
+      <ControlRow label={t('Conexiones $c(D)$', 'Connections $c(D)$')}>
         <Choice
-          label="Connection polynomial"
+          label={t('Polinomio de conexiones', 'Connection polynomial')}
           value={id}
           onChange={(v) => {
             setId(v)
@@ -211,7 +231,7 @@ export function StateCycles() {
           height={height}
           className="mt-3"
           role="group"
-          aria-label="State cycles"
+          aria-label={t('Ciclos de estados', 'State cycles')}
         >
           <g transform={`translate(${inset} 0)`}>
             {rings.map((ring) => {
@@ -255,7 +275,10 @@ export function StateCycles() {
                         role="button"
                         tabIndex={0}
                         aria-pressed={now}
-                        aria-label={`Start from state ${name(s)}`}
+                        aria-label={t(
+                          `Partir del estado ${name(s)}`,
+                          `Start from state ${name(s)}`,
+                        )}
                         className="cursor-pointer"
                         onClick={() => {
                           setStart(s)
@@ -307,7 +330,7 @@ export function StateCycles() {
       <div className="mt-5 grid items-end gap-x-6 gap-y-3 border-t border-rule pt-4 sm:grid-cols-[1fr_auto]">
         <Slider
           id="register-steps"
-          label="Clock ticks $N$"
+          label={t('Iteraciones $N$', 'Clock ticks $N$')}
           min={0}
           max={100}
           step={1}
@@ -321,7 +344,7 @@ export function StateCycles() {
           disabled={steps >= 100}
           className="min-h-10 cursor-pointer rounded-sm border border-ink bg-ink px-3.5 text-[0.98rem] text-paper disabled:cursor-default disabled:opacity-40"
         >
-          One tick
+          {t('Un paso', 'One tick')}
         </button>
       </div>
       <Readouts
@@ -333,15 +356,20 @@ export function StateCycles() {
             value: name(state),
             emphasis: true,
           },
-          { tex: '\\text{period}', value: period },
-          { tex: 'N\\bmod \\text{period}', value: steps % period },
+          { tex: t('\\text{periodo}', '\\text{period}'), value: period },
+          {
+            tex: t('N\\bmod \\text{periodo}', 'N\\bmod \\text{period}'),
+            value: steps % period,
+          },
         ]}
       />
       <p className="mt-3" aria-live="polite">
         <MathText text={kind} />
       </p>
       <div className="mt-4 border-t border-rule pt-4">
-        <p className="text-[0.95rem] text-mute">Output bits from tick 0</p>
+        <p className="text-[0.95rem] text-mute">
+          {t('Bits de salida desde el instante 0', 'Output bits from tick 0')}
+        </p>
         <p className="mt-1 flex flex-wrap font-mono text-[1.1rem]">
           {output.map((b, i) => (
             <span

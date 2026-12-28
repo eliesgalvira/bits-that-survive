@@ -4,11 +4,13 @@
  */
 import type { JointTable } from '@/domain/entropy.ts'
 import { vernamJoint } from '@/domain/vernam.ts'
+import type { Locale } from '@/lib/locale-context.ts'
 
 export type CourseTable = {
   readonly id: string
   /** Where it comes from, as the course cites it. */
   readonly source: string
+  readonly sourceEs: string
   readonly rowVar: string
   readonly colVar: string
   readonly rowLabels: readonly string[]
@@ -16,9 +18,14 @@ export type CourseTable = {
   readonly cells: JointTable
 }
 
+export function tableSource(table: CourseTable, locale: Locale): string {
+  return locale === 'es' ? table.sourceEs : table.source
+}
+
 export const IE54: CourseTable = {
   id: 'ie54',
   source: 'Control 11-05-2022, question 11',
+  sourceEs: 'Control 11-05-2022, pregunta 11',
   rowVar: 'X',
   colVar: 'Y',
   rowLabels: ['x_1', 'x_2', 'x_3', 'x_4'],
@@ -37,6 +44,7 @@ const third = 1 / 3
 export const IE78: CourseTable = {
   id: 'ie78',
   source: 'Control 22-11-2017, question 12',
+  sourceEs: 'Control 22-11-2017, pregunta 12',
   rowVar: 'F_2',
   colVar: 'F',
   rowLabels: ['2', '3'],

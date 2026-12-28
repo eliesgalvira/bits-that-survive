@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AlignLeft, ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { cn } from '@/lib/cn.ts'
-import { lessonRoutes } from '@/lib/routes.ts'
+import { localizedPath, useLocale } from '@/lib/locale-context.ts'
+import { LocalizedLink as Link } from '@/lib/locale.tsx'
+import { lessonRoutesFor } from '@/lib/routes.ts'
 
 export type TocEntry = {
   readonly id: string
@@ -119,6 +121,8 @@ function TocList({
   readonly activeId: string
   readonly onNavigate?: () => void
 }) {
+  const { locale } = useLocale()
+  const location = useLocation()
   const containerRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLOListElement>(null)
   const [rail, setRail] = useState<RailGeometry | null>(null)
@@ -273,7 +277,14 @@ function TocList({
           return (
             <li key={entry.id} className="relative">
               <a
-                href={`#${entry.id}`}
+                href={localizedPath(
+                  {
+                    pathname: location.pathname,
+                    search: location.search,
+                    hash: `#${entry.id}`,
+                  },
+                  locale,
+                )}
                 data-toc-id={entry.id}
                 aria-current={active ? 'location' : undefined}
                 onClick={onNavigate}
@@ -303,6 +314,7 @@ export function Toc({
   readonly activeId: string
   readonly variant: 'desktop' | 'mobile'
 }) {
+  const { t } = useLocale()
   const [open, setOpen] = useState(false)
   const drawerRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -322,7 +334,8 @@ export function Toc({
     0,
     entries.findIndex((e) => e.id === activeId),
   )
-  const activeTitle = entries[activeIndex]?.title ?? 'On this page'
+  const onThisPage = t('En esta página', 'On this page')
+  const activeTitle = entries[activeIndex]?.title ?? onThisPage
 
   if (variant === 'mobile') {
     return (
@@ -350,7 +363,10 @@ export function Toc({
           className="page-width flex h-11 items-center gap-3 text-left text-[0.94rem] text-mute"
           aria-expanded={open}
           aria-controls="lesson-toc-popover"
-          aria-label={`On this page, section ${activeIndex + 1} of ${entries.length}, ${activeTitle}`}
+          aria-label={t(
+            `En esta página, sección ${activeIndex + 1} de ${entries.length}, ${activeTitle}`,
+            `On this page, section ${activeIndex + 1} of ${entries.length}, ${activeTitle}`,
+          )}
           onClick={() => setOpen((cur) => !cur)}
         >
           <ProgressCircle value={activeIndex + 1} total={entries.length} />
@@ -361,9 +377,7 @@ export function Toc({
             {activeIndex + 1}/{entries.length}
           </span>
           <span aria-hidden="true" className="grid min-w-0 flex-1">
-            <span className="truncate">
-              {open ? 'On this page' : activeTitle}
-            </span>
+            <span className="truncate">{open ? onThisPage : activeTitle}</span>
           </span>
           <ChevronDown
             className={cn(
@@ -393,12 +407,12 @@ export function Toc({
 
   return (
     <nav
-      aria-label="On this page"
+      aria-label={onThisPage}
       className="sticky top-24 hidden h-[calc(100svh-7rem)] flex-col py-4 xl:flex"
     >
       <div className="mb-3 flex items-center gap-2.5 text-mute">
         <AlignLeft className="size-4" aria-hidden="true" />
-        <p className="text-[0.94rem]">On this page</p>
+        <p className="text-[0.94rem]">{onThisPage}</p>
       </div>
       <TocList entries={entries} activeId={activeId} />
     </nav>
@@ -407,16 +421,18 @@ export function Toc({
 
 /** The lessons before and after this one. */
 function Neighbours() {
+  const { locale, t } = useLocale()
   const { pathname } = useLocation()
-  const at = lessonRoutes.findIndex((r) => r.path === pathname)
+  const routes = lessonRoutesFor(locale)
+  const at = routes.findIndex((r) => r.path === pathname)
   if (at === -1) return null
-  const before = lessonRoutes[at - 1]
-  const after = lessonRoutes[at + 1]
+  const before = routes[at - 1]
+  const after = routes[at + 1]
   const look =
     'inline-flex items-center gap-2 text-[1.15rem] text-ink decoration-1 underline-offset-4 hover:underline'
   return (
     <nav
-      aria-label="Previous and next lesson"
+      aria-label={t('Tema anterior y siguiente', 'Previous and next lesson')}
       className="mt-14 flex flex-wrap justify-between gap-x-8 gap-y-3 border-t border-rule-strong pt-5 sm:mt-20"
     >
       {before !== undefined && (
