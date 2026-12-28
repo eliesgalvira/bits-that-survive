@@ -109,19 +109,19 @@ export function ViterbiWalk() {
               />
             </div>
             <p className="max-w-[32rem] flex-1 basis-72">
-              {`Start at the last 00 and follow the kept branches back. This path differs from the received bits in ${result.metric} ${result.metric === 1 ? 'place' : 'places'}, and no other path is closer. `}
+              {`Trace back along survivors from the final 00. This path has total distance ${result.metric} from the received sequence, the minimum possible. `}
               {wrong === 0
-                ? 'It is the path that was sent.'
-                : `${wrong} ${wrong === 1 ? 'bit of the message is' : 'bits of the message are'} wrong. ${errors === result.metric ? 'The path that was sent is just as close, and the tie went to this one.' : `The path that was sent is at distance ${errors}, because the errors moved the received bits nearer to this one.`}`}
+                ? 'It matches the transmitted message.'
+                : `${wrong} ${wrong === 1 ? 'message bit is' : 'message bits are'} wrong. ${errors === result.metric ? 'The transmitted path tied at the same distance.' : `The transmitted path sits at distance ${errors}, farther than this survivor.`}`}
             </p>
           </div>
         ) : (
           <>
             <p className="max-w-[44rem]">
-              The channel delivered {showBits(received[stage - 1] ?? [])}. Each
-              branch adds the number of bits in which its label differs from it.
+              Each branch adds its Hamming distance from the received pair{' '}
+              {showBits(received[stage - 1] ?? [])}.
               {stage <= CODE.m
-                ? ' So far only one branch reaches each state.'
+                ? ' Only one branch enters each reachable state so far.'
                 : ' Where two branches meet, keep the smaller total.'}
             </p>
             <ul className="mt-3 grid gap-x-8 gap-y-1.5 font-mono text-[0.95rem] sm:grid-cols-2">
@@ -143,9 +143,7 @@ export function ViterbiWalk() {
                       </span>
                     ))}
                     {node.arrivals[1]?.metric === node.metric && (
-                      <span className="font-serif text-mute">
-                        tie, either will do
-                      </span>
+                      <span className="font-serif text-mute">tie</span>
                     )}
                   </li>
                 ),

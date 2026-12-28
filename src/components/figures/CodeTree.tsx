@@ -15,8 +15,8 @@ const DEPTH: Record<string, number> = { '2': 4, '3': 2 }
 
 const EXAMPLES = [
   { value: '0.10.110.111', label: 'Complete' },
-  { value: '00.01.10', label: 'Room left' },
-  { value: '0.01.011.0111', label: 'Must wait' },
+  { value: '00.01.10', label: 'Incomplete' },
+  { value: '0.01.011.0111', label: 'Delayed' },
   { value: '0.01.11', label: 'Suffix-free' },
   { value: '0.10.011.100', label: 'Ambiguous' },
 ]
@@ -161,17 +161,17 @@ export function CodeTree() {
         />
         <div aria-live="polite" className="max-w-[34rem] leading-snug">
           {words.length === 0 ? (
-            <p>Tap a node to make it a code word.</p>
+            <p>Select a node to add a code word.</p>
           ) : clash === null ? (
             <>
               <p className="folio text-known">Instantaneous</p>
               <p className="mt-1">
                 {free === null ? (
-                  'The words cover the whole width. Adding any other word would put one below another.'
+                  'The tree is full. Any new word would clash with an existing prefix.'
                 ) : (
                   <>
-                    There is room for more. The shortest word that still fits
-                    has length {free.length}, for example <Word>{free}</Word>.
+                    Room remains for more words. Shortest free node is{' '}
+                    <Word>{free}</Word> (length {free.length}).
                   </>
                 )}
               </p>
@@ -180,19 +180,19 @@ export function CodeTree() {
             <>
               <p className="folio text-gold-ink">Uniquely decodable</p>
               <p className="mt-1">
-                After <Word>{clash[0]}</Word> the receiver has to look ahead,
-                because <Word>{clash[1]}</Word> starts the same way. Every
-                string still splits in only one way.
+                <Word>{clash[0]}</Word> is a prefix of <Word>{clash[1]}</Word>,
+                so the decoder must look ahead, yet every encoded string still
+                has a single reading.
               </p>
             </>
           ) : (
             <>
               <p className="folio text-wrong">Ambiguous</p>
               <p className="mt-1">
-                <Word>{twice.text}</Word> can be read as{' '}
+                <Word>{twice.text}</Word> parses as{' '}
                 {twice.parses.map((parse, i) => (
                   <span key={i}>
-                    {i === 1 && ' or as '}
+                    {i === 1 && ' or '}
                     {parse.map((w, j) => (
                       <span key={j}>
                         {j > 0 && ' '}
@@ -246,12 +246,12 @@ function Suffixes({ words }: { readonly words: readonly string[] }) {
       <p className="mt-1.5 max-w-[42rem] leading-snug">
         {hit !== undefined ? (
           <>
-            <Word>{hit}</Word> is a code word, so some string has two readings.
+            <Word>{hit}</Word> is a code word, so some string has two parses.
           </>
         ) : last.length === 0 ? (
-          'Nothing is left over, so no string has two readings.'
+          'The suffix set is empty, so the code is uniquely decodable.'
         ) : (
-          'The set repeats without ever holding a code word, so no string has two readings.'
+          'A suffix set repeats without hitting any code word, so the code is uniquely decodable.'
         )}
       </p>
     </div>

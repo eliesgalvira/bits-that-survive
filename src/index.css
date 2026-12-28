@@ -138,7 +138,12 @@
     background: var(--paper);
     color: var(--text);
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 7.5rem;
+  }
+  @media (width >= 76rem) {
+    html {
+      scroll-padding-top: 5.5rem;
+    }
   }
   body {
     margin: 0;

@@ -60,10 +60,10 @@ export function PolyDivision() {
   }
   const next = hits[step - 1]
   const caption = finished
-    ? `Write the remainder in the ${r} empty places. The word is now a multiple of $g(D)$, because adding the remainder cancels it.`
+    ? `Place $R(D)$ in the ${r} parity slots. Adding $R(D)$ modulo 2 cancels the remainder, making $Y(D)$ a multiple of $g(D)$.`
     : next === undefined
-      ? `Nothing is left at $D^{${r}}$ or above. The last ${r} bits are the remainder $R(D)=${polyTex(remainder)}$.`
-      : `The leading 1 sits at $D^{${next.at}}$. Line $g(D)=${polyTex(g)}$ up under it and add modulo 2.`
+      ? `No terms remain at $D^{${r}}$ or above. The last ${r} bits give the remainder $R(D)=${polyTex(remainder)}$.`
+      : `Leading 1 at $D^{${next.at}}$. Align $g(D)=${polyTex(g)}$ beneath it and XOR.`
 
   const choose = (gen: string) => {
     setX(parseBits(PRESETS[gen]?.x ?? '1'))

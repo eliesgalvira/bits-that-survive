@@ -2,6 +2,13 @@ import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { AppRoutes } from '@/App.tsx'
+import { huffmanExam } from '@/content/huffman-exam.tsx'
+import { ie54Exam } from '@/content/ie54-exam.tsx'
+import { regimeExam } from '@/content/regime-exam.tsx'
+import { registerExam } from '@/content/register-exam.tsx'
+import { rsaExam } from '@/content/rsa-exam.tsx'
+import { syndromeExam } from '@/content/syndrome-exam.tsx'
+import { viterbiExam } from '@/content/viterbi-exam.tsx'
 import { lessonRoutes } from '@/lib/routes.ts'
 
 function render(url: string): string {
@@ -107,5 +114,29 @@ describe('the pages show what they compute', () => {
 
   it('renders a 404 page for unknown paths', () => {
     expect(visibleText(render('/nowhere'))).toContain('No page here')
+  })
+
+  it('has balanced math delimiters in every worked exam problem', () => {
+    const exams = [
+      ie54Exam,
+      rsaExam,
+      huffmanExam,
+      regimeExam,
+      syndromeExam,
+      registerExam,
+      viterbiExam,
+    ]
+    for (const exam of exams) {
+      const strings = [
+        exam.statement,
+        exam.hint,
+        ...exam.options,
+        ...exam.steps.flatMap((s) => [s.title, s.body, s.result]),
+      ]
+      for (const s of strings) {
+        const unescaped = s.replace(/\\\$/g, '')
+        expect((unescaped.match(/\$/g) ?? []).length % 2).toBe(0)
+      }
+    }
   })
 })

@@ -15,17 +15,17 @@ import {
 
 const CODES: Record<string, { label: string; words: Bits[]; d: number }> = {
   repeat: {
-    label: 'Repeat the bit',
+    label: 'Repetition (3,1)',
     words: ['000', '111'].map(parseBits),
     d: 3,
   },
   parity: {
-    label: 'Even parity',
+    label: 'Even parity (3,2)',
     words: ['000', '011', '101', '110'].map(parseBits),
     d: 2,
   },
   all: {
-    label: 'Every string',
+    label: 'Uncoded (3,3)',
     words: Array.from({ length: 8 }, (_, i) => bitsOf(i, 3)),
     d: 1,
   },
@@ -49,10 +49,10 @@ export function HammingCube() {
     code.words.some((w) => showBits(w) === showBits(b))
   const verdict =
     gap === 0
-      ? 'This is a code word, so the receiver accepts it.'
+      ? 'Valid code word, accepted directly.'
       : near.length === 1
-        ? `Not a code word. The nearest one is ${showBits(near[0] ?? [])}, ${gap} ${gap === 1 ? 'flip' : 'flips'} away.`
-        : `Not a code word, so an error is certain. ${near.length} code words are one flip away and nothing tells them apart.`
+        ? `Invalid word. Nearest code word is ${showBits(near[0] ?? [])} at distance ${gap}.`
+        : `Invalid word, error detected. ${near.length} code words tie at distance 1, so correction is ambiguous.`
 
   return (
     <Figure label="Three-bit strings as the corners of a cube">

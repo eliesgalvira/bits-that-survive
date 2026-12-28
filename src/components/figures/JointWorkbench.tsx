@@ -593,7 +593,7 @@ function Average({
         strokeWidth={1.5}
       />
       <text x={left + span} y={16} textAnchor="end" className="fig-text">
-        mean height {formatExact(a.hYgX)} bits
+        mean {formatExact(a.hYgX)} bits
       </text>
       <path
         d={`M${left + span} 22 V${avgY - 4}`}
@@ -894,7 +894,6 @@ export function JointWorkbench() {
   const [level, setLevel] = useState(false)
   const firstCell = table.cells[row]?.[0] ?? 0
   const conditional = a.yGivenX[row]?.[0] ?? 0
-  const group = by === 'row' ? 'row' : 'column'
 
   const setTable = (id: string) => {
     setRow(0)
@@ -912,14 +911,14 @@ export function JointWorkbench() {
 
   const captions = [
     table === IE54
-      ? 'Each strip represents a row. Its width is the row probability. Each piece has area equal to its table entry. Pick $x_3$, then $x_4$. Which row tells you the column for certain?'
-      : 'Each strip is a message. Add a uniform key from 1, 2 and 3, then take the remainder modulo 3. Switch rows and see if the chance of receiving 0 changes.',
-    `Only the selected strip remains possible. Stretch its width from $${texExact(a.px[row] ?? 0)}$ to 1. Each piece grows by the same factor. Its new area is its share of the row, $p(${y}\\mid ${x}) = p(${x},${y})/p(${x})$.`,
+      ? 'Each vertical strip is a row of width $p(x)$, and each block area equals the joint entry $p(x,y)$. Select a row to inspect its columns. In $x_4$ only $y_1$ is possible, while in $x_3$ all four columns are equally likely.'
+      : 'Each strip is a message $F_2$. Adding a uniform key $F_1 \\in \\{1,2,3\\}$ modulo 3 produces $F$, keeping the column distribution uniform across every row.',
+    `Conditioning on $${namedTex(X, table.rowLabels[row] ?? '')}$ rules out every other row. Stretching its width from $${texExact(a.px[row] ?? 0)}$ to 1 divides each cell by $p(${x})$, producing the conditional probabilities $p(${y}\\mid ${x}) = p(${x},${y})/p(${x})$.`,
     conditional === 1
-      ? `The row has only one possible outcome. It fills the entire width, but its height is $\\log_2(1/1)=0$. No gold area remains. Switch rows to see what uncertainty adds.`
-      : `Each halving of a probability adds one bit of surprise. A column of width $p=p(${y}\\mid ${x})$ rises $\\log_2(1/p)$ bits. Width counts how often you pay that cost. Multiply width by height and add the gold areas to get the row entropy $H(${Y}\\mid ${x})$.`,
-    `Each block has its row's entropy as its height. Its width $p(${x})$ counts how often that row occurs. ${table === IE54 ? 'Level the blocks without changing the gold area. ' : 'The blocks are already level. '}Across a total width of 1, the mean height is the conditional entropy $H(${Y}\\mid ${X})$.`,
-    `Identify the ${group} first. Each cell's probability is a product, so its log cost splits into a sum. Green pays for $${firstVar}$ and gold pays for $${secondVar}$ given $${firstVar}$. Switch the order. The total area $H(${X},${Y})$ stays fixed. Subtract the green area $H(${firstVar})$ to recover the gold.`,
+      ? `Only one column is possible in this row. It spans the full width of 1 at height $\\log_2(1/1)=0$ bits, leaving zero gold area.`
+      : `An outcome of probability $p=p(${y}\\mid ${x})$ occurs a fraction $p$ of the time and carries $\\log_2(1/p)$ bits of surprisal when it does. Each rectangle's area $p\\log_2(1/p)$ is its share of the average, so the total gold area equals the row entropy $H(${Y}\\mid ${x})$.`,
+    `Each block has height $H(${Y}\\mid ${x})$ and width $p(${x})$. ${table === IE54 ? 'Leveling the blocks preserves the total gold area. ' : 'Every row already has the same height. '}Over a total width of 1, the average height is the conditional entropy $H(${Y}\\mid ${X})$.`,
+    `Because $p(${x},${y}) = p(${firstVar.toLowerCase()})\\,p(${secondVar.toLowerCase()}\\mid ${firstVar.toLowerCase()})$, the surprisal of each cell splits into two stacked parts. Green gives the bits for $${firstVar}$ and gold gives the remaining bits for $${secondVar}$ given $${firstVar}$. Switching the order rearranges the split while keeping the total area $H(${X},${Y})$ unchanged.`,
   ]
 
   return (
@@ -964,7 +963,7 @@ export function JointWorkbench() {
                 >
                   <div className="text-[1.05rem]">
                     <MathText
-                      text={`Chance of $${namedTex(Y, table.colLabels[0] ?? '')}$ within $${namedTex(X, table.rowLabels[row] ?? '')}$`}
+                      text={`Conditional $p(${namedTex(Y, table.colLabels[0] ?? '')}\\mid ${namedTex(X, table.rowLabels[row] ?? '')})$`}
                     />
                   </div>
                   <div className="mt-2 flex items-center gap-3 font-mono text-lg text-ink">
@@ -1030,7 +1029,7 @@ export function JointWorkbench() {
                   value={level ? 'level' : 'rows'}
                   options={[
                     { value: 'rows', label: 'Row heights' },
-                    { value: 'level', label: 'Level the blocks' },
+                    { value: 'level', label: 'Level blocks' },
                   ]}
                   onChange={(v) => setLevel(v === 'level')}
                 />
@@ -1044,14 +1043,14 @@ export function JointWorkbench() {
           {step === 5 && (
             <>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <span className="text-[0.95rem] text-mute">Say first</span>
+                <span className="text-[0.95rem] text-mute">Order</span>
                 <Choice
-                  label="Say first"
+                  label="Conditioning order"
                   value={by}
                   onChange={setBy}
                   options={[
-                    { value: 'row', label: `the row, $${X}$` },
-                    { value: 'col', label: `the column, $${Y}$` },
+                    { value: 'row', label: `$${X}$ then $${Y}$` },
+                    { value: 'col', label: `$${Y}$ then $${X}$` },
                   ]}
                 />
               </div>

@@ -7,7 +7,7 @@ export function HomePage() {
   return (
     <EqualRows>
       <nav className="page-width py-8 sm:pb-14" aria-label="Lessons">
-        <h2 className="folio mb-3 text-mute">Interactive lessons</h2>
+        <h2 className="folio mb-3 text-mute">Lessons</h2>
         <ol className="border-t border-rule-strong">
           {lessonRoutes.map((r, i) => (
             <li key={r.path} className="border-b border-rule-strong">

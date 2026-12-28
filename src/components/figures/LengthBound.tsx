@@ -15,9 +15,9 @@ import { kraft } from '@/domain/prefix.ts'
 import { starts } from '@/lib/starts.ts'
 
 const SOURCES = [
-  { id: 'halves', label: 'Powers of ½', p: [1 / 2, 1 / 4, 1 / 8, 1 / 8] },
+  { id: 'halves', label: 'Powers of 1/2', p: [1 / 2, 1 / 4, 1 / 8, 1 / 8] },
   { id: 'uneven', label: 'Uneven', p: [0.45, 0.3, 0.13, 0.12] },
-  { id: 'skewed', label: 'One dominates', p: [0.8, 0.1, 0.06, 0.04] },
+  { id: 'skewed', label: 'Skewed', p: [0.8, 0.1, 0.06, 0.04] },
 ]
 const FIRST = SOURCES[1] ?? { id: '', label: '', p: [1] }
 const MAX = 6
@@ -77,8 +77,8 @@ export function LengthBound() {
               setLengths(v === 'huffman' ? [...best] : shannonLengths(p))
             }
             options={[
-              { value: 'shannon', label: 'Round up $\\log_2\\frac1{p}$' },
-              { value: 'huffman', label: 'Shortest possible' },
+              { value: 'shannon', label: '$\\lceil \\log_2(1/p)\\rceil$' },
+              { value: 'huffman', label: 'Huffman' },
             ]}
           />
         </ControlRow>
@@ -185,9 +185,9 @@ export function LengthBound() {
         items={[
           { tex: 'H', value: h.toFixed(3), unit: 'bits' },
           {
-            tex: '\\bar l=\\sum p_i\\,l_i',
+            tex: '\\bar l',
             value: mean.toFixed(3),
-            unit: 'binary digits',
+            unit: 'bits/sym',
           },
           {
             tex: '\\sum 2^{-l_i}',
@@ -210,14 +210,14 @@ export function LengthBound() {
       <p className="mt-3 min-h-[1.6em] text-base" aria-live="polite">
         {!possible ? (
           <span className="text-wrong">
-            These lengths ask for more than the whole tree. No uniquely
-            decodable code has them.
+            Kraft sum exceeds 1, so no uniquely decodable code exists with these
+            lengths.
           </span>
         ) : (
           mean > h + 1e-9 &&
           same(best) && (
             <MathText
-              text={`No code beats this one symbol by symbol. It still spends ${(mean - h).toFixed(3)} digits more than the entropy.`}
+              text={`Optimal symbol-by-symbol code, still ${(mean - h).toFixed(3)} bits above $H$.`}
             />
           )
         )}

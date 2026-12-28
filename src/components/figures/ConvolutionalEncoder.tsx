@@ -16,8 +16,8 @@ import {
 import { flip, showBits, type Bit } from '@/domain/gf2.ts'
 
 const CODES: Record<string, { label: string; code: ConvolutionalCode }> = {
-  two: { label: 'Two memory cells', code: convolutional('111', '101') },
-  one: { label: 'One memory cell', code: convolutional('10', '11') },
+  two: { label: '2 cells (m = 2)', code: convolutional('111', '101') },
+  one: { label: '1 cell (m = 1)', code: convolutional('10', '11') },
 }
 
 const inputName = (m: number, i: number) => (i === 0 ? 'U' : `S${m - i}`)
@@ -346,7 +346,7 @@ export function ConvolutionalEncoder() {
         <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
           <div>
             <p className="mb-1.5 text-[0.95rem] text-mute">
-              Message, then {m} {m === 1 ? 'zero' : 'zeros'}
+              Message + {m} tail {m === 1 ? 'zero' : 'zeros'}
             </p>
             <span className="flex gap-3">
               <BitRow
@@ -363,7 +363,7 @@ export function ConvolutionalEncoder() {
             </span>
           </div>
           <div aria-live="polite">
-            <p className="mb-1.5 text-[0.95rem] text-mute">Sent so far</p>
+            <p className="mb-1.5 text-[0.95rem] text-mute">Output</p>
             <p className="min-h-10 font-mono text-[1.15rem] leading-10">
               {path.slice(0, tick).map((t, i) => (
                 <span

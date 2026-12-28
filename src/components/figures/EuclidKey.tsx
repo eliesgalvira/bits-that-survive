@@ -11,15 +11,15 @@ type Key = { readonly p: number; readonly q: number; readonly e: number }
 const PRESETS: readonly { id: string; label: string; key: Key }[] = [
   {
     id: 'a',
-    label: 'User A, control 10-04-2026 Q18',
+    label: '10-04-2026 Q18 (A)',
     key: { p: 23, q: 47, e: 13 },
   },
   {
     id: 'b',
-    label: 'User B, control 10-04-2026 Q18',
+    label: '10-04-2026 Q18 (B)',
     key: { p: 41, q: 61, e: 2087 },
   },
-  { id: 'bad', label: 'Control 09-04-2025 Q9', key: { p: 89, q: 97, e: 11 } },
+  { id: 'bad', label: '09-04-2025 Q9', key: { p: 89, q: 97, e: 11 } },
 ]
 
 function Field({
@@ -107,9 +107,9 @@ export function EuclidKey() {
       {check === null || check.kind === 'not-prime' ? (
         <p className="mt-5 text-wrong">
           {check === null
-            ? 'The exponent has to be at least 2.'
+            ? 'Exponent e must be at least 2.'
             : check.which === 'equal'
-              ? 'p and q have to be two different primes.'
+              ? 'p and q must be distinct primes.'
               : `${check.which === 'p' ? key.p : key.q} is not prime.`}
         </p>
       ) : (
@@ -131,9 +131,7 @@ export function EuclidKey() {
                       Division
                     </th>
                     <th scope="col" className="py-1.5 font-normal">
-                      <MathText
-                        text={`Remainder as a multiple of $e$, mod ${check.phi}`}
-                      />
+                      <MathText text={`Remainder mod ${check.phi}`} />
                     </th>
                   </tr>
                 </thead>
@@ -159,7 +157,7 @@ export function EuclidKey() {
                         >
                           {row.r === 0 ? (
                             <span className="font-serif text-mute">
-                              remainder 0, so the gcd is {row.b}
+                              gcd = {row.b}
                             </span>
                           ) : (
                             <Tex>{`${row.r} \\equiv ${row.t}\\,e`}</Tex>
@@ -179,11 +177,11 @@ export function EuclidKey() {
                 <p className="mt-1 max-w-[42rem]">
                   {coefficient === undefined ? (
                     <MathText
-                      text={`The exponent already leaves remainder 1 modulo $${check.phi}$, so $d=1$.`}
+                      text={`Since $e \\equiv 1 \\pmod{${check.phi}}$, the inverse is $d=1$.`}
                     />
                   ) : (
                     <MathText
-                      text={`The row with remainder 1 gives $d \\equiv ${coefficient} \\pmod{${check.phi}}$. Take the positive representative $d=${check.inverse}$.`}
+                      text={`The row with remainder 1 gives $d \\equiv ${coefficient} \\pmod{${check.phi}}$, so $d=${check.inverse}$.`}
                     />
                   )}
                 </p>
@@ -198,7 +196,7 @@ export function EuclidKey() {
                 <p className="folio text-wrong">No inverse</p>
                 <p className="mt-1 max-w-[42rem]">
                   <MathText
-                    text={`The greatest common divisor of ${key.e} and ${check.phi} is ${check.gcd}. Both $ed$ and any multiple of ${check.phi} are divisible by ${check.gcd}. Their difference can never be 1.`}
+                    text={`$\\gcd(${key.e}, ${check.phi}) = ${check.gcd} > 1$, so $ed \\bmod ${check.phi}$ is always divisible by $${check.gcd}$ and can never equal 1.`}
                   />
                 </p>
               </>

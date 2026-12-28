@@ -44,8 +44,8 @@ export function LzTape() {
             value={lz77 ? '77' : '78'}
             onChange={(lz) => setParams({ lz, token: '1' })}
             options={[
-              { value: '77', label: 'LZ77, copy from the text' },
-              { value: '78', label: 'LZ78, copy from a dictionary' },
+              { value: '77', label: 'LZ77' },
+              { value: '78', label: 'LZ78' },
             ]}
           />
         </ControlRow>
@@ -128,19 +128,19 @@ export function LzTape() {
                 {lz77
                   ? copied === 0
                     ? text.slice(0, at).includes(text[at] ?? '')
-                      ? `${text[at] ?? ''} is the last symbol, and a token has to end with one. Send it as it is.`
-                      : `${text[at] ?? ''} has not appeared before. Send it as it is.`
-                    : `Go back ${t77?.offset ?? 0}, copy ${copied}, then write ${t77?.next ?? ''}.${source + copied > at ? ' The copy runs past its own start and repeats symbols it has just written.' : ''}`
+                      ? `${text[at] ?? ''} is the last symbol, so emit it as a literal.`
+                      : `${text[at] ?? ''} has not appeared yet, so emit it as a literal.`
+                    : `Step back ${t77?.offset ?? 0}, copy ${copied}, then append ${t77?.next ?? ''}.${source + copied > at ? ' The copy extends past its start and repeats characters it just wrote.' : ''}`
                   : `${
                       copied === 0
                         ? t78?.fresh === false
-                          ? 'Only one symbol is left, and it has to be written out, so point at the empty entry 0'
-                          : 'No stored phrase starts here, so point at the empty entry 0'
-                        : `The longest stored phrase that leaves a symbol to add is ${t78?.phrase.slice(0, -1) ?? ''}, entry ${t78?.index ?? 0}`
-                    }. Add ${t78?.next ?? ''}${
+                          ? 'Only the last symbol remains, so reference empty entry 0'
+                          : 'No dictionary entry starts here, so reference empty entry 0'
+                        : `Entry ${t78?.index ?? 0} (${t78?.phrase.slice(0, -1) ?? ''}) is the longest match that leaves one symbol to append`
+                    }, append ${t78?.next ?? ''}${
                       t78?.fresh === false
-                        ? `. ${t78.phrase} was already entry ${t78.entry}, so nothing new is stored.`
-                        : ` and store ${t78?.phrase ?? ''} as entry ${t78?.entry ?? 0}.`
+                        ? `. ${t78.phrase} is already entry ${t78.entry}.`
+                        : `, and store ${t78?.phrase ?? ''} as entry ${t78?.entry ?? 0}.`
                     }`}
               </p>
               <StepButtons

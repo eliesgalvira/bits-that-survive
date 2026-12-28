@@ -44,9 +44,9 @@ export function NoiseCloud() {
   return (
     <Figure label="How many bits the noise flips in a block">
       <div className="grid items-center gap-x-10 gap-y-3 sm:grid-cols-2">
-        <ControlRow label="Bits per block">
+        <ControlRow label="Block length $n$">
           <Choice
-            label="Bits per block"
+            label="Block length"
             value={n}
             onChange={setN}
             options={SIZES.map((v) => ({ value: v, label: String(v) }))}
@@ -124,7 +124,7 @@ export function NoiseCloud() {
             textAnchor="middle"
             className="fig-text-sm"
           >
-            fraction of the block that flips
+            fraction of bits flipped
           </text>
         </svg>
       </div>
@@ -132,12 +132,12 @@ export function NoiseCloud() {
         className="mt-3 border-t border-rule pt-4"
         items={[
           {
-            tex: '\\text{99\\% of blocks have at most}',
+            tex: '\\text{99\\% flip bound}',
             value: radius,
-            unit: `flips of ${n}`,
+            unit: `of ${n}`,
           },
           {
-            tex: '\\text{patterns to allow for}',
+            tex: '\\text{ball size}',
             value: (
               <>
                 2<sup>{patterns.toFixed(1)}</sup>
@@ -145,8 +145,9 @@ export function NoiseCloud() {
             ),
           },
           {
-            tex: '\\text{bits per symbol to list them}',
+            tex: '\\tfrac1n\\log_2(\\text{ball})',
             value: (patterns / n).toFixed(3),
+            unit: 'bits/sym',
           },
           { tex: 'h(p)', value: h.toFixed(3), emphasis: true },
         ]}

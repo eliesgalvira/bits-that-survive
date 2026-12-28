@@ -7,12 +7,11 @@ export function PracticePage() {
     <div className="page-width max-w-[54rem] pt-6 sm:pt-12 xl:max-w-none">
       <div className="max-w-[54rem]">
         <LessonHeader title="Practice paper">
-          Sixteen statements to judge and eight problems with four options,
-          mixed, for 10 points in all. Every paper has a number, and its address
-          keeps your answers.
+          16 true/false statements and 8 four-option problems (10 points total).
+          The URL stores the paper number and your answers.
         </LessonHeader>
         <P className="mb-8">
-          <MathText text="A right answer is worth $0.25$ on a statement and $0.75$ on a problem. A wrong one costs $0.25$ anywhere, and a blank costs nothing. A blind guess is worth $0$ on average in both parts, since $\tfrac14\cdot 0.75-\tfrac34\cdot 0.25=0$. Rule out one option of a problem and guessing starts to pay." />
+          <MathText text="Correct answers earn $0.25$ on true/false and $0.75$ on four-option problems. Every wrong answer deducts $0.25$, and blanks score $0$. Random guessing has expected value $0$ in both parts ($\tfrac14\cdot 0.75 - \tfrac34\cdot 0.25 = 0$). Once you rule out one wrong option, guessing earns points on average." />
         </P>
         <PracticePaper />
       </div>

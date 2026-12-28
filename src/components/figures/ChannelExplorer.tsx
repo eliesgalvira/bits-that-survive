@@ -28,31 +28,31 @@ type Kind = {
 
 const KINDS: Record<string, Kind> = {
   bsc: {
-    label: 'Symmetric',
+    label: 'BSC',
     param: 'Flip probability $p$',
     max: 1,
     matrix: bsc,
     outputs: ['0', '1'],
     formula: 'C=1-h(p)',
-    note: 'Both rows of the channel matrix hold the same two numbers, so $H(Y\\mid X)=h(p)$ for any input. Only $H(Y)$ moves, and it peaks at 1 bit when the input is uniform. Push $p$ past one half: a channel that nearly always lies is as good as one that rarely does.',
+    note: 'Both rows contain $1-p$ and $p$, so $H(Y\\mid X)=h(p)$ for every input. Only $H(Y)$ varies, peaking at 1 bit for a uniform input. For $p>0.5$, flipping every received bit reduces the error probability to $1-p$, which is why the capacity curve is symmetric around $p=0.5$.',
   },
   bec: {
-    label: 'Erasure',
+    label: 'BEC',
     param: 'Erasure probability $p$',
     max: 1,
     matrix: bec,
     outputs: ['0', '?', '1'],
     formula: 'C=1-p',
-    note: 'The receiver knows which bits were lost, and the rest are right. A fraction $1-p$ of the bits gets through.',
+    note: 'Every non-erased bit arrives intact and the receiver knows which positions were erased, so a fraction $1-p$ of transmitted bits gets through.',
   },
   series: {
-    label: 'Two in a row',
-    param: 'Flip probability $p$ of each',
+    label: 'Cascaded BSC',
+    param: 'Flip probability $p$ each',
     max: 1,
     matrix: (p) => inSeries(bsc(p), bsc(p)),
     outputs: ['0', '1'],
     formula: 'C=1-h(2p(1-p))',
-    note: 'A bit comes out wrong when exactly one of the two channels flips it. For channels $p_1$ and $p_2$ that is $p_1(1-p_2)+(1-p_1)p_2$. The pair behaves like a single symmetric channel with more noise.',
+    note: 'A bit comes out flipped when exactly one stage flips it, giving effective error $p_1(1-p_2)+(1-p_1)p_2$. Two flips cancel.',
   },
   ternary: {
     label: 'Ternary symmetric',
@@ -61,7 +61,7 @@ const KINDS: Record<string, Kind> = {
     matrix: (p) => symmetric(3, p),
     outputs: ['0', '1', '2'],
     formula: 'C=\\log_2 3-H(\\text{row})',
-    note: 'Each row is $(1-p,\\frac p2,\\frac p2)$ in some order. Take the entropy of one row away from $\\log_2 3$. The capacity vanishes at $p=\\frac23$, where all rows are equal.',
+    note: 'Each row permutes $(1-p,\\frac p2,\\frac p2)$. Capacity equals $\\log_2 3 - H(\\text{row})$ and drops to 0 at $p=\\frac23$, where all rows become uniform.',
   },
 }
 
@@ -269,7 +269,7 @@ export function ChannelExplorer() {
             textAnchor="middle"
             className="fig-text-sm"
           >
-            chance of sending 0
+            P(X = 0)
           </text>
         </svg>
       </div>
@@ -286,7 +286,7 @@ export function ChannelExplorer() {
         />
         <Slider
           id="channel-q"
-          label="Chance of sending 0"
+          label="Input $P(X=0)$"
           min={0}
           max={1}
           step={0.01}

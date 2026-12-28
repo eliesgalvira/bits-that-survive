@@ -162,40 +162,37 @@ export function OrderClock() {
         </svg>
       </div>
       <div className="min-w-0 max-md:order-last">
-        <div className="folio text-gold-ink">One jump</div>
+        <div className="folio text-gold-ink">Step size</div>
         <div className="mt-1 text-[1.55rem] text-ink">
           <Tex>{`3^{${k}} \\equiv ${a} \\pmod{${P}}`}</Tex>
         </div>
         <p className="mt-2 leading-snug">
           {k === 0
-            ? 'Multiplying by 1 leaves you at the top.'
-            : `Multiplying by ${a} moves ${k} ${k === 1 ? 'tick' : 'ticks'} clockwise along the gold arc.`}{' '}
+            ? 'Multiplying by 1 stays at the top.'
+            : `Multiplying by ${a} advances ${k} ${k === 1 ? 'tick' : 'ticks'} clockwise.`}{' '}
           {k > 0 &&
             (factor === 1
-              ? 'The jump and 16 are coprime, so you visit every tick.'
-              : `Both ${k} and 16 are multiples of ${factor}. You visit only one tick in ${factor}.`)}
+              ? `Because ${k} and 16 are coprime, the powers visit all 16 positions.`
+              : `Because gcd(${k}, 16) = ${factor}, the powers visit only 1 in ${factor} positions.`)}
         </p>
         <div className="mt-5 border-t border-rule pt-4">
-          <div className="folio text-known">Return to 1</div>
+          <div className="folio text-known">Order</div>
           <div className="mt-1 text-xl text-ink">
-            <Tex>{`\\operatorname{ord}(${a}) = \\frac{16}{\\gcd(${k},16)} = ${ord}`}</Tex>{' '}
-            {ord === 1 ? 'jump' : 'jumps'}
+            <Tex>{`\\operatorname{ord}(${a}) = \\frac{16}{\\gcd(${k},16)} = ${ord}`}</Tex>
           </div>
           <p className="mt-2 leading-snug text-mute">
-            The order of {a} counts jumps up to the first return. Move the
-            exponent one full cycle and watch the ring.
+            Smallest positive exponent that returns {a} to 1.
           </p>
         </div>
         <div className="mt-5 border-t border-rule pt-4" aria-live="polite">
           <div className="folio text-focus">
-            After {exponent} {exponent === 1 ? 'jump' : 'jumps'}
+            After {exponent} {exponent === 1 ? 'step' : 'steps'}
           </div>
           <div className="mt-1 text-xl text-ink">
             <Tex>{`${a}^{${exponent}}${laps > 0 ? ` \\equiv ${a}^{${remainder}}` : ''} \\equiv ${result} \\pmod{${P}}`}</Tex>
           </div>
           <p className="mt-1 text-base text-mute">
-            {laps} complete {laps === 1 ? 'cycle' : 'cycles'}, {remainder}{' '}
-            {remainder === 1 ? 'jump' : 'jumps'} left.
+            {laps} full {laps === 1 ? 'cycle' : 'cycles'}, remainder {remainder}
           </p>
         </div>
       </div>

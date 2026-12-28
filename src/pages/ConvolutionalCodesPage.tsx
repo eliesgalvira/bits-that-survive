@@ -8,7 +8,7 @@ import { LessonLayout, type TocEntry } from '@/components/Toc.tsx'
 import { viterbiExam } from '@/content/viterbi-exam.tsx'
 
 const toc: readonly TocEntry[] = [
-  { id: 'encoder', title: 'An encoder with memory' },
+  { id: 'encoder', title: 'Encoder and state diagram' },
   { id: 'viterbi', title: 'Viterbi decoding' },
   { id: 'free', title: 'Free distance' },
   { id: 'exam', title: 'Exam-style question' },
@@ -18,52 +18,52 @@ export function ConvolutionalCodesPage() {
   return (
     <LessonLayout entries={toc}>
       <LessonHeader title="Convolutional codes">
-        A message can also be protected as it flows, without cutting it into
-        blocks. Every bit that goes out depends on the last few that came in.
-        How does the receiver undo that when some of them arrive wrong?
+        A convolutional encoder protects a continuous stream without cutting it
+        into independent blocks. Each output pair depends on the current input
+        and the last few bits in memory, and the Viterbi algorithm recovers the
+        closest valid path through the trellis.
       </LessonHeader>
 
-      <Section id="encoder" title="An encoder with memory">
+      <Section id="encoder" title="Encoder and state diagram">
         <P>
-          <MathText text="The circled bit is the input $U$, and the green cells remember the inputs before it, the newest first. Each adder sums the cells it is wired to, modulo 2, and sends one bit. Then everything moves one cell to the right. The diagram beside the circuit shows the same tick as an arrow between two states. Its label reads input/output, and dashed arrows are inputs of 0." />
+          <MathText text="The circled bit is the current input $U$, and the green cells hold previous inputs, newest first. Each adder XORs its tapped cells to emit one output bit before the register shifts right. Beside the circuit, the state diagram shows the same tick as an edge labeled input/output, with dashed arrows for input 0." />
         </P>
         <ConvolutionalEncoder />
         <P>
-          <MathText text="Two bits leave for each one that enters, so the rate is $1/2$. The zeros at the end bring the register back to 00 and cost a little rate. The code is linear. The outputs are also polynomial products, $V_j(D)=U(D)\,g_j(D)$, where $g_j$ lists the taps of adder $j$." />
+          <MathText text="Two bits leave for each bit entering, giving rate $1/2$. Appending one zero per memory cell returns the register to its all-zero state at a small rate cost. Because the code is linear, each output stream is the polynomial product $V_j(D)=U(D)\,g_j(D)$, where $g_j(D)$ lists the taps of adder $j$." />
         </P>
       </Section>
 
       <Section id="viterbi" title="Viterbi decoding">
         <P>
-          Draw the states once per tick and the state diagram unrolls into a
-          trellis, <Es>diagrama de enrejado</Es>. Every message is a path from
-          left to right, and the labels along the path are the bits it sends.
-          The receiver looks for the path closest to what arrived. The number in
-          each node is the distance of the best path that reaches it. Tap the
-          received bits to add or remove errors.
+          Drawing the states once per tick unrolls the state diagram into a
+          trellis, <Es>diagrama de enrejado</Es>. Every message traces a path
+          from left to right labeled by its transmitted bits. The number inside
+          each node is the smallest Hamming distance to reach that state. Click
+          received bits along the top to toggle errors.
         </P>
         <ViterbiWalk />
         <P>
-          <MathText text="Whatever comes next costs the same for every path that has reached a given state, so the worse of two paths that meet there can never win. One path per state is enough. With $m$ cells and $L$ ticks the work grows like $2^m L$, while the number of messages grows like $2^L$." />
+          <MathText text="Once two paths reach the same state, every future transition costs them equally. The path with the larger accumulated distance can never catch up, so keeping only the winning survivor per state loses nothing. For $L$ ticks and $m$ memory cells, Viterbi processes at most $2^m$ states per tick, whereas with $m$ trailing zeros there are $2^{L-m}$ possible messages." />
         </P>
         <P>
-          <MathText text="Counting differing bits is the right measure for a binary symmetric channel with $p<\tfrac12$, where fewer flips are always more likely. This is hard decision decoding (" />
+          <MathText text="Minimizing Hamming distance is maximum-likelihood decoding on a binary symmetric channel with $p<\tfrac12$, where fewer flips are always more likely. This is hard-decision decoding (" />
           <Es>decisión firme</Es>
-          <MathText text="). A soft decoder skips the rounding to 0 or 1. Under Gaussian noise it adds up the squared distances between the received voltages and the ideal ones, on the same trellis." />
+          <MathText text="). Under additive white Gaussian noise, a soft-decision decoder skips rounding to 0 or 1 and sums squared distances between received voltages and ideal levels on the same trellis." />
         </P>
       </Section>
 
       <Section id="free" title="Free distance">
         <P>
-          The decoder makes a mistake when the errors make a wrong path look
-          closer. Because the code is linear, it is enough to compare with the
-          path of all zeros, the dark line along the top. The red paths leave it
-          and come back. The one with the fewest ones is the easiest to confuse
-          with it.
+          A decoding error happens when channel noise pushes the received
+          sequence closer to a wrong path. Because the code is linear, comparing
+          against the all-zero path along the top is enough. Highlighted detours
+          leave the zero state and return to it, and the lowest-weight detour is
+          the easiest to confuse with all zeros.
         </P>
         <FreeDistance />
         <P>
-          <MathText text="That smallest weight is the free distance $d_{\text{free}}$, and it plays the part of $d_{\min}$. Up to $\lfloor(d_{\text{free}}-1)/2\rfloor$ errors are always corrected. A long message survives many more, as long as they are far enough apart for the decoder to get back on the right path between them." />
+          <MathText text="That smallest nonzero detour weight is the free distance $d_{\text{free}}$, playing the same role as $d_{\min}$ in block codes. Up to $\lfloor(d_{\text{free}}-1)/2\rfloor$ errors are always corrected, and a long stream survives many more provided error clusters stay far enough apart for the decoder to return to the true path." />
         </P>
       </Section>
 

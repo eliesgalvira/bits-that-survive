@@ -26,7 +26,7 @@ export const information: readonly Template[] = [
       return judge(
         `Una fuente sin memoria con ${n} símbolos puede tener una entropía de $${short(value)}$ bits por símbolo.`,
         value <= max,
-        `The entropy of ${n} symbols is at most $\\log_2 ${n}=${max.toFixed(3)}$ bits, reached when they are equally likely. Every value from 0 up to that maximum is possible.`,
+        `The entropy of ${n} symbols is at most $\\log_2 ${n}=${max.toFixed(3)}$ bits (achieved when uniform), and any value from 0 up to that maximum is attainable.`,
       )
     },
   },
@@ -65,7 +65,7 @@ export const information: readonly Template[] = [
     'entropy',
     'Si $H(X)=H(Y)$, entonces $H(X\\mid Y)=H(Y\\mid X)$.',
     true,
-    'Both equal $H(X,Y)$ minus the entropy of the variable behind the bar, and here those two entropies are the same.',
+    'The chain rule gives $H(X\\mid Y)=H(X,Y)-H(Y)$ and $H(Y\\mid X)=H(X,Y)-H(X)$. Since $H(X)=H(Y)$, both conditional entropies agree.',
   ),
   fact(
     'one-value',
@@ -86,7 +86,7 @@ export const information: readonly Template[] = [
     'entropy',
     'Una fuente con memoria tiene más entropía por símbolo que la fuente sin memoria con las mismas probabilidades de símbolo.',
     false,
-    'Memory makes the next symbol easier to predict. The entropy per symbol goes down, or stays equal when the memory carries no information.',
+    'Knowing the past can only reduce the average uncertainty about the next symbol. The entropy rate equals the single-symbol entropy when the entire past provides no information about that symbol.',
   ),
   fact(
     'determined',
@@ -136,7 +136,7 @@ export const information: readonly Template[] = [
           (1 - zero) * h(a) + zero * h(b),
           h(a) + h(b),
         ].map((v) => m(comma(v, 3))),
-        why: `In the long run the source is in state 0 a fraction $${b}/(${a}+${b})=${zero.toFixed(3)}$ of the time. Weight the entropies of the rows with those fractions: $${zero.toFixed(3)}\\,h(${a})+${(1 - zero).toFixed(3)}\\,h(${b})=${right.toFixed(3)}$.`,
+        why: `In stationary equilibrium, the source is in state 0 a fraction $${b}/(${a}+${b})=${zero.toFixed(3)}$ of the time. Weighting the two row entropies gives $${zero.toFixed(3)}\\,h(${a})+${(1 - zero).toFixed(3)}\\,h(${b})=${right.toFixed(3)}$ bits.`,
       })
     },
   },
@@ -183,7 +183,7 @@ export const information: readonly Template[] = [
       return judge(
         `Un canal binario con borrones que borra cada bit con probabilidad $${short(e)}$ y no comete errores tiene una capacidad de $${comma(claim, 3)}$ bits por uso.`,
         truth,
-        `A fraction ${e} of the bits is lost and the others arrive intact, so $C=1-${e}=${(1 - e).toFixed(2)}$. The formula $1-h(p)$ belongs to the channel that flips bits without telling.`,
+        `A fraction ${e} of bits are erased and the rest arrive intact, so $C=1-${e}=${(1 - e).toFixed(2)}$. The formula $1-h(p)$ is for a binary symmetric channel where error positions are unknown.`,
       )
     },
   },
@@ -198,7 +198,7 @@ export const information: readonly Template[] = [
       return judge(
         `Dos canales binarios simétricos en serie, ambos con probabilidad de error $${short(p)}$, equivalen a uno con probabilidad de error $${short(claim)}$.`,
         truth,
-        `The output is wrong when exactly one of the two channels flips the bit: $2\\cdot ${p}\\cdot ${1 - p}=${(2 * p * (1 - p)).toFixed(4)}$. Two flips cancel.`,
+        `A bit comes out flipped when exactly one stage flips it, giving $2\\cdot ${p}\\cdot ${1 - p}=${(2 * p * (1 - p)).toFixed(4)}$. Two flips cancel.`,
       )
     },
   },
@@ -251,7 +251,7 @@ export const information: readonly Template[] = [
     'channel',
     'Un canal binario simétrico con probabilidad de error $p=1$ tiene capacidad 0.',
     false,
-    'It flips every bit, and the receiver can flip them all back. The capacity is 1 bit. It is 0 at $p=\\tfrac12$.',
+    'A deterministic inverter flips every bit, so the receiver can invert all outputs back with zero error. Capacity is 1 bit, dropping to 0 at $p=\\tfrac12$.',
   ),
   fact(
     'over-capacity',
@@ -265,7 +265,7 @@ export const information: readonly Template[] = [
     'channel',
     'La capacidad de un canal depende de las probabilidades con las que se usan los símbolos de entrada.',
     false,
-    '$I(X;Y)$ does depend on them. The capacity is its maximum over all input distributions, so it depends only on the channel.',
+    '$I(X;Y)$ depends on the input probabilities, while capacity $C=\\max_{p(x)} I(X;Y)$ maximizes over all inputs and depends only on the channel.',
   ),
   fact(
     'equal-rows',
@@ -296,7 +296,7 @@ export const information: readonly Template[] = [
           1 - h(p + q),
           1 - total,
         ].map((v) => m(comma(v, 3))),
-        why: `The whole behaves like one symmetric channel that errs when exactly one of the two does: $${p}\\cdot ${1 - q}+${q}\\cdot ${1 - p}=${total.toFixed(4)}$. Its capacity is $1-h(${total.toFixed(4)})=${right.toFixed(3)}$.`,
+        why: `Two cascaded BSCs act as one BSC with flip probability $${p}\\cdot ${1 - q}+${q}\\cdot ${1 - p}=${total.toFixed(4)}$, giving $C=1-h(${total.toFixed(4)})=${right.toFixed(3)}$ bits.`,
       })
     },
   },

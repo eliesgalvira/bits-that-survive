@@ -40,31 +40,25 @@ export function EqualRows({ children }: { readonly children: ReactNode }) {
     [
       'Cipher',
       'Perfect secrecy',
-      'Message probabilities $p(m)$',
+      'Message $p(m)$',
       'I(M;C)',
       bits(analysis.mutualInformation),
     ],
     [
-      'Two sources',
-      'Independent sources',
-      'First source $p(x)$',
+      'Joint variables',
+      'Independence',
+      'First variable $p(x)$',
       'I(X;Y)',
       bits(analysis.mutualInformation),
     ],
     [
       'Markov source',
       'No memory',
-      'Stationary distribution $\\pi$',
+      'Stationary $\\pi$',
       'I(S_n;S_{n+1})',
       bits(memory),
     ],
-    [
-      'Channel',
-      'Zero capacity',
-      'Capacity-maximizing input',
-      'C',
-      bits(capacity),
-    ],
+    ['Channel', 'Zero capacity', 'Optimal input $p(x)$', 'C', bits(capacity)],
   ]
   return (
     <>
@@ -80,8 +74,9 @@ export function EqualRows({ children }: { readonly children: ReactNode }) {
               Hide what <em className="text-gold lg:block">speaks.</em>
             </h1>
             <p className="mt-5 max-w-[25rem] text-[1.08rem] leading-[1.5] sm:max-lg:mx-auto sm:text-xl lg:mt-7 lg:max-w-[21rem]">
-              Half the messages are zeros, shown in gold. The sender adds a
-              random key. You see a&nbsp;1. Was the message a&nbsp;0?
+              Half the messages are 0, shown in gold. After the sender adds a
+              random key modulo 3, seeing a&nbsp;1 shifts the odds of 0 unless
+              the key is uniform.
             </p>
           </div>
           <figure className="min-w-0 lg:pl-3">
@@ -90,7 +85,7 @@ export function EqualRows({ children }: { readonly children: ReactNode }) {
               <Slider
                 id="key-skew"
                 tone="plate"
-                label="Chance of adding 1"
+                label="Key $P(K=1)$"
                 min={0}
                 max={1}
                 value={bias}
@@ -120,16 +115,16 @@ export function EqualRows({ children }: { readonly children: ReactNode }) {
         <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-16">
           <div>
             <h2 className="text-[2rem] leading-tight tracking-tight sm:text-[2.4rem]">
-              Three ways to receive a 1
+              Perfect secrecy
             </h2>
             <p className="mt-4 leading-relaxed">
-              <MathText text="Adding a fresh key $k$ to the message $m$ wraps around after 2. The ciphertext $c = (m+k) \bmod 3$ is 1 for $0+1$, $1+0$ and $2+2$. The gold band's share of that bar is the chance the message was 0." />
+              <MathText text="Adding a fresh key $k$ to the message $m$ modulo 3 gives $c = (m+k) \bmod 3$. A ciphertext of 1 comes from three pairs, $0+1$, $1+0$, and $2+2$. In the bar for $c=1$, gold's share of the height is the posterior probability that $m=0$." />
             </p>
             <p className="mt-3 leading-relaxed">
-              Switch to a uniform key. Each message sends a third of its weight
-              to each output. Every output has the original color mix, so seeing
-              a 1 leaves the chance of a 0 at {percent(prior)}. This is perfect
-              secrecy.
+              Switch to a uniform key. Each message now maps to every ciphertext
+              with probability 1/3, so every output bar keeps the original color
+              mix. Seeing a 1 leaves the probability of 0 at {percent(prior)},
+              which is perfect secrecy.
             </p>
           </div>
           <figure
@@ -197,16 +192,16 @@ export function EqualRows({ children }: { readonly children: ReactNode }) {
           </figure>
         </div>
         <h2 className="mt-14 text-[1.7rem] tracking-tight">
-          Equal rows in four settings
+          Equal rows across the course
         </h2>
         <p className="mt-2 max-w-[45rem]">
-          <MathText text="The top row gives the key probabilities. Each new message shifts them one place. A uniform key has the most entropy $H(K)$, and shifting it changes nothing. The output then reveals zero information on average, $I(M;C)=0$, whatever weights the inputs carry." />
+          <MathText text="Row $m$ lists the output probabilities when $m$ is sent, shifting the key distribution by one place each row. A uniform key maximizes $H(K)$ and makes all three rows identical, so $I(M;C)=0$ for any message distribution. The same matrix property appears under four different names in the course." />
         </p>
         <div className="folio mt-6 hidden grid-cols-[1fr_1.2fr_1.65fr_1fr] gap-3 pb-3 text-mute md:grid">
           <span>Setting</span>
-          <span>Equal rows imply</span>
-          <span>Input weights</span>
-          <span className="text-right">Now, in bits</span>
+          <span>Equal rows mean</span>
+          <span>Input distribution</span>
+          <span className="text-right">Bits</span>
         </div>
         <ul className="mt-4 md:mt-0">
           {readings.map(([label, meaning, weight, tex, value]) => (
@@ -216,7 +211,7 @@ export function EqualRows({ children }: { readonly children: ReactNode }) {
             >
               <strong className="font-semibold">{label}</strong>
               <span className="col-span-2 md:col-auto">
-                <span className="md:hidden">Equal rows imply </span>
+                <span className="md:hidden">Equal rows mean </span>
                 <span className="max-md:lowercase">{meaning}</span>
               </span>
               <span className="col-span-2 text-mute md:col-auto">

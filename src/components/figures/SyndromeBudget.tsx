@@ -17,7 +17,7 @@ const CODES: Record<string, Entry> = {
   hamming4: { label: 'Hamming (15,11)', n: 15, k: 11, q: 2, d: 3 },
   short: { label: 'Shortened (6,3)', n: 6, k: 3, q: 2, d: 3 },
   extended: { label: 'Extended (8,4)', n: 8, k: 4, q: 2, d: 4 },
-  repeat: { label: '5 copies (5,1)', n: 5, k: 1, q: 2, d: 5 },
+  repeat: { label: 'Repetition (5,1)', n: 5, k: 1, q: 2, d: 5 },
   golay: { label: 'Golay (23,12)', n: 23, k: 12, q: 2, d: 7 },
   ternary: { label: 'Ternary Golay (11,6)', n: 11, k: 6, q: 3, d: 5 },
 }
@@ -97,19 +97,17 @@ export function SyndromeBudget() {
       <p className="mt-3" aria-live="polite">
         {perfect ? (
           <>
-            <strong className="font-semibold text-known">Perfect.</strong> Every
-            syndrome names one pattern of at most {e}{' '}
-            {e === 1 ? 'error' : 'errors'}, and every received word lies within{' '}
-            {e} {e === 1 ? 'flip' : c.q === 2 ? 'flips' : 'changes'} of exactly
-            one code word.
+            <strong className="font-semibold text-known">Perfect code.</strong>{' '}
+            Every syndrome corresponds to a unique pattern of at most {e}{' '}
+            {e === 1 ? 'error' : 'errors'}, so every received word lies within{' '}
+            {e} {e === 1 ? 'change' : 'changes'} of exactly one code word.
           </>
         ) : (
           <>
-            {total - used}{' '}
-            {total - used === 1 ? 'syndrome names' : 'syndromes name'} no
-            pattern of at most {e} {e === 1 ? 'error' : 'errors'}. They detect
-            heavier errors without being able to repair them reliably
-            {fits === e ? '' : ', and the count alone would allow more'}.
+            {total - used} unused{' '}
+            {total - used === 1 ? 'syndrome' : 'syndromes'} beyond weight {e}.
+            They detect heavier errors without guaranteeing correction
+            {fits === e ? '' : ', even though the raw count allows more'}.
           </>
         )}
       </p>

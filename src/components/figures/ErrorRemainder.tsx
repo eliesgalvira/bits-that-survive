@@ -43,35 +43,35 @@ export function ErrorRemainder() {
 
   const rows = [
     {
-      name: 'One error',
-      rule: 'Always detected. $D^i$ alone is never a multiple of $g(D)$.',
+      name: 'Single error',
+      rule: 'Always detected, since $D^i$ is never divisible by $g(D)$.',
       here: errors === 1,
     },
     {
-      name: 'Two errors',
-      rule: `Detected unless their distance is a multiple of ${order}, the smallest $n$ for which $g(D)$ divides $D^n+1$.`,
+      name: 'Double error',
+      rule: `Detected unless the two flips are a multiple of ${order} places apart, where ${order} is the smallest $n$ such that $g(D)$ divides $D^n+1$.`,
       here: errors === 2,
     },
     {
-      name: 'An odd number of errors',
+      name: 'Odd error weight',
       rule: even
-        ? 'Always detected. $D+1$ divides $g(D)$, so every multiple has an even number of ones.'
-        : 'No guarantee. $D+1$ does not divide $g(D)$, and the generator itself has an odd number of ones.',
+        ? 'Always detected. Because $D+1$ divides $g(D)$, every multiple of $g(D)$ has even weight.'
+        : 'Not guaranteed. $D+1$ does not divide $g(D)$, so $g(D)$ itself has odd weight.',
       here: errors % 2 === 1,
     },
     {
-      name: `A burst of at most ${r}`,
-      rule: `Always detected. A nonzero polynomial of degree below ${r} is its own remainder.`,
+      name: `Burst of length ≤ ${r}`,
+      rule: `Always detected. Any nonzero polynomial of degree below ${r} is its own remainder.`,
       here: errors > 0 && span <= r,
     },
     {
-      name: `A burst of exactly ${r + 1}`,
-      rule: `Missed only when it copies $g(D)$, one of the $2^{${r - 1}}$ bursts of that length.`,
+      name: `Burst of length ${r + 1}`,
+      rule: `Missed only when it matches $g(D)$, which is 1 of $2^{${r - 1}}$ bursts of that length.`,
       here: span === r + 1,
     },
     {
-      name: `A burst longer than ${r + 1}`,
-      rule: `One in $2^{${r}}$ is missed, if the bits inside are random.`,
+      name: `Burst longer than ${r + 1}`,
+      rule: `Missed with probability $2^{-${r}}$ for random interior bits.`,
       here: span > r + 1,
     },
   ]
@@ -90,7 +90,7 @@ export function ErrorRemainder() {
         />
       </ControlRow>
       <p className="mt-5 mb-1.5 text-[0.95rem] text-mute">
-        Tap the bits that the channel flips
+        <MathText text="Error pattern $e(D)$" />
       </p>
       <span role="group" aria-label="Error pattern" className="flex gap-0.5">
         {e.map((b, i) => (
@@ -115,11 +115,11 @@ export function ErrorRemainder() {
       </span>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {[
-          { label: 'Two errors, 7 apart', to: pattern(9, 2) },
-          { label: 'Two errors, 5 apart', to: pattern(8, 3) },
-          { label: 'Three errors', to: pattern(12, 7, 1) },
+          { label: '2 errors, 7 apart', to: pattern(9, 2) },
+          { label: '2 errors, 5 apart', to: pattern(8, 3) },
+          { label: '3 errors', to: pattern(12, 7, 1) },
           {
-            label: 'A shifted copy of g(D)',
+            label: 'Shifted g(D)',
             to: pattern(...generator.map((i) => i + 4)),
           },
         ].map((o) => (
@@ -152,11 +152,11 @@ export function ErrorRemainder() {
           <MathText
             text={
               errors === 0
-                ? 'No errors, so the remainder is zero.'
+                ? 'No errors, remainder is zero.'
                 : `$e(D)=${polyTex(poly)}$. ${
                     missed
-                      ? 'It is a multiple of $g(D)$. The receiver accepts a wrong word.'
-                      : 'The remainder is not zero, so the receiver knows that something went wrong.'
+                      ? 'Multiple of $g(D)$, so the error goes undetected.'
+                      : 'Nonzero remainder, so the error is detected.'
                   }`
             }
           />

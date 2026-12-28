@@ -215,13 +215,13 @@ export function CrtGrid() {
               </div>
               <p className="mt-2 leading-snug">
                 {t === N
-                  ? '15 lands on 0. Both remainders return to zero together for the first time.'
-                  : `After ${P} steps the row repeats. After ${Q} the column repeats. Try one more step past ${N - 1}.`}
+                  ? '15 wraps back to (0, 0), the first time both remainders return to 0 together.'
+                  : `Rows repeat every ${P} steps and columns every ${Q} steps, so every integer from 0 to ${N - 1} gets its own cell.`}
               </p>
               <p className="mt-4 leading-snug">
-                Hatched cells share a factor with 15. Only the {phi(N)}{' '}
-                unhatched cells have inverses. Can the powers of one base reach
-                them all?
+                <MathText
+                  text={`Hatched cells share a factor with 15 and have no inverse. Only the ${phi(N)} unhatched cells belong to $\\mathbb{Z}_{15}^*$.`}
+                />
               </p>
             </>
           ) : (
@@ -256,15 +256,14 @@ export function CrtGrid() {
                 </tbody>
               </table>
               <p className="mt-4 leading-snug">
-                Both remainders must return to 1 together. The first overlap
-                takes{' '}
+                Both remainders return to 1 together after{' '}
                 <MathText
                   text={`$\\operatorname{lcm}(${ordP},${ordQ})=${ordN}$`}
                 />{' '}
                 {ordN === 1 ? 'step' : 'steps'}.
               </p>
               <p className="mt-3 leading-snug">
-                <MathText text="The two periods divide 2 and 4, so every invertible base returns within $\lambda(15)=\operatorname{lcm}(2,4)=4$ steps." />
+                <MathText text="Because the row period divides 2 and the column period divides 4, every invertible base returns within $\lambda(15)=\operatorname{lcm}(2,4)=4$ steps." />
               </p>
             </>
           )}
@@ -272,11 +271,11 @@ export function CrtGrid() {
       </div>
       <div className="mt-5 space-y-4 border-t border-rule pt-4">
         <Choice
-          label="What to place"
+          label="Mode"
           value={mode}
           onChange={setMode}
           options={[
-            { value: 'count', label: 'Count $t = 0, 1, 2, \\dots$' },
+            { value: 'count', label: 'Count $t$' },
             { value: 'powers', label: 'Powers $a^k \\bmod 15$' },
           ]}
         />
@@ -295,13 +294,13 @@ export function CrtGrid() {
             <Readouts
               items={[
                 {
-                  tex: '\\text{cells filled}',
-                  value: `${sequence.length} of ${N}`,
+                  tex: '\\text{filled}',
+                  value: `${sequence.length} / ${N}`,
                 },
                 {
-                  tex: '\\varphi(15) = 2\\times 4',
+                  tex: '\\varphi(15)',
                   value: String(phi(N)),
-                  unit: 'unhatched cells',
+                  unit: 'units',
                 },
               ]}
             />
@@ -325,24 +324,19 @@ export function CrtGrid() {
                 {
                   tex: '\\operatorname{ord}_3(a)',
                   value: String(ordP),
-                  unit: ordP === 1 ? 'step to its row' : 'steps to its row',
                 },
                 {
                   tex: '\\operatorname{ord}_5(a)',
                   value: String(ordQ),
-                  unit:
-                    ordQ === 1 ? 'step to its column' : 'steps to its column',
                 },
                 {
                   tex: '\\operatorname{ord}_{15}(a)',
                   value: String(ordN),
-                  unit: ordN === 1 ? 'step' : 'steps',
                   emphasis: true,
                 },
                 {
                   tex: '\\lambda(15)',
                   value: String(carmichael(N)),
-                  unit: 'steps max',
                 },
               ]}
             />

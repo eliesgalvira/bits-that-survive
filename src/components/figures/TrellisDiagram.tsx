@@ -102,7 +102,7 @@ export function TrellisDiagram({
       aria-label={`Trellis with ${stage} of ${stages} groups processed`}
     >
       <text x={0} y={31} className="fig-text-sm">
-        got
+        rx
       </text>
       {received.map((group, t) => {
         const wrong = sent === undefined ? [] : xor(group, sent[t] ?? group)

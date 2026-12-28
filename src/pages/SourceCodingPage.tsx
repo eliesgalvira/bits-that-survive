@@ -11,10 +11,10 @@ import { LessonLayout, type TocEntry } from '@/components/Toc.tsx'
 import { huffmanExam } from '@/content/huffman-exam.tsx'
 
 const toc: readonly TocEntry[] = [
-  { id: 'tree', title: 'Words on a tree' },
-  { id: 'length', title: 'The shortest average' },
+  { id: 'tree', title: 'Prefix trees' },
+  { id: 'length', title: 'Average length and entropy' },
   { id: 'huffman', title: 'Huffman codes' },
-  { id: 'blocks', title: 'Coding in blocks' },
+  { id: 'blocks', title: 'Block extensions' },
   { id: 'arithmetic', title: 'Arithmetic coding' },
   { id: 'lempel-ziv', title: 'Lempel-Ziv' },
   { id: 'exam', title: 'Exam-style question' },
@@ -24,108 +24,106 @@ export function SourceCodingPage() {
   return (
     <LessonLayout entries={toc}>
       <LessonHeader title="Source coding">
-        A short word for one symbol takes room away from all the others. The
-        first figure lets you spend that room yourself. How should you share it
-        out?
+        Assigning a short code word to one symbol blocks every longer string
+        that starts with it. Frequent symbols get shorter words, while rarer
+        symbols can afford longer ones.
       </LessonHeader>
 
-      <Section id="tree" title="Words on a tree">
+      <Section id="tree" title="Prefix trees">
         <P>
-          Each row of the figure is one digit longer than the row above. Choose
-          a node as a code word and everything below it turns gold, because
-          those longer strings begin with your word. A receiver that reaches
-          your word can stop there and write the symbol down. Such a code is
-          instantaneous, <Es>código instantáneo</Es>.
+          Each row adds one digit. Choosing a node as a code word shades every
+          descendant in gold because those longer strings begin with your word.
+          When no code word is a prefix of another, the receiver can output each
+          symbol as soon as its word finishes. Such a code is instantaneous,{' '}
+          <Es>código instantáneo</Es>.
         </P>
         <CodeTree />
         <P>
-          <MathText text="A word of length $l$ covers $D^{-l}$ of the width when the digits have $D$ values. Words that do not overlap cover at most the whole width, so $\sum D^{-l_i} \le 1$. This is Kraft's inequality. It also works backwards. Lengths that satisfy it can always be placed from left to right, shortest first." />
+          <MathText text="With $D$ digits, a code word of length $l$ occupies a fraction $D^{-l}$ of the tree's width. Non-overlapping words fit inside a total width of 1, giving Kraft's inequality $\sum D^{-l_i} \le 1$. The converse holds too. Any lengths satisfying $\sum D^{-l_i} \le 1$ can be assigned to prefix-free words from left to right, shortest first." />
         </P>
         <P>
-          The inequality looks only at lengths. Try the ambiguous example. Its
-          sum is 1 and the code is still useless, because its words overlap.
-          McMillan proved the other half: a uniquely decodable code,{' '}
-          <Es>de decodificación única</Es>, also has a sum of at most 1. Giving
-          up instant decoding never buys shorter words.
+          Kraft's inequality checks only word lengths, so a colliding code like
+          the ambiguous example can still sum to 1. McMillan proved that every
+          uniquely decodable code, <Es>de decodificación única</Es>, also
+          satisfies that same bound. Dropping the prefix-free condition never
+          allows shorter average lengths.
         </P>
         <P>
-          <MathText text="When words overlap, the suffix test decides. If one word begins another, $S_1$ collects what is left of the longer one. Each next set compares the last one with the code, in both directions, and collects what is left again. A code word inside any set means two readings. An empty set or a repeated one means there are none. A code where no word ends another always passes, because it can be read backwards." />
+          <MathText text="When one code word begins another, the Sardinas-Patterson suffix test checks for ambiguity. The first set $S_1$ collects every dangling suffix left after stripping a shorter code word from a longer one. Each next set $S_{k+1}$ repeats that comparison between $S_k$ and the code in both directions. If any $S_k$ contains a code word, some string decodes two ways. If $S_k$ becomes empty or repeats an earlier set, the code is uniquely decodable. A suffix-free code always passes because it is instantaneous when read backwards." />
         </P>
       </Section>
 
-      <Section id="length" title="The shortest average">
+      <Section id="length" title="Average length and entropy">
         <P>
-          <MathText text="Now give the symbols probabilities. Each column is as wide as its probability $p_i$. The gold rises to the surprisal $\log_2\frac1{p_i}$, so the gold area is the entropy $H$. The outline rises to the word length $l_i$, so its area is the average length $\bar l$. Can you get the outline below the gold everywhere?" />
+          <MathText text="Each symbol occupies a column as wide as its probability $p_i$. Gold rises to the surprisal $\log_2(1/p_i)$, so the total gold area is the entropy $H$. The outline rises to the word length $l_i$, so its area is the average length $\bar l$." />
         </P>
         <LengthBound />
         <P>
-          <MathText text="Once the Kraft sum is 1, shortening one word forces another to grow. The first theorem of Shannon puts numbers on it. Every uniquely decodable binary code has $\bar l \ge H$, with equality only when each $p_i$ is $2^{-l_i}$. Rounding every surprisal up adds less than one digit per symbol, so some code always reaches $H \le \bar l < H+1$. With $D$ digits, divide $H$ by $\log_2 D$ first." />
+          <MathText text="Once the Kraft sum reaches 1, shortening one word forces another to grow. Every uniquely decodable binary code satisfies $\bar l \ge H$, with equality only when every $p_i = 2^{-l_i}$. Choosing $l_i = \lceil\log_2(1/p_i)\rceil$ adds less than one digit per symbol, guaranteeing a code with $H \le \bar l < H+1$. For a $D$-ary alphabet, replace $H$ with $H/\log_2 D$." />
         </P>
       </Section>
 
       <Section id="huffman" title="Huffman codes">
         <P>
-          The two least likely symbols can share the longest word length and
-          differ only in the last digit. Join them into one node with the sum of
-          their probabilities and the same question comes back with one symbol
-          less. The larger dots mark the nodes that join next. With three or
-          four digits, that many nodes join each time.
+          <MathText text="In an optimal prefix tree, the two least probable symbols can share the deepest level and differ only in their last digit. Merging them into one node with their combined probability reduces the problem by one symbol, and repeating builds an optimal tree from the leaves up. For $D$ digits, merge $D$ nodes at each step, adding probability-0 dummy symbols when needed so every internal node is full." />
         </P>
         <HuffmanTree />
         <P>
-          <MathText text="Several trees can tie. With probabilities 0.4, 0.2, 0.2, 0.1 and 0.1, the lengths 1, 2, 3, 4, 4 and 2, 2, 2, 3, 3 both average 2.2 digits. For a shortcut to $\bar l$, add the probabilities of all the joined nodes. A symbol pays one digit for each join above it." />
+          <MathText text="Different tie-breaks can give different length vectors with the same minimum average. For probabilities 0.4, 0.2, 0.2, 0.1, and 0.1, the lengths $(1,2,3,4,4)$ and $(2,2,2,3,3)$ both average $2.2$ digits. A quick way to compute $\bar l$ is to sum the probabilities of all merged internal nodes, because each symbol pays one digit for every merge above it." />
         </P>
         <P>
-          Huffman needs the probabilities in advance. An adaptive version keeps
-          counting symbols on both sides and rebuilds the tree as it goes, so
-          nothing extra is sent and the work grows.
+          Standard Huffman coding requires symbol probabilities in advance.
+          Adaptive Huffman updates counts on both sides and rebuilds the tree
+          after each symbol, avoiding a header table at the cost of extra
+          computation.
         </P>
       </Section>
 
-      <Section id="blocks" title="Coding in blocks">
+      <Section id="blocks" title="Block extensions">
         <P>
-          <MathText text="A binary source has only two symbols, and each needs at least one digit, however rare one of them is. Code $n$ symbols at a time and the rounding loss of at most one digit is shared by the whole block. The average per symbol has to land inside the gold band." />
+          <MathText text="A binary source has only two symbols, so symbol-by-symbol coding spends at least 1 bit per symbol even when one outcome is almost certain. Grouping $n$ symbols into a block spreads the rounding overhead of at most 1 bit across all $n$ symbols, keeping the average per symbol inside the gold band $[H, H+1/n)$." />
         </P>
         <BlockRate />
         <P>
-          <MathText text="The loss is guaranteed to stay below $1/n$, and the table of words grows like $2^n$. For a source with memory, the limit is the entropy per symbol of long blocks, which is lower than the entropy of one symbol alone." />
+          <MathText text="The overhead shrinks as $1/n$, while the codebook grows exponentially as $2^n$. For a source with memory, coding long blocks drives the average length toward the source's entropy rate, which is lower than the single-symbol entropy." />
         </P>
       </Section>
 
       <Section id="arithmetic" title="Arithmetic coding">
         <P>
-          The first column splits the numbers from 0 to 1 in proportion to the
-          probabilities of A, B and C. Each symbol picks its slice, and that
-          slice is split again in the same proportions. Any number inside the
-          last slice gives the message back to a receiver that knows how many
-          symbols to read. Encode a message and switch the direction to see it
-          return.
+          Arithmetic coding encodes a whole message as a single point in [0, 1).
+          The first column splits [0, 1) in proportion to the probabilities of
+          A, B, and C. Each symbol selects its slice, which splits again in the
+          same proportions for the next symbol. Any number inside the final
+          interval decodes back to the message once the receiver knows how many
+          symbols to read.
         </P>
         <ArithmeticZoom />
         <P>
-          The number alone never says where to stop, and reading further always
-          gives more symbols. Real coders send the length first, or keep one
-          symbol of the alphabet to mark the end.
+          Because any point in [0, 1) keeps yielding symbols indefinitely, real
+          coders transmit the message length first or reserve an end-of-message
+          symbol.
         </P>
         <P>
-          <MathText text="The width of the last interval is the product of the probabilities, whatever the order of the symbols. A point inside it needs at most $\lceil\log_2(1/\text{width})\rceil$ binary digits. One digit more keeps the point inside whatever bits come next. That overhead is paid once per message, so a long message comes close to $H$ digits per symbol without a table of blocks." />
+          <MathText text="The width of the final interval is the product of the symbol probabilities, regardless of symbol order. Identifying a point inside it takes at most $\lceil\log_2(1/\text{width})\rceil$ bits, plus one extra bit so subsequent bits cannot push the value outside. That 1-bit overhead is paid once per message, letting long messages approach $H$ bits per symbol without storing a block codebook." />
         </P>
       </Section>
 
       <Section id="lempel-ziv" title="Lempel-Ziv">
         <P>
-          Lempel-Ziv codes need no probabilities. They replace repeated pieces
-          with pointers. An LZ77 token (3,2)A means go back 3, copy 2 symbols
-          and write A. An LZ78 token (3,A) means take phrase 3 of the dictionary
-          and add A. Every token ends with a symbol written out, so the last
-          symbol of the text is never part of a copy.
+          Lempel-Ziv algorithms compress without knowing symbol probabilities by
+          replacing repeated substrings with pointers. An LZ77 token (3,2)A
+          steps back 3 symbols, copies 2 symbols, and appends A. An LZ78 token
+          (3,A) takes dictionary entry 3 and appends A. Because every token ends
+          with a literal symbol, the last character of the input is always
+          written as a literal.
         </P>
         <LzTape />
         <P>
-          The receiver rebuilds the same text or the same dictionary from the
-          tokens, so neither has to be sent. Try AAAAAAAB with LZ77. The copy is
-          longer than the distance it goes back, and it still works, because
-          every symbol is written before it is needed.
+          The receiver rebuilds the exact text or dictionary from the tokens
+          alone, so no side table is transmitted. Try AAAAAAAB with LZ77 to see
+          a copy longer than its backward offset. Copying one character at a
+          time lets the decoder repeat symbols it just wrote.
         </P>
       </Section>
 

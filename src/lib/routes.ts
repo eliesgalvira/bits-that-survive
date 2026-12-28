@@ -11,44 +11,45 @@ export const lessonRoutes: readonly SiteRoute[] = [
   {
     path: '/entropy',
     label: 'Entropy',
-    summary: 'How many bits do you still need once you know the row?',
+    summary: 'Joint tables, row entropies, and the chain rule',
   },
   {
     path: '/cryptography',
     label: 'Cryptography',
-    summary: 'How can a short cycle undo a huge power in RSA?',
+    summary: 'Modular powers, Chinese remainder theorem, and RSA keys',
   },
   {
     path: '/source-coding',
     label: 'Source coding',
-    summary: 'How short can the code words get before they collide?',
+    summary:
+      "Kraft's inequality, Huffman trees, arithmetic coding, and Lempel-Ziv",
   },
   {
     path: '/channels',
     label: 'Channel capacity',
     short: 'Channels',
-    summary: 'How much gets through a wire that flips one bit in ten?',
+    summary: "Mutual information, symmetric channels, and Shannon's theorem",
   },
   {
     path: '/block-codes',
     label: 'Block codes',
-    summary: 'How do three extra bits point at the wrong one?',
+    summary: 'Hamming distance, generator and parity-check matrices, syndromes',
   },
   {
     path: '/cyclic-codes',
     label: 'Cyclic codes',
-    summary: 'Which errors leave a remainder, and which divide exactly?',
+    summary: 'Polynomial division, error detection, and LFSR state cycles',
   },
   {
     path: '/convolutional-codes',
     label: 'Convolutional codes',
     short: 'Convolutional',
-    summary: 'Which path through the trellis is closest to what arrived?',
+    summary: 'State diagrams, Viterbi decoding on a trellis, and free distance',
   },
   {
     path: '/practice',
     label: 'Practice paper',
     short: 'Practice',
-    summary: 'Can you score 10 on 24 fresh questions with the exam penalties?',
+    summary: '24 randomized questions with exam scoring and penalties',
   },
 ]

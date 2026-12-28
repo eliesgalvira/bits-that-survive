@@ -118,7 +118,7 @@ export function BlockRate() {
             textAnchor="middle"
             className="fig-text-sm"
           >
-            symbols per block, n
+            block length n
           </text>
         </svg>
       </div>
@@ -126,8 +126,8 @@ export function BlockRate() {
         <thead>
           <tr className="text-left text-mute">
             <th className="py-2 font-normal">n</th>
-            <th className="py-2 text-right font-normal">blocks</th>
-            <th className="py-2 text-right font-normal">digits/symbol</th>
+            <th className="py-2 text-right font-normal">code words</th>
+            <th className="py-2 text-right font-normal">bits/sym</th>
             <th className="py-2 text-right font-normal">efficiency</th>
           </tr>
         </thead>

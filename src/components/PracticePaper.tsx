@@ -241,11 +241,9 @@ export function PracticePaper() {
             ]}
           />
         </ControlRow>
-        {!done && (
+        {!done && !atOnce && (
           <p className="text-[0.98rem] text-mute">
-            {atOnce
-              ? 'Each answer is marked as soon as you choose it.'
-              : 'Tap an answer again to leave the question blank.'}
+            Click a selected answer again to clear it.
           </p>
         )}
       </div>
@@ -328,7 +326,7 @@ export function PracticePaper() {
               { tex: '\\text{wrong}', value: score.wrong },
               { tex: '\\text{blank}', value: score.blank },
               {
-                tex: '\\text{lost to penalties}',
+                tex: '\\text{penalty}',
                 value: (score.wrong * PENALTY).toFixed(2),
               },
             ]}

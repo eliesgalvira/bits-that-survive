@@ -52,7 +52,7 @@ export const crypto: readonly Template[] = [
       return judge(
         `El número ${a} tiene inverso módulo ${n}.`,
         g === 1,
-        `$\\gcd(${a},${n})=${g}$${g === 1 ? `, and the inverse is ${modInverse(a, n) ?? ''}` : '. An inverse exists only when it is 1'}.`,
+        `$\\gcd(${a},${n})=${g}$${g === 1 ? `, so the inverse exists (${modInverse(a, n) ?? ''})` : ', and an inverse exists only when the gcd is 1'}.`,
       )
     },
   },
@@ -148,7 +148,7 @@ export const crypto: readonly Template[] = [
           mod(right + 1, p),
           mod(right + 3, p),
         ].map((v) => m(String(v))),
-        why: `${p} is prime, so the exponent can be reduced modulo ${p - 1}: ${exponent} leaves ${left}. Then $${a}^{${left}}\\bmod ${p}=${right}$.`,
+        why: `Because ${p} is prime, reduce the exponent modulo ${p - 1}. Dividing ${exponent} by ${p - 1} leaves remainder ${left}, giving $${a}^{${left}}\\bmod ${p}=${right}$.`,
       })
     },
   },

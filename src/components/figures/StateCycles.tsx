@@ -182,10 +182,10 @@ export function StateCycles() {
   const period = cycles.find((s) => s.includes(start))?.length ?? 1
   const name = (s: Poly) => showBits(toBits(s, r))
   const kind = isPrimitive(c)
-    ? 'Primitive. One cycle holds every nonzero state.'
+    ? 'Primitive. One cycle visits every nonzero state.'
     : isIrreducible(c)
-      ? `Irreducible, though not primitive. The cycles all have the same length, a divisor of $2^{${r}}-1=${2 ** r - 1}$.`
-      : 'Reducible. The length of the cycle depends on the initial state.'
+      ? `Irreducible (non-primitive). Every nonzero cycle shares the same length, dividing $2^{${r}}-1=${2 ** r - 1}$.`
+      : 'Reducible. Cycle length depends on the starting state.'
 
   return (
     <Figure label="States of a shift register with feedback">
@@ -341,9 +341,7 @@ export function StateCycles() {
         <MathText text={kind} />
       </p>
       <div className="mt-4 border-t border-rule pt-4">
-        <p className="text-[0.95rem] text-mute">
-          Bits that leave the cell on the left, from tick 0
-        </p>
+        <p className="text-[0.95rem] text-mute">Output bits from tick 0</p>
         <p className="mt-1 flex flex-wrap font-mono text-[1.1rem]">
           {output.map((b, i) => (
             <span

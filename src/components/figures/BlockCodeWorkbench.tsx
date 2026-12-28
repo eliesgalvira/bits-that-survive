@@ -146,10 +146,10 @@ export function BlockCodeWorkbench() {
   }
 
   const captions = [
-    `The message has $k=${k}$ bits and the word $n=${n}$. The left block of $G$ copies the message, and the right block $P$ adds $r=${r}$ parity bits. Each 1 in the message selects a row, and the selected rows are added modulo 2. Tap the message, or tap an entry of $P$ to design another code.`,
-    `Each row of $H=(P^{\\mathsf T}\\mid I)$ is a question about parity: is the sum of these positions even? A code word answers yes to all ${r}, so $y\\,H^{\\mathsf T}=0$. In the other direction, any ${n} bits that pass all ${r} checks form a code word.`,
-    'Flip bits of the word on its way to the receiver. The syndrome collects the checks that fail. It is the sum of the columns of $H$ where the errors fell, whatever word was sent. For one error it is a copy of that column. That gives the position away when the columns are all different and none is zero.',
-    'An erased bit is one the receiver could not decide. Its position is known, so no search is needed. Choose the missing bits that make every check come out even. Tap positions to erase them.',
+    `The message has $k=${k}$ bits and the code word has $n=${n}$ bits. The left block $I$ copies the message and $P$ computes $r=${r}$ parity bits. Each 1 in the message selects a row of $G$ to XOR. Click message bits, or edit entries of $P$ to modify the code.`,
+    `Each row of $H=(P^{\\mathsf T}\\mid I)$ enforces an even-parity check over a subset of positions. Every valid code word satisfies $y\\,H^{\\mathsf T}=0$, and any ${n}-bit vector passing all ${r} checks is a valid code word.`,
+    'Flip bits of the received word $z=y+e$. The syndrome $s=z\\,H^{\\mathsf T}=e\\,H^{\\mathsf T}$ sums the columns of $H$ at the error positions, independent of the transmitted word. For a single error, $s$ equals that exact column of $H$, pinpointing its position when all columns are distinct and nonzero.',
+    'Erased positions are known to the receiver, so solving $y\\,H^{\\mathsf T}=0$ fills in the missing bits whenever the erased columns of $H$ are linearly independent. Click positions to toggle erasures.',
   ]
   const decoded = showBits(out.word) === showBits(y)
   const blamed = weight(out.error)
@@ -286,7 +286,7 @@ export function BlockCodeWorkbench() {
                 </div>
                 <div>
                   <p className="mb-1.5 text-[0.95rem] text-mute">
-                    Decoder writes
+                    Decoded word
                   </p>
                   <BitRow
                     bits={out.word}
@@ -299,16 +299,16 @@ export function BlockCodeWorkbench() {
               </div>
               <p className="min-h-[3.2em] max-w-[30rem] leading-snug">
                 {weight(e) === 0
-                  ? 'No errors. The syndrome is zero.'
+                  ? 'No errors, syndrome is zero.'
                   : out.kind === 'none'
-                    ? 'The errors turned the word into another code word. Every check passes and nobody notices.'
+                    ? 'The error vector is a nonzero code word, so the syndrome is zero and the error goes undetected.'
                     : out.kind === 'tie'
-                      ? `${out.candidates.length} patterns of ${blamed} ${blamed === 1 ? 'error' : 'errors'} share this syndrome. The decoder has to guess.`
+                      ? `${out.candidates.length} patterns of ${blamed} ${blamed === 1 ? 'error' : 'errors'} share this syndrome, leaving a tie.`
                       : blamed > 1
-                        ? `No column matches. The syndrome is the sum of columns ${listPositions(out.error)}, the shortest sum there is, so the decoder flips those bits. ${decoded ? 'That restores the word.' : `${left} bits are now wrong.`}`
+                        ? `No single column matches. The shortest column sum uses positions ${listPositions(out.error)}, so the decoder flips them. ${decoded ? 'The word is restored.' : `${left} bits remain wrong.`}`
                         : decoded
-                          ? `The syndrome is column ${listPositions(out.error)}. Flipping that bit restores the word.`
-                          : `The syndrome matches column ${listPositions(out.error)}, so the decoder flips that bit. It was ${e[out.error.indexOf(1)] === 1 ? 'one of the errors' : 'correct'}, and ${left} ${left === 1 ? 'bit is' : 'bits are'} now wrong.`}
+                          ? `Syndrome matches column ${listPositions(out.error)}. Flipping that bit restores the code word.`
+                          : `Syndrome matches column ${listPositions(out.error)}, so the decoder flips that bit (which was ${e[out.error.indexOf(1)] === 1 ? 'an error' : 'correct'}), leaving ${left} ${left === 1 ? 'bit' : 'bits'} wrong.`}
               </p>
             </>
           )}
@@ -329,7 +329,7 @@ export function BlockCodeWorkbench() {
               </div>
               <div>
                 <p className="mb-1.5 text-[0.95rem] text-mute">
-                  Code words that agree with the rest
+                  Matching code words
                 </p>
                 <div className="flex flex-wrap gap-x-4 gap-y-1.5">
                   {fills.slice(0, 4).map((w) => (
@@ -345,10 +345,10 @@ export function BlockCodeWorkbench() {
               </div>
               <p className="min-h-[3.2em] max-w-[30rem] leading-snug">
                 {weight(lost) === 0
-                  ? 'Nothing is missing.'
+                  ? 'No erasures.'
                   : fills.length === 1
-                    ? `One solution. ${weight(lost)} ${weight(lost) === 1 ? 'erasure is' : 'erasures are'} filled in${weight(lost) > g.erasures ? `, more than the ${g.erasures} this code guarantees` : ''}.`
-                    : `${fills.length} code words fit${fills.length > 4 ? ', four of them shown' : ''}. The columns of H under the erasures are dependent, so the checks cannot decide.`}
+                    ? `Unique solution for ${weight(lost)} ${weight(lost) === 1 ? 'erasure' : 'erasures'}${weight(lost) > g.erasures ? `, beyond the ${g.erasures} guaranteed` : ''}.`
+                    : `${fills.length} code words match${fills.length > 4 ? ' (first four shown)' : ''}. The erased columns of H are linearly dependent, so the parity checks cannot resolve them.`}
               </p>
             </>
           )}

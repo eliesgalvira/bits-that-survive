@@ -111,7 +111,7 @@ export const source: readonly Template[] = [
       return judge(
         `Existe un código instantáneo ${base === 2 ? 'binario' : 'ternario'} cuyas palabras tienen longitudes ${list(lengths)}.`,
         total <= 1 + 1e-9,
-        `Kraft's sum is $\\sum ${base}^{-l_i}=${total.toFixed(4)}$. ${total <= 1 + 1e-9 ? 'It does not exceed 1, so the words can be placed on a tree.' : 'It exceeds 1, so there is not enough room on the tree.'}`,
+        `Kraft's sum is $\\sum ${base}^{-l_i}=${total.toFixed(4)}$. ${total <= 1 + 1e-9 ? 'Since it is at most 1, an instantaneous code with these lengths exists.' : 'Since it exceeds 1, no prefix-free code fits on the tree.'}`,
       )
     },
   },
@@ -188,14 +188,14 @@ export const source: readonly Template[] = [
     'source',
     'Todo código que cumple la desigualdad de Kraft es instantáneo.',
     false,
-    'The inequality only looks at lengths. The code $\\{0,01\\}$ satisfies it, and 0 begins 01. What it guarantees is that another code with those lengths is instantaneous.',
+    'Kraft checks only word lengths. The code $\\{0,01\\}$ satisfies it even though 0 is a prefix of 01. The theorem guarantees that some instantaneous code exists with those lengths.',
   ),
   fact(
     'likely-symbol',
     'source',
     'En una fuente de dos o más símbolos, si uno tiene probabilidad mayor que $0{,}5$, un código de Huffman binario le asigna una palabra de un solo dígito.',
     true,
-    'All the other symbols together weigh less than this one, so it waits for the last join and ends up one branch from the root.',
+    'Because the remaining symbols together have probability under 0.5, this symbol waits until the final merge and gets a 1-bit code word.',
   ),
   fact(
     'arithmetic-order',
@@ -250,7 +250,7 @@ export const source: readonly Template[] = [
           Math.ceil(Math.log2(p.length)),
           right + 0.1,
         ].map((v) => m(comma(v, 2))),
-        why: `Join the two smallest probabilities again and again. The sums are ${list(joins(p))}, and they add up to $\\bar l=${right.toFixed(2)}$. The entropy is ${H.toFixed(2)}.`,
+        why: `Repeatedly merge the two smallest probabilities. The internal-node sums are ${list(joins(p))}, summing to $\\bar l=${right.toFixed(2)}$ (entropy $H=${H.toFixed(2)}$).`,
       })
     },
   },
@@ -278,7 +278,7 @@ export const source: readonly Template[] = [
           binary,
           binary / Math.log2(3),
         ].map((v) => m(comma(v, 2))),
-        why: `Joins of three reduce the count by two, so six symbols need one empty symbol of probability 0. The sums are ${list(joins(p, 3))}, which add up to ${right.toFixed(2)}. Without the empty symbol the root is left with a free branch and the average is ${careless.toFixed(2)}.`,
+        why: `Ternary merges reduce the node count by 2 each step, so 6 symbols need one probability-0 dummy. The internal-node sums are ${list(joins(p, 3))}, totaling ${right.toFixed(2)}. Skipping the dummy leaves an empty branch at the root and gives ${careless.toFixed(2)}.`,
       })
     },
   },
@@ -304,7 +304,7 @@ export const source: readonly Template[] = [
         wrong: [binary, H / 2 / 2, right + 0.07, right - 0.06]
           .filter((v) => v < 1)
           .map((v) => m(comma(v, 2))),
-        why: `Joins of four need ${fillers === 1 ? 'one empty symbol' : 'two empty symbols'} of probability 0. The sums are ${list(joins(p, 4))}, so $\\bar l=${mean.toFixed(2)}$ quaternary digits. Each one can carry $\\log_2 4=2$ bits, and $\\eta=${H.toFixed(3)}/(2\\cdot ${mean.toFixed(2)})=${right.toFixed(2)}$.`,
+        why: `Quaternary merges require ${fillers === 1 ? 'one probability-0 dummy' : 'two probability-0 dummies'}. The internal-node sums are ${list(joins(p, 4))}, giving $\\bar l=${mean.toFixed(2)}$ quaternary digits. Because each digit carries $\\log_2 4=2$ bits, $\\eta=${H.toFixed(3)}/(2\\cdot ${mean.toFixed(2)})=${right.toFixed(2)}$.`,
       })
     },
   },
@@ -395,7 +395,7 @@ export const source: readonly Template[] = [
             code(model, [message[1] ?? 0, message[0] ?? 0, message[2] ?? 0]),
           ),
         ],
-        why: `Each symbol keeps its share of the current interval: ${arithmeticEncode(
+        why: `Each symbol narrows the current interval by its share. Step by step, ${arithmeticEncode(
           model,
           message,
         )
@@ -436,7 +436,7 @@ export const source: readonly Template[] = [
         statement: `Una secuencia comprimida con LZ78 es ${formatLz78(tokens)}. El primer número de cada par es una entrada del diccionario, que empieza vacío, y 0 indica ninguna. ¿Cuál es el texto original?`,
         right: lz78Decode(tokens),
         wrong: misreadings(rng, text),
-        why: `The tokens spell, in order, ${list(tokens.map((t) => t.phrase))}. Written one after another they give the text.${tokens.at(-1)?.fresh === false ? ' The last phrase was already in the dictionary, and only the end of the text can cause that.' : ''}`,
+        why: `Concatenating the decoded phrases (${list(tokens.map((t) => t.phrase))}) recovers the original text.${tokens.at(-1)?.fresh === false ? ' The final phrase already appeared in the dictionary, which can only happen at the end of the input.' : ''}`,
       })
     },
   },

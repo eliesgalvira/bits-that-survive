@@ -147,7 +147,7 @@ export const codes: readonly Template[] = [
       return judge(
         `Un código binario $Cod(${n},${k})$ que corrige todos los patrones de hasta ${e} ${e === 1 ? 'error' : 'errores'} es perfecto.`,
         isPerfect(n, k, e),
-        `Each word needs the ${ball} strings within ${e} ${e === 1 ? 'error' : 'errors'} of it, and there are $2^{${n}}/2^{${k}}=${2 ** (n - k)}$ strings per word. A code is perfect when the two numbers are equal.`,
+        `Each code word requires a Hamming ball of ${ball} strings within radius ${e}, and the space allocates $2^{${n}}/2^{${k}}=${2 ** (n - k)}$ strings per word. A code is perfect when both counts match.`,
       )
     },
   },
@@ -171,7 +171,7 @@ export const codes: readonly Template[] = [
       return judge(
         `La cota de Hamming permite que un código binario $Cod(${n},${k})$ corrija todos los patrones de hasta ${e} ${e === 1 ? 'error' : 'errores'}.`,
         ball <= room,
-        `The bound asks for $${ball}\\le 2^{${n - k}}=${room}$, which is ${ball <= room ? 'true. That alone does not prove that such a code exists' : 'false'}.`,
+        `The Hamming bound requires $${ball}\\le 2^{${n - k}}=${room}$, which is ${ball <= room ? 'satisfied, though that alone does not prove a code exists' : 'violated'}.`,
       )
     },
   },
@@ -284,8 +284,8 @@ export const codes: readonly Template[] = [
         `Un código polinómico con $g(D)=${polyTex(g)}$ detecta todas las ráfagas de longitud ${length}.`,
         length <= r,
         length <= r
-          ? `A burst of length ${length} is $D^i b(D)$ with $b(D)$ of degree ${length - 1}, below the degree of $g(D)$, so it cannot be a multiple.`
-          : `A burst of length ${length} can be a copy of $g(D)$ itself, which leaves no remainder. Only lengths up to ${r} are guaranteed.`,
+          ? `A burst of length ${length} has form $D^i b(D)$ with $\\deg b(D) = ${length - 1} < \\deg g(D)$, so it cannot be divisible by $g(D)$.`
+          : `A burst of length ${length} can match $g(D)$ itself and leave remainder 0. Detection is guaranteed only up to length ${r}.`,
         CYCLIC,
       )
     },
@@ -428,7 +428,7 @@ export const codes: readonly Template[] = [
           m(power((2 / n) * pairs * p ** 2)),
           m(power((1 / n) * pairs * p ** 2)),
         ],
-        why: `The length is ${n}. Two errors in the word have probability $\\binom{${n}}{2}p^2=${pairs}\\,p^2$, and the decoder then adds a third. Those three wrong bits are spread over ${n} positions, so multiply by $3/${n}$.`,
+        why: `The length is ${n}. For small $p$, the leading term for two errors is $\\binom{${n}}{2}p^2=${pairs}\\,p^2$, and the decoder then flips a third bit. Those three wrong bits are spread over ${n} positions, so multiply by $3/${n}$.`,
       })
     },
   },
@@ -449,7 +449,7 @@ export const codes: readonly Template[] = [
           m(power(n * p)),
           m(power((3 / n) * binomial(n, 3) * p ** 3)),
         ],
-        why: `With $d_{\\min}=3$ the code always recovers two erasures. The first pattern beyond the guarantee has three: $\\binom{${n}}{3}p^3=${binomial(n, 3)}\\,p^3$.`,
+        why: `With $d_{\\min}=3$ the code always recovers two erasures. Exceeding the guarantee starts at three erasures, whose leading term for small $p$ is $\\binom{${n}}{3}p^3=${binomial(n, 3)}\\,p^3$.`,
       })
     },
   },
@@ -467,7 +467,7 @@ export const codes: readonly Template[] = [
         wrong: [q ** (n - k) - 1, q ** k, q ** n - q ** k].map((v) =>
           m(String(v)),
         ),
-        why: `An error goes unnoticed when it is a code word. There are $${q}^{${k}}=${q ** k}$ words, and one of them is zero, which is no error.`,
+        why: `An error goes undetected whenever $e$ is a nonzero code word. Excluding the all-zero word leaves $${q}^{${k}}-1=${q ** k - 1}$ undetectable error patterns.`,
       })
     },
   },
@@ -546,7 +546,7 @@ export const codes: readonly Template[] = [
           stateAfter(later + 2, start, c),
           stateAfter(later + 3, start, c),
         ].map((s) => m(polyTex(s))),
-        why: `The first ${r} bits, read as a polynomial, are $${polyTex(fromBits(shown.slice(0, r)))}$. Multiplied by $c(D)$ they give $${polyTex(multiply(fromBits(shown.slice(0, r)), c))}$, and the powers from $D^{${r}}$ up, lowered by ${r}, are $S_0(D)=${polyTex(start)}$. The period is ${period}, and ${later} leaves ${later % period}. Then $D^{${later % period}}S_0(D)\\bmod c(D)=${polyTex(right)}$.`,
+        why: `Reading the first ${r} output bits as $O(D)=${polyTex(fromBits(shown.slice(0, r)))}$ and multiplying by $c(D)$ gives $${polyTex(multiply(fromBits(shown.slice(0, r)), c))}$. Taking terms from $D^{${r}}$ upward and shifting down by ${r} recovers $S_0(D)=${polyTex(start)}$. With period ${period}, ${later} leaves remainder ${later % period}, giving $D^{${later % period}}S_0(D)\\bmod c(D)=${polyTex(right)}$.`,
         path: CYCLIC,
       })
     },

@@ -230,7 +230,7 @@ export function HuffmanTree() {
                 {
                   tex: '\\bar l',
                   value: mean.toFixed(3),
-                  unit: `${arity === 2 ? 'binary' : arity === 3 ? 'ternary' : 'quaternary'} digits`,
+                  unit: 'digits/sym',
                 },
                 {
                   tex:
@@ -249,9 +249,9 @@ export function HuffmanTree() {
               <MathText
                 text={`${
                   step === 1 && code.fillers > 0
-                    ? `With ${p.length} symbols and joins of ${COUNT[arity] ?? arity}, the root would be left with ${code.fillers === 1 ? 'an unused branch' : 'two unused branches'}. ${code.fillers === 1 ? 'An empty symbol ∅ of probability 0 fills' : 'Two empty symbols ∅ of probability 0 fill'} the gap at the bottom of the tree. `
+                    ? `With ${p.length} symbols and ${arity}-way merges, the root would have ${code.fillers === 1 ? 'an empty branch' : 'two empty branches'}. Adding ${code.fillers === 1 ? 'one dummy symbol ∅ (probability 0)' : 'two dummy symbols ∅ (probability 0)'} keeps every internal node full. `
                     : ''
-                }Join the ${COUNT[arity] ?? arity} least likely nodes: $${next.parts
+                }Merge the ${COUNT[arity] ?? arity} smallest nodes, $${next.parts
                   .map((n) => show(n.p))
                   .reverse()
                   .join('+')}=${show(sum(next.parts.map((n) => n.p)))}$.`}
@@ -264,7 +264,7 @@ export function HuffmanTree() {
           step={step}
           total={total}
           onStep={(n) => setParams({ merge: String(n) })}
-          next={step === total - 1 ? 'Read the code' : 'Join'}
+          next={step === total - 1 ? 'Show code' : 'Merge'}
         />
       </div>
     </Figure>

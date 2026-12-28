@@ -48,7 +48,7 @@ export function RateMap() {
     <Figure label="Rate against bit error rate for simple codes">
       <Slider
         id="map-p"
-        label="Flip probability $p$ of the channel"
+        label="Channel flip probability $p$"
         min={-4}
         max={-0.7}
         step={0.05}
@@ -106,7 +106,7 @@ export function RateMap() {
             textAnchor="middle"
             className="fig-text-sm"
           >
-            rate k/n, message bits per bit sent
+            rate R = k/n
           </text>
           <line
             x1={x(capacity)}
@@ -160,9 +160,9 @@ export function RateMap() {
       </div>
       <ul className="flex flex-wrap gap-x-6 gap-y-1 text-[0.95rem] text-mute">
         {[
-          ['plain', 'no code'],
-          ['repeat', 'each bit sent n times'],
-          ['hamming', 'Hamming code of length n'],
+          ['plain', 'uncoded'],
+          ['repeat', 'repetition (n)'],
+          ['hamming', 'Hamming (n)'],
         ].map(([family = '', text]) => (
           <li key={family} className="flex items-center gap-2">
             <span
@@ -174,14 +174,14 @@ export function RateMap() {
         ))}
         <li className="flex items-center gap-2">
           <span className="size-2.5 rounded-full border-2 border-focus" />
-          rate above C
+          rate &gt; C
         </li>
         {points.some((c) => Math.log10(c.error) < FLOOR) && (
           <li className="flex items-center gap-2">
             <svg width={10} height={10} aria-hidden>
               <path d="M0,0h10l-5,10z" fill="var(--gold)" />
             </svg>
-            below 1e-12
+            &lt; 1e-12
           </li>
         )}
       </ul>
@@ -189,12 +189,14 @@ export function RateMap() {
         className="mt-3 border-t border-rule pt-4"
         items={[
           {
-            tex: '\\text{3 copies, rate } 0.33',
+            tex: '\\text{Repetition }(3,1)',
             value: repetitionBitError(3, p).toExponential(1),
+            unit: 'BER',
           },
           {
-            tex: '\\text{Hamming }(7,4)\\text{, rate } 0.57',
+            tex: '\\text{Hamming }(7,4)',
             value: hammingBitError(3, p).toExponential(1),
+            unit: 'BER',
           },
           {
             tex: 'C=1-h(p)',

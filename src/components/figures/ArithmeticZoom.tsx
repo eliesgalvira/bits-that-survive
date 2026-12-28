@@ -60,16 +60,16 @@ export function ArithmeticZoom() {
     <Figure label="Nested intervals of an arithmetic code">
       <div className="space-y-3">
         <Choice
-          label="Direction"
+          label="Mode"
           value={mode}
           onChange={turn}
           options={[
-            { value: 'encode', label: 'Message to interval' },
-            { value: 'decode', label: 'Number to message' },
+            { value: 'encode', label: 'Encode' },
+            { value: 'decode', label: 'Decode' },
           ]}
         />
         {mode === 'encode' ? (
-          <ControlRow label="Add a symbol">
+          <ControlRow label="Append">
             <span className="flex gap-1.5">
               {MODEL.map((m, s) => (
                 <button
@@ -97,7 +97,7 @@ export function ArithmeticZoom() {
           <>
             <Slider
               id="arithmetic-point"
-              label="Number received"
+              label="Received value"
               min={0}
               max={999}
               step={1}
@@ -105,9 +105,9 @@ export function ArithmeticZoom() {
               onChange={(v) => setPoint({ num: BigInt(v), den: 1000n })}
               display={decimal(point.num, point.den)}
             />
-            <ControlRow label="Symbols to read">
+            <ControlRow label="Length">
               <Choice
-                label="Symbols to read"
+                label="Message length"
                 value={count}
                 onChange={setCount}
                 options={[0, 1, 2, 3, 4, 5].map((v) => ({
@@ -224,8 +224,8 @@ export function ArithmeticZoom() {
                   unit: 'bits',
                 },
                 {
-                  tex: '\\text{shortest binary point}',
-                  value: `0.${bits}`,
+                  tex: '\\text{binary point}',
+                  value: bits === '' ? '0' : `0.${bits}`,
                   emphasis: true,
                 },
               ]

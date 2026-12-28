@@ -100,7 +100,7 @@ export function ExamStepper({ problem }: { readonly problem: ExamProblem }) {
               )}
             >
               {guess === problem.answer ? (
-                'Correct. The steps below show why.'
+                'Correct.'
               ) : (
                 <MathText text={problem.hint} />
               )}

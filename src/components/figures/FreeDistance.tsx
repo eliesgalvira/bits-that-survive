@@ -168,7 +168,7 @@ export function FreeDistance() {
       <Readouts
         className="mt-4 border-t border-rule pt-4"
         items={[
-          { tex: '\\text{ones on this path}', value: chosen.weight },
+          { tex: '\\text{weight}', value: chosen.weight },
           { tex: 'd_{\\text{free}}', value: free, emphasis: true },
           {
             tex: '\\lfloor (d_{\\text{free}}-1)/2\\rfloor',
@@ -179,7 +179,7 @@ export function FreeDistance() {
       {isCatastrophic(code) && (
         <p className="mt-3 max-w-[44rem]">
           <strong className="font-semibold text-wrong">Catastrophic.</strong>{' '}
-          <MathText text="At state 11 an input of 1 sends 00 and stays there, exactly like an input of 0 at state 00. An endless run of ones differs from silence in only 3 sent bits, so a few errors can ruin the message without limit. It happens because both outputs, written as polynomials, share the factor $D+1$." />
+          <MathText text="From state 11, input 1 outputs 00 and loops back to 11. An infinite input of 1s differs from the all-zero codeword in only 3 output bits, so a finite number of channel errors can trigger unlimited decoding errors. Algebraically, both generator polynomials share the factor $D+1$." />
         </p>
       )}
     </Figure>
